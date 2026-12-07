@@ -19,7 +19,7 @@ const normQ=q=>({id:str(q.id)||uid(),k:Number.isFinite(+q.k)?+q.k:-1,t:str(q.t).
 function normM(m){m=m||{};return {id:str(m.id)||uid(),title:str(m.title).slice(0,200),date:okDate(str(m.date)),
   tags:[...new Set(arr(m.tags).map(str).filter(Boolean))].slice(0,30),memo:str(m.memo).slice(0,4000),
   refs:[...new Set(arr(m.refs).map(str).filter(Boolean))],quotes:arr(m.quotes).filter(q=>q&&q.t).map(normQ),
-  pre:m.pre==null?undefined:str(m.pre).slice(0,200),right:str(m.right).slice(0,60),alias:Object.fromEntries(Object.entries(m.alias&&typeof m.alias==='object'?m.alias:{}).filter(([a,b])=>a&&b).slice(0,60).map(([a,b])=>[str(a).slice(0,60),str(b).slice(0,60)])),len:+m.len||0,parts:+m.parts||0,bupd:+m.bupd||0,created:+m.created||Date.now(),updated:+m.updated||Date.now()}}
+  pre:m.pre==null?undefined:str(m.pre).slice(0,200),right:str(m.right).slice(0,60),preset:str(m.preset).slice(0,40),alias:Object.fromEntries(Object.entries(m.alias&&typeof m.alias==='object'?m.alias:{}).filter(([a,b])=>a&&b).slice(0,60).map(([a,b])=>[str(a).slice(0,60),str(b).slice(0,60)])),len:+m.len||0,parts:+m.parts||0,bupd:+m.bupd||0,created:+m.created||Date.now(),updated:+m.updated||Date.now()}}
 
 let L=[];try{L=arr(JSON.parse(localStorage.getItem(LKEY)||'[]')).map(normM)}catch(e){}
 let U={sort:'date',ls:'pre',lv:'list',ref:'',tag:'',notr:false};try{Object.assign(U,JSON.parse(localStorage.getItem(LUI)||'{}'))}catch(e){}
@@ -66,14 +66,26 @@ const LOOKS=[['#','서체'],['ff','나레이션',FONTS.map(f=>[f[0],f[1]])],['df
   if(v[0]==='sep'){o.dface=v[1];o.dline=v[2]}if(v[0]==='one'){o.oface=v[1];if(o.dlg==='lead')o.sep='space'}if(v[0]==='bub'){o.bshape=v[1];o.bpos=v[2]}delete o.dlg}}
 {const o=U.look||{};if(!o.fv&&o.ff){if(o.nf&&o.nf!=='same'){o.df=o.ff;o.ff=o.nf}else o.df='same';delete o.nf;o.fv=2}}
 U.look=Object.assign({},LOOK0,U.look||{});if(U.notr){U.look.trs='hide';delete U.notr}
+/* 서식 틀: 보기 설정을 통째로 저장해 두고 로그·시리즈마다 골라 써요. '기본'은 U.look(이 기기).
+   틀 목록은 계정에도 저장 (logs 모음의 cfg_look 문서). */
+const PKEY=KEY+'.logs.presets';let PRE={id:'cfg_look',list:[],updated:0};try{Object.assign(PRE,JSON.parse(localStorage.getItem(PKEY)||'{}'))}catch(e){}
+PRE.list=arr(PRE.list).filter(p=>p&&p.id).map(p=>({id:str(p.id),name:str(p.name).slice(0,40)||'틀',look:Object.assign({},LOOK0,p.look||{})}));
+const savePRE=()=>{try{localStorage.setItem(PKEY,JSON.stringify(PRE))}catch(e){}};
+function touchPRE(){PRE.updated=Date.now();S.dirty.cfg_look=1;savePRE();saveS();syncSoon()}
+const preOf=id=>id?PRE.list.find(p=>p.id===id):null;
+let LK=U.look;
+function seriesPre(m){if(!m)return null;const xs=SR.filter(x=>x.logs.includes(m.id)&&preOf(x.preset)),x=(V&&V.sid&&xs.find(y=>y.id===V.sid))||xs[0];return x?preOf(x.preset):null}
+function effPre(m){return (m&&preOf(m.preset))||seriesPre(m)}
+function useLook(m){const p=effPre(m);LK=p?p.look:U.look}
+function saveLK(){if(LK===U.look)saveU();else touchPRE()}
 const FS={s:13,m:14,l:15.5},LH={s:1.6,m:1.8,l:2.05},GAP={s:0,m:6,l:14},SW={s:6,m:18,l:30};
 const QW={none:['',''],curly:['“','”'],kagi:['「','」'],dkagi:['『','』']};
-const qx=t=>{const w=QW[U.look.q];return w?str(t).replace(/["“”]([^"“”\n]*)["“”]/g,(_,x)=>w[0]+x+w[1]):str(t)};
-const trx=t=>U.look.trp==='paren'?'('+t+')':t;
+const qx=t=>{const w=QW[LK.q];return w?str(t).replace(/["“”]([^"“”\n]*)["“”]/g,(_,x)=>w[0]+x+w[1]):str(t)};
+const trx=t=>LK.trp==='paren'?'('+t+')':t;
 function dlgCls(k){if(k.dt==='one')return 'lk-dlg-'+(k.oface==='n'?'inline':'lead');if(k.dt==='script')return 'lk-dlg-script';
   if(k.dt==='bub')return k.bpos==='lr'?('lk-dlg-bubs'+(k.bshape==='line'?' lk-dlg-bubo':'')):(k.bshape==='line'?'lk-dlg-bubo':'lk-dlg-bub');
   const base=k.dface==='s'?'mini':k.dface==='n'?(k.dline==='y'?'line':'name'):'face';return 'lk-dlg-'+base+(k.dline==='y'&&base!=='line'?' lk-ln':'')}
-function lookAttr(){const k=U.look,bf=fontOf(k.ff),df=k.df==='same'||!k.df?bf:fontOf(k.df),wf=k.wf==='same'||!k.wf?df:fontOf(k.wf);ensureFont(bf[0]);ensureFont(df[0]);ensureFont(wf[0]);return `class="lgin lk-nar-${k.nar} ${dlgCls(k)} lk-wc-${k.wc} lk-tr-${k.trs} lk-sep-${k.sep}" style="--lfs:${FS[k.fs]||14}px;--llh:${LH[k.lh]||1.8};--lgap:${GAP[k.gap]??6}px;--lsw:${SW[k.sw]??18}px;--lff:${bf[2].replace(/"/g,"'")};--lfz:${bf[4]||1};--ldf:${df[2]};--ldz:${df[4]||1};--lwf:${wf[2]}"`}
+function lookAttr(){const k=LK,bf=fontOf(k.ff),df=k.df==='same'||!k.df?bf:fontOf(k.df),wf=k.wf==='same'||!k.wf?df:fontOf(k.wf);ensureFont(bf[0]);ensureFont(df[0]);ensureFont(wf[0]);return `class="lgin lk-nar-${k.nar} ${dlgCls(k)} lk-wc-${k.wc} lk-tr-${k.trs} lk-sep-${k.sep}" style="--lfs:${FS[k.fs]||14}px;--llh:${LH[k.lh]||1.8};--lgap:${GAP[k.gap]??6}px;--lsw:${SW[k.sw]??18}px;--lff:${bf[2].replace(/"/g,"'")};--lfz:${bf[4]||1};--ldf:${df[2]};--ldz:${df[4]||1};--lwf:${wf[2]}"`}
 let S={uid:'',dirty:{},bdirty:{},gone:{},parts:{},up:{}};try{Object.assign(S,JSON.parse(localStorage.getItem(LSK)||'{}'))}catch(e){}
 const saveU=()=>{try{localStorage.setItem(LUI,JSON.stringify(U))}catch(e){}};
 const saveS=()=>{try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}};
@@ -90,7 +102,7 @@ const SKEY=KEY+'.series',isSr=id=>str(id).startsWith('s_');
 const SPAL=['#33496b','#2b2b2b','#7d6c4f','#5d6f5c','#7e3434','#4f6688','#6a4f6e','#3f5f63'];
 function normSr(x){x=x||{};return {id:isSr(x.id)?str(x.id):'s_'+uid(),title:str(x.title).slice(0,120),memo:str(x.memo).slice(0,2000),
   color:/^#[0-9a-f]{6}$/i.test(str(x.color))?str(x.color):'',refs:[...new Set(arr(x.refs).map(str).filter(Boolean))],
-  logs:[...new Set(arr(x.logs).map(str).filter(Boolean))],last:str(x.last),kind:['main','side','custom'].includes(x.kind)?x.kind:'',kindTx:str(x.kindTx).slice(0,20),created:+x.created||Date.now(),updated:+x.updated||Date.now()}}
+  logs:[...new Set(arr(x.logs).map(str).filter(Boolean))],last:str(x.last),kind:['main','side','custom'].includes(x.kind)?x.kind:'',preset:str(x.preset).slice(0,40),kindTx:str(x.kindTx).slice(0,20),created:+x.created||Date.now(),updated:+x.updated||Date.now()}}
 let SR=[];try{SR=arr(JSON.parse(localStorage.getItem(SKEY)||'[]')).map(normSr)}catch(e){}
 const saveSR=()=>{try{localStorage.setItem(SKEY,JSON.stringify(SR))}catch(e){toast('저장 공간이 꽉 찼어요')}};
 const bySr=id=>SR.find(x=>x.id===id);
@@ -132,6 +144,7 @@ function auth(u){if(unsub){try{unsub()}catch(e){}unsub=null}if(!u||!fdb)return;
   let first=true;
   unsub=fdb.collection('users').doc(u.uid).collection('logs').onSnapshot(snap=>{let ch=false;
     snap.docChanges().forEach(c=>{if(c.type==='removed')return;const d=c.doc.data()||{},id=c.doc.id;
+      if(id==='cfg_look'){if(!d.deleted&&d.updated>PRE.updated){try{const g=JSON.parse(d.m);PRE={id:'cfg_look',list:arr(g.list).map(p=>({id:str(p.id),name:str(p.name),look:Object.assign({},LOOK0,p.look||{})})),updated:d.updated};savePRE();ch=true}catch(e){}}S.up[id]=1;return}
       if(id==='cfg_alias'){if(!d.deleted&&d.updated>GA.updated){try{const g=JSON.parse(d.m);GA={id:'cfg_alias',map:g.map||{},updated:d.updated};saveGA();ch=true}catch(e){}}S.up[id]=1;return}
       if(isSr(id)){const j=SR.findIndex(x=>x.id===id),lo=SR[j];
         if(d.deleted){if(lo&&!(S.dirty[id]&&lo.updated>d.updated)){SR.splice(j,1);ch=true}delete S.up[id];return}
@@ -152,7 +165,7 @@ async function syncNow(){if(!CUR||!fdb)return;if(sBusy){sAgain=true;return}sBusy
       await udoc('logs',id).set({m:'',deleted:true,updated:Date.now()});
       for(let i=0;i<n;i++)await udoc('logbody',id+'~'+i).delete().catch(()=>{});
       delete S.gone[id];delete S.parts[id];saveS()}
-    for(const id of Object.keys(S.dirty)){const m=byLog(id)||bySr(id)||(id==='cfg_alias'?GA:null);if(!m){delete S.dirty[id];continue}
+    for(const id of Object.keys(S.dirty)){const m=byLog(id)||bySr(id)||(id==='cfg_alias'?GA:id==='cfg_look'?PRE:null);if(!m){delete S.dirty[id];continue}
       if(S.bdirty[id]){const bu=m.bupd,t=await localBody(id);
         if(t!=null){const ps=[];for(let i=0;i===0||i<t.length;i+=PART)ps.push(t.slice(i,i+PART));
           for(let n=0;n<ps.length;n++)await udoc('logbody',id+'~'+n).set({t:ps[n],updated:bu});
@@ -160,7 +173,7 @@ async function syncNow(){if(!CUR||!fdb)return;if(sBusy){sAgain=true;return}sBusy
           m.parts=ps.length;S.parts[id]=ps.length}
         if(m.bupd===bu)delete S.bdirty[id]}
       const up=m.updated;await udoc('logs',id).set({m:JSON.stringify(m),updated:up,deleted:false});S.up[id]=1;
-      const now=byLog(id)||bySr(id)||(id==='cfg_alias'?GA:null);if(now&&now.updated===up)delete S.dirty[id];saveS();saveL();saveSR()}
+      const now=byLog(id)||bySr(id)||(id==='cfg_alias'?GA:id==='cfg_look'?PRE:null);if(now&&now.updated===up)delete S.dirty[id];saveS();saveL();saveSR()}
   }catch(e){console.warn(e);if(e&&e.code==='permission-denied')toast('로그를 계정에 저장할 권한이 없어요 (Firestore 규칙 확인)')}
   sBusy=false;if(sAgain){sAgain=false;syncSoon()}}
 window.addEventListener('online',syncSoon);
@@ -343,7 +356,10 @@ const CSS=`
 .lkrow:last-child{border-bottom:0}
 .lkrow .seg{margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
 .lkrow>span{flex:none}
-.lkrow[hidden]{display:none}.lkrow.sub>span{padding-left:12px;color:var(--mute);font-size:13px}
+.lkrow[hidden]{display:none}
+.lkpre{cursor:pointer}.lkpre .pdot{width:16px;height:16px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--ink) 35%,transparent);flex:none}.lkpre.on .pdot{border:5px solid var(--ink)}
+.lkpre .pnm{flex:1;display:flex;flex-direction:column}.lkpre small{font-size:12px;color:var(--mute)}.lkpre .pmo{width:32px;height:32px}
+.srpre{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:12px;color:var(--mute)}.srpre select{border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:13px;background:none;color:var(--ink)}.lkrow.sub>span{padding-left:12px;color:var(--mute);font-size:13px}
 .lkh{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--mute);font-weight:700;margin:20px 2px 0}
 .lkgrp{background:var(--soft);border-radius:12px;padding:2px 12px;margin-top:8px}
 .lkgrp .lkrow{border-color:color-mix(in srgb,var(--ink) 8%,transparent)}
@@ -412,7 +428,7 @@ function listHtml(list){
   return keys.map(k=>{const ms=G.get(k).sort((a,b)=>b.created-a.created),its=k?ms[ms.length-1].refs.map(byId).filter(Boolean):[];
     const name=its.length?its.map(i=>titleOf(i)||'이름 없음').join(' × '):'연결 없음',n=ms.length;
     return `<section class="lgrp"><div class="lgh"><span class="lavs">${its.slice(0,3).map(i=>av(i,26)).join('')}</span><b>${esc(name)}</b><small>${n}</small></div>${ms.map((m,i)=>rowHtml(m,n-i)).join('')}</section>`}).join('')}
-function render(){ensureUI();
+function render(){ensureUI();LK=U.look;
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));
   if(U.ref&&!byId(U.ref))U.ref='';const it=U.ref&&byId(U.ref);
   $('#ltitle').textContent=it?(titleOf(it)||'이름 없음')+' · 로그':'로그';
@@ -482,7 +498,7 @@ async function drawLog(keep){if(!V||V.kind==='s')return;const m=byLog(V.id);if(!
   paintLog(m);box.scrollTop=y;
   if(!V.B){V.loading=true;const t=await getBody(m);if(!V||V.id!==id||V.edit)return;V.loading=false;V.text=t;V.B=t==null?null:parse(t);V.missing=t==null;paintLog(m);box.scrollTop=y}
   else V.text=cached.t}
-function paintLog(m){const box=$('#lg'),its=m.refs.map(byId).filter(Boolean);
+function paintLog(m){useLook(m);const box=$('#lg'),its=m.refs.map(byId).filter(Boolean);
   const ps=people(its),faces=ps.length?`<span class="lfc">${ps.slice(0,4).map(i=>`<button data-open="${esc(i.id)}" aria-label="${esc(titleOf(i)||'이름 없음')}">${av(i,20)}</button>`).join('')}</span>`:'';
   const sl=srLine(m);
   const qn=m.quotes.length;if(V.tab==='quote'&&!qn)V.tab='body';
@@ -503,7 +519,7 @@ function bodyHtml(m){
   if(!V.B.length)return `<div class="none">본문이 비어 있어요. 편집을 눌러 로그를 붙여 넣어 보세요.</div>`;
   if(V.raw)return `<pre class="lgpre">${esc(V.text||'')}</pre>`;
   const qs=new Set(m.quotes.map(q=>q.k)),sp=V.sample?(w=>SAMPLE_P[w]||null):speakerFn(m);let prev='';
-  const bubs=U.look.dt==='bub'&&U.look.bpos==='lr',rightW=bubs?(V.sample?'서윤':(m.right||speakers(V.B)[1]||'')):'';
+  const bubs=LK.dt==='bub'&&LK.bpos==='lr',rightW=bubs?(V.sample?'서윤':(m.right||speakers(V.B)[1]||'')):'';
   return V.B.map((b,k)=>{const g=b.t==='d'?'d':'x',q=(qs.has(k)?' q':'')+(prev&&prev!==g?' lsw':'');
     if(b.t==='hr'){prev='';return '<hr class="lhr">'}prev=g;
     const tr=b.tr?`<p class="tr">${inl(trx(qx(b.tr)))}</p>`:'';
@@ -522,34 +538,51 @@ function pvHtml(m,n){const B=SAMPLE.slice(0,n),save=V.B;V.sample=1;V.B=B;const k
   const h=`<div ${lookAttr()}><div class="lgbody">${bodyHtml(normM({}))}</div></div>`;V.B=save;V.sample=0;V.tab=keep.tab;V.raw=keep.raw;return h}
 function applyLook(){if(V&&V.edit&&V.kind!=='s'&&V.ev==='view'){drawPrev();return}if(!V||V.edit||V.kind==='s'||!$('#lg .lgin'))return;const y=$('#lg').scrollTop;paintLog(byLog(V.id));$('#lg').scrollTop=y}
 function specSheet(){const m=byLog(V.id);FONTS.forEach(f=>ensureFont(f[0]));
-  const card=(lab,sub,ff,df)=>{const o=U.look;U.look=Object.assign({},o,{ff,df});const h=pvHtml(m,4);U.look=o;const on=o.ff===ff&&o.df===df;
+  const card=(lab,sub,ff,df)=>{const o=LK;LK=Object.assign({},o,{ff,df});const h=pvHtml(m,4);LK=o;const on=o.ff===ff&&o.df===df;
     return `<div class="spc"><div class="spch"><span><b>${lab}</b>${sub?`<small>${sub}</small>`:''}</span><button class="${on?'lgbtn pri':'lgbtn'}" data-sp="${ff}|${df}">${on?'쓰는 중':'이 서체로'}</button></div><div class="lkpv spv">${h}</div></div>`};
   sheet(`<h2>서체 견본</h2><p class="hint" style="margin-top:0">같은 예시 장면을 서체마다 똑같이 보여 줘요. 처음 열 때는 서체를 받아오느라 잠깐 기본 서체로 보일 수 있어요.</p>
     <div class="lkh">한 서체로</div>${FONTS.map(f=>card(f[1],FCAT[f[0]],f[0],'same')).join('')}
     <div class="lkh">나레이션 + 대사 다른 서체</div>${FCOMBO.map(([l,a,b])=>card(l,'',a,b)).join('')}
     <div class="btns"><button class="btn pri" data-c="back">보기 설정으로</button></div>`,
-    e=>{const b=e.target.closest('[data-sp]');if(b){const [ff,df]=b.dataset.sp.split('|');U.look.ff=ff;U.look.df=df;saveU();applyLook();lookSheet();$('#sheet').scrollTop=0;toast('서체를 바꿨어요');return}
+    e=>{const b=e.target.closest('[data-sp]');if(b){const [ff,df]=b.dataset.sp.split('|');LK.ff=ff;LK.df=df;saveLK();applyLook();lookSheet();$('#sheet').scrollTop=0;toast('서체를 바꿨어요');return}
       if((e.target.closest('[data-c]')||{}).dataset?.c==='back')lookSheet()})}
-function lookSheet(){const m=V&&byLog(V.id);
+function lookSheet(){const m=V&&byLog(V.id);if(m)useLook(m);
   const pv=()=>pvHtml(m,8);
+  const sp=m&&seriesPre(m),cur=m&&preOf(m.preset),canPick=!!(m&&V.edit);
+  const preRow=(id,name,sub,on)=>`<div class="lkrow lkpre${on?' on':''}"${canPick?` data-pre="${id}"`:''}><i class="pdot"></i><span class="pnm">${esc(name)}${sub?`<small>${esc(sub)}</small>`:''}</span>${id&&id!=='-'?`<button class="ib pmo" data-pmo="${id}" aria-label="틀 메뉴">${IC.more}</button>`:''}</div>`;
+  const preHtml=()=>`<div class="lkh">서식 틀<button class="ladd" data-c="newpre">+ 지금 설정을 새 틀로</button></div><div class="lkgrp">${
+    canPick?preRow('-',sp?'시리즈 틀 따르기':'기본 따르기',sp?sp.name:(LK===U.look?'지금 고치는 설정':''),!cur)+PRE.list.map(p=>preRow(p.id,p.name,'',cur&&cur.id===p.id)).join('')
+    :preRow('-',effPre(m)?effPre(m).name:'기본',(effPre(m)?'이 로그가 쓰는 틀':'틀을 안 고른 로그')+' · 편집 화면에서 바꿀 수 있어요',true)}</div>`;
   FONTS.forEach(f=>ensureFont(f[0]));
   const fam=v=>v==='same'?'inherit':fontOf(v)[2];
   const rows=()=>{let h='',open=false;LOOKS.forEach(([k,l,opts,w])=>{if(k==='#'){if(open)h+='</div>';h+=`<div class="lkh">${l}${l==='서체'?'<button class="ladd" data-c="spec">서체 견본 한눈에 보기</button>':''}</div><div class="lkgrp">`;open=true}else h+=row1(k,l,opts,w)});return h+(open?'</div>':'')};
-  const row1=(k,l,opts,w)=>(k==='ff'||k==='df'||k==='wf')?`<div class="lkrow"><span>${l}</span><div class="lkfr">${opts.map(([v,t])=>`<button class="${U.look[k]===v?'on':''}" data-ls="${k}" data-v="${v}"${k==='dlg'?'':` style="font-family:${fam(v)}"`}>${t}</button>`).join('')}</div></div>`:`<div class="lkrow${w?' sub':''}"${w?` data-when="${w}"${U.look.dt===w?'':' hidden'}`:''}><span>${l}</span><div class="seg">${opts.map(([v,t])=>`<button class="${U.look[k]===v?'on':''}" data-ls="${k}" data-v="${v}">${t}</button>`).join('')}</div></div>`;
+  const row1=(k,l,opts,w)=>(k==='ff'||k==='df'||k==='wf')?`<div class="lkrow"><span>${l}</span><div class="lkfr">${opts.map(([v,t])=>`<button class="${LK[k]===v?'on':''}" data-ls="${k}" data-v="${v}"${k==='dlg'?'':` style="font-family:${fam(v)}"`}>${t}</button>`).join('')}</div></div>`:`<div class="lkrow${w?' sub':''}"${w?` data-when="${w}"${LK.dt===w?'':' hidden'}`:''}><span>${l}</span><div class="seg">${opts.map(([v,t])=>`<button class="${LK[k]===v?'on':''}" data-ls="${k}" data-v="${v}">${t}</button>`).join('')}</div></div>`;
   const upd=()=>{const box=$('#lkpv');if(box){const y=box.scrollTop;box.innerHTML=pv();box.scrollTop=y}
-    document.querySelectorAll('#sheet [data-ls]').forEach(b=>b.classList.toggle('on',U.look[b.dataset.ls]===b.dataset.v));
-    document.querySelectorAll('#sheet [data-when]').forEach(r=>{r.hidden=U.look.dt!==r.dataset.when})};
-  sheet(`<div class="lktop"><h2>보기 설정</h2><div class="lkpv" id="lkpv">${pv()}</div></div>${rows()}<p class="hint">이 기기의 모든 로그에 똑같이 적용돼요. 원문은 그대로 두고 보이는 모양만 바뀌어요.</p><div class="btns"><button class="btn" data-c="reset">처음대로</button><button class="btn pri" data-c="no">닫기</button></div>`,
-    e=>{const b=e.target.closest('[data-ls]');if(b){U.look[b.dataset.ls]=b.dataset.v;saveU();apply();upd();return}const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='spec'){specSheet();return}if(c==='no')closeSheet();if(c==='reset'){U.look=Object.assign({},LOOK0);saveU();apply();upd()}});
+    document.querySelectorAll('#sheet [data-ls]').forEach(b=>b.classList.toggle('on',LK[b.dataset.ls]===b.dataset.v));
+    document.querySelectorAll('#sheet [data-when]').forEach(r=>{r.hidden=LK.dt!==r.dataset.when})};
+  sheet(`<div class="lktop"><h2>보기 설정</h2><div class="lkpv" id="lkpv">${pv()}</div></div>${preHtml()}${rows()}<p class="hint">${LK===U.look?'기본 틀을 고치고 있어요. 다른 틀을 안 고른 로그에 모두 적용돼요.':'지금 고르신 틀을 고치고 있어요. 이 틀을 쓰는 로그에 모두 적용돼요.'} 원문은 그대로 두고 보이는 모양만 바뀌어요.</p><div class="btns"><button class="btn" data-c="reset">처음대로</button><button class="btn pri" data-c="no">닫기</button></div>`,
+    e=>{const b=e.target.closest('[data-ls]');if(b){LK[b.dataset.ls]=b.dataset.v;saveLK();apply();upd();return}
+      const pm=e.target.closest('[data-pmo]');if(pm){preMenu(pm.dataset.pmo);return}
+      const pr=e.target.closest('[data-pre]');if(pr&&m){m.preset=pr.dataset.pre==='-'?'':pr.dataset.pre;touch(m);apply();lookSheet();return}
+      const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='spec'){specSheet();return}if(c==='no')closeSheet();
+      if(c==='newpre'){prompt2('새 서식 틀 이름','',v=>{const p={id:'p_'+uid(),name:(v||'').trim().slice(0,40)||'새 틀',look:Object.assign({},LK)};PRE.list.push(p);touchPRE();if(m&&V.edit){m.preset=p.id;touch(m)}apply();lookSheet();$('#sheet').scrollTop=0;toast('새 틀을 만들었어요')});return}
+      if(c==='reset'){for(const k of Object.keys(LK))delete LK[k];Object.assign(LK,LOOK0);saveLK();apply();upd()}});
   document.querySelectorAll('#sheet .lkfr').forEach(r=>{const b=r.querySelector('.on');if(b)r.scrollLeft=b.offsetLeft-r.offsetLeft-12});
   const apply=applyLook;
 }
+function preMenu(id){const p=preOf(id);if(!p)return;
+  sheet(`<h2>${esc(p.name)}</h2><div class="sh-l"><button data-c="ren">이름 바꾸기</button><button data-c="dup">복제</button><button data-c="del" class="warn">지우기<small>이 틀을 쓰던 로그·시리즈는 기본으로 돌아가요</small></button></div><div class="btns"><button class="btn" data-c="no">닫기</button></div>`,
+    e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;
+      if(c==='no'){lookSheet();return}
+      if(c==='ren'){prompt2('틀 이름',p.name,v=>{p.name=(v||'').trim().slice(0,40)||p.name;touchPRE();lookSheet()});return}
+      if(c==='dup'){PRE.list.push({id:'p_'+uid(),name:(p.name+' 복사').slice(0,40),look:Object.assign({},p.look)});touchPRE();lookSheet();return}
+      if(c==='del'){ask(`‘${esc(p.name)}’ 틀을 지울까요?`,'지우기',()=>{PRE.list=PRE.list.filter(x=>x.id!==id);touchPRE();applyLook();lookSheet()},'이 틀을 쓰던 로그와 시리즈는 기본 틀로 보여요.')}})}
 function rightSheet(m){const ws=speakers(V.B||[]),cur=m.right||ws[1]||'';
   sheet(`<h2>오른쪽 말풍선 인물</h2><div class="lpk">${ws.map(w=>`<label class="ck"><input type="radio" name="rw" data-rw="${esc(w)}" ${w===cur?'checked':''}><span>${esc(w)}</span></label>`).join('')}</div><p class="hint">'말풍선 좌우' 모양에서 이 인물의 대사가 오른쪽에 와요. 이 로그에만 적용돼요.</p><div class="btns"><button class="btn pri" data-c="no">확인</button></div>`,
     e=>{if((e.target.closest('[data-c]')||{}).dataset?.c==='no')closeSheet()});
   $('#sheet').onchange=e=>{const r=e.target.closest('[data-rw]');if(!r)return;m.right=r.dataset.rw;touch(m);applyLook()}}
 function moreSheet(){const m=byLog(V.id);
-  sheet(`<h2>${esc(m.title||'제목 없는 로그')}</h2><div class="sh-l"><button data-c="edit">편집</button><button data-c="series">시리즈에 넣기<small>${SR.filter(x=>x.logs.includes(m.id)).length?SR.filter(x=>x.logs.includes(m.id)).map(x=>x.title||'제목 없는 시리즈').join(', '):'서가에 꽂을 책 고르기'}</small></button><button data-c="look">보기 설정<small>글자 크기·나레이션·대사 모양</small></button>${U.look.dt==='bub'&&U.look.bpos==='lr'&&V.B&&speakers(V.B).length>1?`<button data-c="right">오른쪽 말풍선 인물<small>${esc(m.right||speakers(V.B)[1]||'')}</small></button>`:''}<button data-c="txt">텍스트 파일로 저장</button><button data-c="del" class="warn">로그 지우기</button></div><div class="btns"><button class="btn" data-c="no">닫기</button></div>`,
+  sheet(`<h2>${esc(m.title||'제목 없는 로그')}</h2><div class="sh-l"><button data-c="edit">편집</button><button data-c="series">시리즈에 넣기<small>${SR.filter(x=>x.logs.includes(m.id)).length?SR.filter(x=>x.logs.includes(m.id)).map(x=>x.title||'제목 없는 시리즈').join(', '):'서가에 꽂을 책 고르기'}</small></button><button data-c="look">보기 설정<small>글자 크기·나레이션·대사 모양</small></button>${LK.dt==='bub'&&LK.bpos==='lr'&&V.B&&speakers(V.B).length>1?`<button data-c="right">오른쪽 말풍선 인물<small>${esc(m.right||speakers(V.B)[1]||'')}</small></button>`:''}<button data-c="txt">텍스트 파일로 저장</button><button data-c="del" class="warn">로그 지우기</button></div><div class="btns"><button class="btn" data-c="no">닫기</button></div>`,
   async e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;closeSheet();if(!V)return;
     if(c==='edit'){V.edit=true;V.ev='raw';V.sel=-1;V.text0=V.text;drawLog();return}
     if(c==='look'){lookSheet();return}
@@ -593,7 +626,7 @@ async function drawEdit(){const m=byLog(V.id),box=$('#lg'),id=V.id;
   V.text=t;V.text0=t;ta.value=t;ta.disabled=false;growT(ta);cnt();drawRefs()}
 function cnt(){const e=$('#lcnt');if(!e||V.text==null)return;const B=parse(V.text);e.textContent=V.text?`${V.text.length.toLocaleString()}자 · 대사 ${B.filter(b=>b.t==='d').length}개`:'본문'}
 function svst(t){const e=$('#lsv');if(e)e.textContent=t}
-function onInput(e){if(!V||!V.edit)return;if(V.kind==='s'){const x0=bySr(V.sid),c=e.target.dataset.sc?e.target.value:e.target.dataset.shx?e.target.value.trim():'';
+function onInput(e){if(!V||!V.edit)return;if(V.kind==='s'&&e.target.dataset.spre){const x=bySr(V.sid);x.preset=e.target.value;touchSr(x);svst('자동 저장됨');return}if(V.kind==='s'){const x0=bySr(V.sid),c=e.target.dataset.sc?e.target.value:e.target.dataset.shx?e.target.value.trim():'';
     if(c){if(/^#[0-9a-f]{6}$/i.test(c)){x0.color=c.toLowerCase();touchSr(x0);const cv=$('#lg .srcov');if(cv)cv.style.background=c;if(e.target.dataset.sc){clearTimeout(V.cT);V.cT=setTimeout(()=>drawSeries(true),400)}else{const p=$('#lg [data-sc]');if(p)p.value=c}}return}
     const f=e.target.dataset.sf;if(!f)return;const x=bySr(V.sid);if(e.target.tagName==='TEXTAREA')growT(e.target);x[f]=e.target.value.slice(0,f==='title'?120:f==='kindTx'?20:2000);touchSr(x);svst('자동 저장됨');return}const f=e.target.dataset.lf;if(!f)return;const m=byLog(V.id),v=e.target.value;if(e.target.tagName==='TEXTAREA')growT(e.target);
   if(f==='body'){V.text=v;clearTimeout(bT);svst('저장 중…');bT=setTimeout(commitBody,600);return}
@@ -601,7 +634,7 @@ function onInput(e){if(!V||!V.edit)return;if(V.kind==='s'){const x0=bySr(V.sid),
   if(f==='memo')m.memo=v.slice(0,4000);
   if(f==='tags')m.tags=[...new Set(v.split(/[\s,]+/).map(x=>x.replace(/^#+/,'').trim()).filter(Boolean))].slice(0,30);
   touch(m);svst('자동 저장됨')}
-function drawPrev(){const m=byLog(V.id),box=$('#lprev');if(!box)return;const save=V.B,keep={tab:V.tab,raw:V.raw};V.B=parse(V.text||'');V.tab='body';V.raw=false;
+function drawPrev(){const m=byLog(V.id),box=$('#lprev');if(!box)return;useLook(m);const save=V.B,keep={tab:V.tab,raw:V.raw};V.B=parse(V.text||'');V.tab='body';V.raw=false;
   box.innerHTML=V.B.length?`<div ${lookAttr()} style="padding:0"><div class="lgbody" style="padding:0">${bodyHtml(m)}</div></div>`:'<p class="hint">본문이 비어 있어요.</p>';V.B=save;V.tab=keep.tab;V.raw=keep.raw}
 function setEv(v){if(!V||!V.edit)return;flushBody();V.ev=v;const ta=$('#lraw'),pv=$('#lprev');if(!ta||!pv)return;ta.style.display=v==='view'?'none':'';pv.hidden=v!=='view';document.querySelectorAll('#lg .lgtool [data-la=paste],#lg .lgtool [data-la=clearraw]').forEach(x=>x.style.display=v==='view'?'none':'');
   document.querySelectorAll('#lg .lev button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));const c=$('#lcnt');
@@ -654,6 +687,7 @@ function drawSrEdit(){const x=bySr(V.sid),box=$('#lg'),ls=srLogs(x);
     <div class="srkd"><span class="seg">${[['main','본편'],['side','외전'],['custom','직접 입력']].map(([k,l])=>`<button class="${x.kind===k?'on':''}" data-la="srkind" data-v="${k}">${l}</button>`).join('')}</span>${x.kind==='custom'?`<input class="srkt" data-sf="kindTx" value="${esc(x.kindTx)}" placeholder="IF 루트" maxlength="20" autocomplete="off">`:''}</div>
     <div class="srpal">${SPAL.map(c=>`<button data-la="srcol" data-v="${c}" style="background:${c}" class="${srCol(x)===c?'on':''}" aria-label="표지 색 ${c}"></button>`).join('')}<label class="srcu ${SPAL.includes(srCol(x))?'':'on'}" aria-label="책 색 직접 고르기"><input type="color" data-sc="1" value="${srCol(x)}"></label></div>
     ${SPAL.includes(srCol(x))?'':`<div class="srhx"><span>색 코드</span><input data-shx="1" value="${srCol(x)}" maxlength="7" autocomplete="off"></div>`}
+    <div class="srpre"><span>서식 틀</span><select data-spre="1"><option value="">기본</option>${PRE.list.map(p=>`<option value="${esc(p.id)}" ${x.preset===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
     <div class="lgm" id="lrefs">${refsHtml(x)}</div>
     <textarea class="lgmemo" data-sf="memo" rows="1" placeholder="한 줄 소개 (선택)">${esc(x.memo)}</textarea></div></header>
   <div class="lgbody"><div class="lgtool"><span>${ls.length?'≡ 를 끌어서 순서 바꾸기':'로그를 넣어 주세요'}</span><span class="sp"></span><button class="ladd" data-la="sradd">+ 로그 넣기</button></div>
