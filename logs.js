@@ -454,7 +454,7 @@ function bodyHtml(m){
   if(!V.B)return `<div class="none">${V.missing?'이 기기에 본문이 없어요. 로그인하고 인터넷에 연결되면 불러와요.':'본문을 불러오는 중…'}</div>`;
   if(!V.B.length)return `<div class="none">본문이 비어 있어요. 편집을 눌러 로그를 붙여 넣어 보세요.</div>`;
   if(V.raw)return `<pre class="lgpre">${esc(V.text||'')}</pre>`;
-  const qs=new Set(m.quotes.map(q=>q.k)),sp=speakerFn(m);let prev='';
+  const qs=new Set(m.quotes.map(q=>q.k)),sp=V.sample?(w=>SAMPLE_P[w]||null):speakerFn(m);let prev='';
   return V.B.map((b,k)=>{const g=b.t==='d'?'d':'x',q=(qs.has(k)?' q':'')+(prev&&prev!==g?' lsw':'');
     if(b.t==='hr'){prev='';return '<hr class="lhr">'}prev=g;
     const tr=b.tr?`<p class="tr">${inl(trx(qx(b.tr)))}</p>`:'';
@@ -467,14 +467,15 @@ function markSel(){if(!V)return;document.querySelectorAll('#lg .ln.sel').forEach
   const on=m.quotes.some(q=>q.k===V.sel);
   bar.innerHTML=`<button data-la="qtog" class="on">${on?'구절 해제':'구절로 표시'}</button><button data-la="qcopy">복사</button><button data-la="qclose" aria-label="닫기">×</button>`;
   bar.hidden=false;if(tabs)tabs.hidden=true}
-const SAMPLE=[{t:'n',txt:'피트 레인에 엔진 소리가 길게 깔렸다.'},{t:'d',who:'이름',txt:'"오늘 랩타임 봤어?"',tr:'Did you see today\'s lap time?'},{t:'p',txt:'*그는 헬멧을 벗으며 웃었다.* "그래도 빨랐잖아."'}];
-function pvHtml(m,n){const src=V.edit&&V.text?parse(V.text):V.B,B=src&&src.length?src.slice(0,n):SAMPLE,save=V.B;V.B=B;const keep={tab:V.tab,raw:V.raw};V.tab='body';V.raw=false;
-  const h=`<div ${lookAttr()}><div class="lgbody">${bodyHtml(m||normM({}))}</div></div>`;V.B=save;V.tab=keep.tab;V.raw=keep.raw;return h}
+const SAMPLE=[{t:'n',txt:'창밖으로 빗소리가 낮게 깔렸다. 서윤은 식은 커피잔을 두 손으로 감싼 채 문 쪽을 바라봤다.'},{t:'d',who:'도현',txt:'"아직 안 갔네. 기다린 거야?"',tr:'You\'re still here. Were you waiting?'},{t:'d',who:'서윤',txt:'"응. 우산 없잖아, 너."',tr:'Yeah. You don\'t have an umbrella.'},{t:'p',txt:'*도현은 젖은 머리를 털며 웃었다.* "그럼 같이 쓰고 가자."'},{t:'n',txt:'둘은 한동안 말없이 빗소리만 들었다.'}];
+const SAMPLE_P={'도현':{id:'_s1',kind:'char',name:'도현',color:'#4f6688'},'서윤':{id:'_s2',kind:'char',name:'서윤',color:'#8a5a44'}};
+function pvHtml(m,n){const B=SAMPLE.slice(0,n),save=V.B;V.sample=1;V.B=B;const keep={tab:V.tab,raw:V.raw};V.tab='body';V.raw=false;
+  const h=`<div ${lookAttr()}><div class="lgbody">${bodyHtml(normM({}))}</div></div>`;V.B=save;V.sample=0;V.tab=keep.tab;V.raw=keep.raw;return h}
 function applyLook(){if(!V||V.edit||V.kind==='s'||!$('#lg .lgin'))return;const y=$('#lg').scrollTop;paintLog(byLog(V.id));$('#lg').scrollTop=y}
 function specSheet(){const m=byLog(V.id);FONTS.forEach(f=>ensureFont(f[0]));
-  const card=(lab,sub,ff,df)=>{const o=U.look;U.look=Object.assign({},o,{ff,df});const h=pvHtml(m,3);U.look=o;const on=o.ff===ff&&o.df===df;
+  const card=(lab,sub,ff,df)=>{const o=U.look;U.look=Object.assign({},o,{ff,df});const h=pvHtml(m,4);U.look=o;const on=o.ff===ff&&o.df===df;
     return `<div class="spc"><div class="spch"><span><b>${lab}</b>${sub?`<small>${sub}</small>`:''}</span><button class="${on?'lgbtn pri':'lgbtn'}" data-sp="${ff}|${df}">${on?'쓰는 중':'이 서체로'}</button></div><div class="lkpv spv">${h}</div></div>`};
-  sheet(`<h2>서체 견본</h2><p class="hint" style="margin-top:0">지금 로그의 앞부분을 서체마다 똑같이 보여 줘요. 처음 열 때는 서체를 받아오느라 잠깐 기본 서체로 보일 수 있어요.</p>
+  sheet(`<h2>서체 견본</h2><p class="hint" style="margin-top:0">같은 예시 장면을 서체마다 똑같이 보여 줘요. 처음 열 때는 서체를 받아오느라 잠깐 기본 서체로 보일 수 있어요.</p>
     <div class="lkh">한 서체로</div>${FONTS.map(f=>card(f[1],FCAT[f[0]],f[0],'same')).join('')}
     <div class="lkh">나레이션 + 대사 다른 서체</div>${FCOMBO.map(([l,a,b])=>card(l,'',a,b)).join('')}
     <div class="btns"><button class="btn pri" data-c="back">보기 설정으로</button></div>`,
