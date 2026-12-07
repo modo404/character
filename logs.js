@@ -24,19 +24,23 @@ function normM(m){m=m||{};return {id:str(m.id)||uid(),title:str(m.title).slice(0
 let L=[];try{L=arr(JSON.parse(localStorage.getItem(LKEY)||'[]')).map(normM)}catch(e){}
 let U={sort:'date',ls:'pre',lv:'list',ref:'',tag:'',notr:false};try{Object.assign(U,JSON.parse(localStorage.getItem(LUI)||'{}'))}catch(e){}
 /* 보기 설정 (이 기기에 저장) */
-const LOOK0={ff:'base',nf:'same',fs:'m',lh:'m',gap:'m',sw:'m',nar:'mute',dlg:'face',wc:'off',trs:'s',q:'keep',trp:'none',sep:'colon'};
+const LOOK0={ff:'pret',nf:'same',fs:'m',lh:'m',gap:'m',sw:'m',nar:'mute',dlg:'face',wc:'off',trs:'s',q:'keep',trp:'none',sep:'colon'};
 /* 서체: [키, 이름, font-family, 불러올 곳(구글 글꼴 이름·굵기 또는 'pret'), 크기 배율] */
-const FONTS=[['base','기본','inherit',''],['pret','프리텐다드',"'Pretendard Variable',Pretendard,sans-serif",'pret'],
+const FONTS=[['pret','프리텐다드',"'Pretendard Variable',Pretendard,sans-serif",'pret'],['free','프리젠테이션',"Freesentation,sans-serif",'free'],
+  ['kd','KoPub 돋움',"'KoPubWorld Dotum',sans-serif",'kd'],['kb','KoPub 바탕',"'KoPubWorld Batang',serif",'kb'],
   ['noto','본고딕',"'Noto Sans KR',sans-serif",'Noto+Sans+KR:wght@400;700'],['plex','IBM 플렉스',"'IBM Plex Sans KR',sans-serif",'IBM+Plex+Sans+KR:wght@400;700'],
   ['gdd','고운돋움',"'Gowun Dodum',sans-serif",'Gowun+Dodum'],['maru','마루부리',"MaruBuri,serif",'maru'],['gbt','고운바탕',"'Gowun Batang',serif",'Gowun+Batang:wght@400;700'],
   ['nmj','나눔명조',"'Nanum Myeongjo',serif",'Nanum+Myeongjo:wght@400;700'],['nsf','본명조',"'Noto Serif KR',serif",'Noto+Serif+KR:wght@400;700'],
   ['hah','함렛',"Hahmlet,serif",'Hahmlet:wght@400;700']];
-const FCAT={base:'앱 기본 고딕',pret:'고딕 · 글자 폭이 넉넉함',noto:'고딕 · 가장 무난함',plex:'고딕 · 단정하고 기계적',gdd:'돋움 · 획 끝이 둥글고 부드러움',maru:'명조 뿌리 · 획 대비가 약해 고딕에 가까움',gbt:'명조 · 부드럽고 동글동글함',nmj:'명조 · 전형적인 책 명조',nsf:'명조 · 단단하고 또렷함',hah:'명조 · 획 대비가 커서 멋 부린 느낌'};
-const FCOMBO=[['프리텐다드 + 나레이션 고운돋움','pret','gdd'],['SUIT + 나레이션 마루부리','base','maru'],['본고딕 + 나레이션 나눔명조','noto','nmj'],['고운바탕 + 나레이션 고운돋움','gbt','gdd']];
+const FCAT={pret:'고딕 · 영문이 한글과 잘 붙음 (기본)',free:'고딕 · 단단하고 반듯함',kd:'고딕 · 출판용, 차분함',kb:'명조 · 출판용 책 명조',noto:'고딕 · 가장 무난함',plex:'고딕 · 단정하고 기계적',gdd:'돋움 · 획 끝이 둥글고 부드러움',maru:'명조 뿌리 · 획 대비가 약해 고딕에 가까움',gbt:'명조 · 부드럽고 동글동글함',nmj:'명조 · 전형적인 책 명조',nsf:'명조 · 단단하고 또렷함',hah:'명조 · 획 대비가 커서 멋 부린 느낌'};
+const FCOMBO=[['프리텐다드 + 나레이션 고운돋움','pret','gdd'],['프리텐다드 + 나레이션 KoPub 바탕','pret','kb'],['KoPub 돋움 + 나레이션 KoPub 바탕','kd','kb'],['본고딕 + 나레이션 나눔명조','noto','nmj'],['고운바탕 + 나레이션 고운돋움','gbt','gdd']];
 const fontOf=k=>FONTS.find(f=>f[0]===k)||FONTS[0];
 const FLOAD=new Set();
 function fontLink(href){if(FLOAD.has(href))return;FLOAD.add(href);const l=document.createElement('link');l.rel='stylesheet';l.href=href;document.head.appendChild(l)}
-function ensureFont(k){const f=fontOf(k)[3];if(!f)return;fontLink(f==='maru'?'https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css':f==='pret'?'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css':'https://fonts.googleapis.com/css2?family='+f+'&display=swap')}
+const FREE_CSS="@font-face{font-family:Freesentation;font-weight:400;font-display:swap;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/2404@1.0/Freesentation-4Regular.woff2) format('woff2'),url(https://cdn.jsdelivr.net/gh/projectnoonnu/2404-2@1.0/Freesentation-4Regular.woff2) format('woff2'),url(https://cdn.jsdelivr.net/gh/projectnoonnu/2405-2@1.0/Freesentation-4Regular.woff2) format('woff2')}@font-face{font-family:Freesentation;font-weight:700;font-display:swap;src:url(https://cdn.jsdelivr.net/gh/projectnoonnu/2404@1.0/Freesentation-7Bold.woff2) format('woff2'),url(https://cdn.jsdelivr.net/gh/projectnoonnu/2404-2@1.0/Freesentation-7Bold.woff2) format('woff2'),url(https://cdn.jsdelivr.net/gh/projectnoonnu/2405-2@1.0/Freesentation-7Bold.woff2) format('woff2')}";
+function ensureFont(k){const f=fontOf(k)[3];if(!f)return;
+  if(f==='free'){if(FLOAD.has('free'))return;FLOAD.add('free');const st=document.createElement('style');st.textContent=FREE_CSS;document.head.appendChild(st);return}
+  if(f==='kd'||f==='kb'){fontLink('https://cdn.jsdelivr.net/npm/font-kopubworld@1.0/css/'+(f==='kd'?'dotum':'batang')+'.min.css');return}fontLink(f==='maru'?'https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css':f==='pret'?'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css':'https://fonts.googleapis.com/css2?family='+f+'&display=swap')}
 const LOOKS=[['#','서체'],['ff','본문',FONTS.map(f=>[f[0],f[1]])],['nf','나레이션',[['same','본문과 같게'],...FONTS.map(f=>[f[0],f[1]])]],['#','모양'],
   ['fs','글자 크기',[['s','작게'],['m','보통'],['l','크게']]],
   ['lh','줄 간격',[['s','좁게'],['m','보통'],['l','넓게']]],
