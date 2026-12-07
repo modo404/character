@@ -650,10 +650,10 @@ async function exCard(o,src,meta){const m=src?null:byLog(V.id),ks=src?[]:[...V.e
   [root,...root.querySelectorAll('*')].forEach(el=>getComputedStyle(el).fontFamily.split(',').forEach(f=>fams.add(f.trim().replace(/["']/g,'').toLowerCase())));
   const css=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n').replace(/@font-face\s*{[^}]*}/g,'');
   const fonts=await embedFonts(root.textContent,fams);
-  const xml=new XMLSerializer().serializeToString(root);host.remove();
+  root.style.height=H+'px';root.style.boxSizing='border-box';const xml=new XMLSerializer().serializeToString(root);host.remove();
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject x="0" y="0" width="${W}" height="${H}"><div xmlns="http://www.w3.org/1999/xhtml" style="width:${W}px"><style><![CDATA[${css.replace(/]]>/g,'')}]]></style><style><![CDATA[${fonts.replace(/]]>/g,'')}]]></style>${xml}</div></foreignObject></svg>`;
   const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();
-  const cv=document.createElement('canvas');cv.width=Math.round(W*SC);cv.height=Math.round(H*SC);const c=cv.getContext('2d');c.scale(SC,SC);c.drawImage(img,0,0,W,H);cv.toDataURL();return cv}
+  const cv=document.createElement('canvas');cv.width=Math.round(W*SC);cv.height=Math.round(H*SC);const c=cv.getContext('2d');c.fillStyle=dark?'#161616':'#faf9f5';c.fillRect(0,0,cv.width,cv.height);c.scale(SC,SC);c.drawImage(img,0,0,W,H);cv.toDataURL();return cv}
 function exWho(m,B){const its=m?m.refs.map(byId).filter(Boolean):[];const pr=its.find(i=>i.kind==='pair');
   if(pr)return pr.name||pr.members.map(x=>{const c=x.ref&&byId(x.ref);return c?c.name:x.name}).filter(Boolean).join(' × ');
   const cs=its.filter(i=>i.kind==='char').map(i=>i.name);if(cs.length)return cs.join(' × ');
