@@ -629,7 +629,7 @@ async function embedFonts(text,fams){const cps=[...new Set([...text].map(c=>c.co
   await Promise.all(faces.map(async f=>{const fm=(f.match(/font-family\s*:\s*([^;]+)/i)||[])[1];if(!fm)return;const fam=fm.trim().replace(/["']/g,'').toLowerCase();if(!fams.has(fam))return;
     if(!inRange((f.match(/unicode-range\s*:\s*([^;]+)/i)||[])[1],cps))return;
     const u=(f.match(/url\("([^"]+)"\)/)||f.match(/url\(([^)]+)\)/)||[])[1];if(!u)return;const d=u.startsWith('data:')?u:await toData(u);if(!d)return;
-    out.push(f.replace(/src\s*:[^;]+;?/i,`src:url("${d}");`))}));return out.join('\n')}
+    out.push(f.replace(/src\s*:[^;}]+;?/i,`src:url("${d}");`))}));return out.join('\n')}
 const EXO_D={th:'lt',dt:'',sz:'m',ft:1};
 function exOpt(){return Object.assign({},EXO_D,U.exo||{})}
 async function exCard(o,src){const m=src?null:byLog(V.id),ks=src?[]:[...V.ex.set].sort((a,b)=>a-b).slice(0,80);
@@ -647,7 +647,7 @@ async function exCard(o,src){const m=src?null:byLog(V.id),ks=src?[]:[...V.ex.set
   const css=[...document.querySelectorAll('style')].map(x=>x.textContent).join('\n').replace(/@font-face\s*{[^}]*}/g,'');
   const fonts=await embedFonts(root.textContent,fams);
   const xml=new XMLSerializer().serializeToString(root);host.remove();
-  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject x="0" y="0" width="${W}" height="${H}"><div xmlns="http://www.w3.org/1999/xhtml" style="width:${W}px"><style><![CDATA[${(fonts+'\n'+css).replace(/]]>/g,'')}]]></style>${xml}</div></foreignObject></svg>`;
+  const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject x="0" y="0" width="${W}" height="${H}"><div xmlns="http://www.w3.org/1999/xhtml" style="width:${W}px"><style><![CDATA[${css.replace(/]]>/g,'')}]]></style><style><![CDATA[${fonts.replace(/]]>/g,'')}]]></style>${xml}</div></foreignObject></svg>`;
   const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();
   const cv=document.createElement('canvas');cv.width=Math.round(W*SC);cv.height=Math.round(H*SC);const c=cv.getContext('2d');c.scale(SC,SC);c.drawImage(img,0,0,W,H);cv.toDataURL();return cv}
 async function exMake(src,back){let o=exOpt(),cv=null;
