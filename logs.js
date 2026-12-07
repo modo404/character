@@ -643,7 +643,10 @@ function onClick(e){
 function newLog(){ensureUI();const m=normM({date:today(),refs:U.ref?[U.ref]:[]});L.unshift(m);saveL();openLog(m.id,null,true);V.text='';V.text0=''}
 function refresh(){if(!ready)return;if(V&&!V.edit)drawV(true);else if(!V&&st.kind==='log')render();if(pg&&!pg.edit)drawPage(true);renderDrawer()}
 
-window.LOGS={render,newLog:()=>st.kind==='log'&&U.lv==='series'?newSeries():newLog(),newSeries,filterSheet,filterBy,countFor,count:()=>L.length,pop,auth,open:openLog};
+function listFor(id){const rel=related(id),dd=t=>{const d=new Date(t);return String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')};
+  return {logs:L.filter(m=>linked(m,id)).sort((a,b)=>b.created-a.created).map(m=>({id:m.id,title:m.title,d:m.created?dd(m.created):''})),
+    series:SR.filter(x=>x.refs.some(r=>rel.has(r))).map(x=>({id:x.id,title:x.title,n:x.logs.length}))}}
+window.LOGS={listFor,openLg:id=>{ensureUI();openLog(id)},openSr:sid=>{ensureUI();openSeries(sid)},render,newLog:()=>st.kind==='log'&&U.lv==='series'?newSeries():newLog(),newSeries,filterSheet,filterBy,countFor,count:()=>L.length,pop,auth,open:openLog};
 if(CUR)auth(CUR);
 if(pg&&!pg.edit)drawPage(true);renderDrawer();
 })();
