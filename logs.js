@@ -331,7 +331,7 @@ button.srcov{cursor:pointer}.srcp{position:absolute;inset:auto 0 6px;text-align:
 #lg,#sheet{scrollbar-gutter:stable both-edges}
 .lgbody .ln p{text-align:justify;text-justify:inter-character}
 .lgin{max-width:720px;margin:0 auto;padding-bottom:150px;min-height:100%;--nar:light-dark(#5e5e5e,#a6a6a6)}
-.lgbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;padding:8px 10px;background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.lgbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;padding:6px 2px;background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .lgbar .sp{flex:1}
 .lgbtn{height:36px;padding:0 15px;border-radius:18px;border:1px solid var(--line);background:none;font-size:13px;font-weight:600}
 .lgbtn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
