@@ -36,6 +36,13 @@ service cloud.firestore {
       match /charmeta/{id} {
         allow read, write: if signedIn() && me() == uid;
       }
+      // ===== 로그 저장소 (본인만) — 목록 정보와 본문 조각 =====
+      match /logs/{id} {
+        allow read, write: if signedIn() && me() == uid;
+      }
+      match /logbody/{id} {
+        allow read, write: if signedIn() && me() == uid;
+      }
 
       match /oocs/{id} {
         allow read, write: if signedIn() && me() == uid;
