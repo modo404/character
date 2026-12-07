@@ -136,6 +136,11 @@ body.selon .drow::after{left:auto!important;right:4px;top:50%!important;transfor
   html body #lg .lxbar{left:auto;right:0;width:var(--pw)}
   html body .page .tabs,html body #lg .tabs,html body .lxfab{left:calc(100vw - var(--pw) / 2)}
   .pclose{display:grid!important}
+  #grid.v-doc:has(>.drow),#grid.v-doc>div:has(>.drow),#grid .ggrp>div:has(>.drow),html body .grid.lgrid:has(>.lrow),html body .grid.lgrid:has(>.qcard),html body .lgrp{column-width:330px;column-gap:40px;display:block}
+  #grid .drow,html body .lgrid .lrow,html body .lgrid .qcard{break-inside:avoid}
+  html body .lgrp .lgh{column-span:all}
+  .jump{right:calc(var(--hw) + 6px)}body:has(#pg.open) .jump,body:has(#lg.open) .jump{right:calc(var(--pw) + 6px)}
+  .ncg{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))!important;gap:22px 10px!important}.ncg .av{width:80px!important;height:80px!important;font-size:26px}.ncg button{font-size:13px!important}
   :root{--hw:360px}
   html body #hp{display:block;position:fixed;top:0;right:0;bottom:0;width:var(--hw);border-left:1px solid var(--line);overflow:auto;padding:18px 22px 40px;box-sizing:border-box;z-index:3;background:var(--bg)}
   html body:has(#pg.open) #hp,html body:has(#lg.open) #hp{display:none}
@@ -1450,7 +1455,7 @@ window.addEventListener('online',()=>syncSoon());
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=79';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=80';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
