@@ -1,0 +1,15 @@
+{
+  "name": "캐릭터 서랍",
+  "short_name": "캐릭터 서랍",
+  "description": "캐릭터와 페어를 블록으로 정리하는 서랍",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#141414",
+  "icons": [
+    { "src": "icon-192.png?v=1", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png?v=1", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

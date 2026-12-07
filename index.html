@@ -3,7 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>캐릭터 서랍 · 블록</title>
+<title>캐릭터 서랍</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#141414">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="캐릭터 서랍">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@sun-typeface/suit@2/fonts/static/woff2/SUIT.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/static/woff2/SUIT.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
@@ -84,6 +89,8 @@ svg{display:block}
 .dit.on{background:var(--soft);font-weight:700}
 .dit em{margin-left:auto;font-style:normal;font-size:12px;color:var(--mute)}
 .dsep{height:1px;background:var(--line);margin:10px 4px}
+.acct{margin-top:auto}.aname{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.adot{width:8px;height:8px;border-radius:50%;background:var(--mute);flex:none}.adot.ok{background:#3d8a5a}.adot.busy{background:#c9a227}.adot.err{background:#c62828}
 .dlab{font-size:11px;color:var(--mute);margin:6px 10px 4px}
 @media(min-width:1000px){
   .drawer{display:block;position:fixed;inset:0 auto 0 0;width:240px;z-index:4}.drawer .bk{display:none}.dpan{width:240px;border-right:1px solid var(--line)}
@@ -303,6 +310,17 @@ mark{background:light-dark(#fff1a8,#5a4d00);color:inherit}
 <input type="file" id="imgIn" accept="image/*" hidden>
 <input type="file" id="galIn" accept="image/*" multiple hidden>
 <input type="file" id="jsonIn" accept=".json,application/json" hidden>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-check-compat.js"></script>
+<script>
+/* ---------- 로그인·동기화 설정 ----------
+   OOC 서랍과 같은 Firebase 프로젝트(oocshelf)를 써서, 같은 주소(modo404.github.io)에서는 로그인이 함께 유지돼요.
+   데이터 자리: users/{uid}/chars (캐릭터·페어), users/{uid}/charimg (사진), users/{uid}/charmeta (폴더·템플릿) */
+const FB_CFG={apiKey:"AIzaSyCb_P-o_JbACqjSgNWc7v1vgHazQcynTXU",authDomain:"oocshelf.firebaseapp.com",projectId:"oocshelf",storageBucket:"oocshelf.firebasestorage.app",messagingSenderId:"160755037311",appId:"1:160755037311:web:ebb9ae3e0cdda3f030bb4a"};
+const RECAPTCHA_SITE_KEY="6LesXDcuAAAAAJqwwjOjfuejb-bbxGHT3StizF93";
+</script>
 <script>
 /* ---------- 기본 도구 ---------- */
 const $=s=>document.querySelector(s);
@@ -372,7 +390,7 @@ function tplApply(it,tp){it.vers[0].tabs=JSON.parse(JSON.stringify(tp.tabs)).map
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){store={folders:arr(d.folders).filter(f=>f&&f.name).map(f=>({id:str(f.id)||uid(),name:str(f.name)})),items:arr(d.items).map(normItem),templates:arr(d.templates).map(normTpl).filter(Boolean)}}}catch(e){}}
 let saveT=0;
 function svst(t){const e=document.getElementById('svst');if(e)e.textContent=t}
-function save(now){clearTimeout(saveT);svst('저장 중…');const run=()=>{saveT=0;try{localStorage.setItem(KEY,JSON.stringify(store));const d=new Date();svst('자동 저장됨 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'))}catch(e){svst('저장 못 함');toast('저장 공간이 꽉 찼어요. 사진을 줄여 주세요')}};if(now)run();else saveT=setTimeout(run,300)}
+function save(now){clearTimeout(saveT);svst('저장 중…');const run=()=>{saveT=0;try{localStorage.setItem(KEY,JSON.stringify(store));syncSoon();const d=new Date();svst('자동 저장됨 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'))}catch(e){svst('저장 못 함');toast('저장 공간이 꽉 찼어요. 사진을 줄여 주세요')}};if(now)run();else saveT=setTimeout(run,300)}
 const flush=()=>{if(saveT){save(true);saveT=0}};window.addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 const byId=id=>store.items.find(x=>x.id===id);
 const chars=()=>store.items.filter(x=>x.kind==='char');
@@ -430,7 +448,8 @@ function renderDrawer(){const n=k=>store.items.filter(i=>i.kind===k).length;
   <button class="dit" data-a="folders" style="color:var(--mute)">폴더 관리</button>
   <button class="dit" data-a="tpls" style="color:var(--mute)">템플릿<em>${store.templates.length||''}</em></button>
   <div class="dsep"></div>
-  <button class="dit" data-a="backup" style="color:var(--mute)">공유 · 백업</button>`}
+  <button class="dit" data-a="backup" style="color:var(--mute)">공유 · 백업</button>
+  <button class="dit acct" data-a="acct">${CUR?`<span class="adot ${SY.state}"></span><span class="aname">${esc(CUR.email||'로그인됨')}</span>`:'구글로 로그인'}<em>${CUR?({ok:'동기화됨',busy:'동기화 중',err:'오류',off:''})[SY.state]||'':'동기화'}</em></button>`}
 
 /* ---------- 페이지 그리기 ---------- */
 const curI=()=>pg&&byId(pg.id);
@@ -732,6 +751,7 @@ document.addEventListener('click',e=>{
     case 'folder':st.folder=b.dataset.v;saveUI();render();$('#drawer').classList.remove('open');break;
     case 'folders':foldersManage();break;
     case 'backup':backupSheet();break;
+    case 'acct':acctSheet();break;
     case 'search':{const s=$('#srch');s.hidden=!s.hidden;if(!s.hidden)$('#q').focus();else{st.q='';$('#q').value='';render()}break}
     case 'view':st.view=b.dataset.v;saveUI();render();break;
     case 'jump':{const el=document.getElementById('g-'+encodeURIComponent(b.dataset.v));el&&el.scrollIntoView({block:'start',behavior:'smooth'});break}
@@ -816,7 +836,71 @@ document.addEventListener('keydown',e=>{if(pg&&pg.edit&&pg.sel&&(e.key==='Backsp
   if(e.key==='Escape'){if($('#viewer').classList.contains('open'))$('#viewer').classList.remove('open');else if($('#veil').classList.contains('open'))closeSheet()}});
 
 let rzW=innerWidth>=1000,rzG=innerWidth>=800;addEventListener('resize',()=>{const gw=innerWidth>=800;if(pg&&gw!==rzG){rzG=gw;drawPage(true)}else if(pg&&pg.edit)placeGrips();const w=innerWidth>=1000;if(w!==rzW){rzW=w;if(st.view==='card'&&!pg)render()}});
-load();render();
+/* ---------- 구글 로그인 · 동기화 ----------
+   이 기기 저장(localStorage)이 먼저고, 로그인하면 Firestore와 주고받아요.
+   사진은 따로 떼어 charimg에 한 장씩 넣어요(문서 1MB 제한 때문). 더 최근에 고친 쪽이 이겨요. */
+let FB=null,fdb=null,CUR=null,unsubs=[],syncT=0,syncBusy=false,syncAgain=false;
+const SY={state:'off'};
+const SKEY=KEY+'.sync';
+let SM={uid:'',synced:{},up:{},metaHash:'',metaAt:0};
+try{Object.assign(SM,JSON.parse(localStorage.getItem(SKEY)||'{}'))}catch(e){}
+const saveSM=()=>{try{localStorage.setItem(SKEY,JSON.stringify(SM))}catch(e){}};
+function hsh(t){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (h2>>>0).toString(36)+(h1>>>0).toString(36)+t.length.toString(36)}
+function packJ(obj,imgs){return JSON.stringify(obj,(k,v)=>{if(typeof v==='string'&&v.startsWith('data:image')){const h=hsh(v);imgs[h]=v;return 'fbimg:'+h}return v})}
+function imgCache(){const m={};JSON.stringify(store,(k,v)=>{if(typeof v==='string'&&v.startsWith('data:image'))m[hsh(v)]=v;return v});return m}
+async function unpackJ(j){const need=new Set();j.replace(/"fbimg:([a-z0-9]+)"/g,(_,h)=>need.add(h));const cache=imgCache();
+  await Promise.all([...need].filter(h=>!cache[h]).map(async h=>{try{const d=await udoc('charimg',h).get();if(d.exists)cache[h]=d.data().d}catch(e){}}));
+  return JSON.parse(j,(k,v)=>typeof v==='string'&&v.startsWith('fbimg:')?(cache[v.slice(6)]||''):v)}
+const udoc=(c,id)=>fdb.collection('users').doc(CUR.uid).collection(c).doc(id);
+const metaObj=()=>({folders:store.folders,templates:store.templates});
+function setSY(st){SY.state=st;if($('#drawer'))renderDrawer()}
+function fbInit(){if(!window.firebase||location.protocol!=='https:')return;try{firebase.initializeApp(FB_CFG);
+  if(RECAPTCHA_SITE_KEY&&firebase.appCheck){try{const EP=firebase.appCheck.ReCaptchaEnterpriseProvider;firebase.appCheck().activate(EP?new EP(RECAPTCHA_SITE_KEY):RECAPTCHA_SITE_KEY,true)}catch(e){console.warn('App Check',e)}}
+  fdb=firebase.firestore();FB=1;
+  firebase.auth().onAuthStateChanged(u=>{CUR=u;if(u)startSync(u);else stopSync();renderDrawer()});
+  firebase.auth().getRedirectResult().catch(authErr)}catch(e){console.warn(e);FB=null}}
+async function login(){if(!FB){toast(location.protocol==='https:'?'로그인 기능을 불러오지 못했어요':'로그인은 GitHub Pages 주소에서 돼요');return}const p=new firebase.auth.GoogleAuthProvider();
+  try{await firebase.auth().signInWithPopup(p)}catch(e){const c=e&&e.code;if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'||c==='auth/cancelled-popup-request'){try{await firebase.auth().signInWithRedirect(p)}catch(e2){authErr(e2)}return}authErr(e)}}
+function authErr(e){const c=e&&e.code||'';if(!c||c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;toast('로그인하지 못했어요 ('+c.replace('auth/','')+')')}
+function acctSheet(){
+  if(!CUR){sheet(`<h2>구글로 로그인</h2><p class="hint" style="margin-top:-4px">로그인하면 캐릭터·페어·사진·폴더·템플릿이 계정에 저장돼서 다른 기기에서도 같이 볼 수 있어요. OOC 서랍과 같은 계정이라, 한쪽에서 로그인하면 다른 쪽도 로그인돼요.</p>${FB?'':`<p class="hint">${location.protocol==='https:'?'로그인 기능을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.':'이 화면에서는 로그인을 쓸 수 없어요. GitHub Pages 주소(modo404.github.io/character)에서 열어 주세요.'}</p>`}<div class="btns"><button class="btn" data-c="no">닫기</button><button class="btn pri" data-c="in">구글로 로그인</button></div>`,e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no')closeSheet();if(c==='in'){closeSheet();login()}});return}
+  sheet(`<h2>${esc(CUR.email||'내 계정')}</h2><p class="hint" style="margin-top:-4px">${({ok:'모든 내용이 계정에 저장돼 있어요.',busy:'동기화하는 중이에요.',err:'마지막 동기화에 실패했어요. 잠시 뒤 다시 시도해요.',off:''})[SY.state]||''}</p><div class="sh-l" style="margin-top:8px"><button data-c="now">지금 동기화</button><button data-c="out" class="warn">로그아웃<small>이 기기의 내용은 그대로 남아요</small></button></div><div class="btns"><button class="btn pri" data-c="no">닫기</button></div>`,e=>{
+    const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no')closeSheet();if(c==='now'){closeSheet();SM.metaHash='';syncNow(true)}if(c==='out'){closeSheet();firebase.auth().signOut();toast('로그아웃했어요')}})}
+function syncSoon(){if(!CUR)return;clearTimeout(syncT);syncT=setTimeout(()=>syncNow(),1500)}
+async function syncNow(loud){if(!CUR||!fdb)return;if(syncBusy){syncAgain=true;return}syncBusy=true;setSY('busy');
+  try{const imgs={},batchItems=[];
+    for(const it of store.items){if(SM.synced[it.id]===it.updated)continue;const j=packJ(it,imgs);if(j.length>900000){toast(`‘${titleOf(it)||'이름 없음'}’이 너무 커서 동기화하지 못했어요`);continue}batchItems.push([it,j])}
+    const mo=metaObj(),mj=packJ(mo,imgs),mh=hsh(mj);
+    for(const [h,d] of Object.entries(imgs)){if(SM.up[h])continue;if(d.length>900000)continue;await udoc('charimg',h).set({d});SM.up[h]=1}
+    for(const [it,j] of batchItems){await udoc('chars',it.id).set({j,updated:it.updated,kind:it.kind,deleted:false});SM.synced[it.id]=it.updated}
+    const live=new Set(store.items.map(i=>i.id));
+    for(const id of Object.keys(SM.synced)){if(!live.has(id)){const now=Date.now();await udoc('chars',id).set({j:'',updated:now,deleted:true});delete SM.synced[id]}}
+    if(mh!==SM.metaHash){const now=Date.now();await udoc('charmeta','main').set({j:mj,updated:now});SM.metaHash=mh;SM.metaAt=now}
+    saveSM();setSY('ok');if(loud)toast('동기화했어요')}
+  catch(e){console.warn(e);setSY('err');if(loud||e.code==='permission-denied')toast(e.code==='permission-denied'?'계정 저장소 권한이 아직 없어요 (Firestore 규칙 확인)':'동기화하지 못했어요')}
+  syncBusy=false;if(syncAgain){syncAgain=false;syncSoon()}}
+async function applyRemote(id,d){const loc=byId(id);
+  if(d.deleted){if(loc&&loc.updated<=d.updated&&!(pg&&pg.id===id&&pg.edit)){store.items=store.items.filter(x=>x!==loc);if(pg&&pg.id===id)closePage()}delete SM.synced[id];return true}
+  if(loc&&loc.updated>=d.updated){if(loc.updated===d.updated)SM.synced[id]=d.updated;return false}
+  if(pg&&pg.id===id&&pg.edit)return false;
+  const it=normItem(await unpackJ(d.j));const k=store.items.findIndex(x=>x.id===id);if(k>=0)store.items[k]=it;else store.items.push(it);SM.synced[id]=d.updated;return true}
+function startSync(u){stopSync();if(SM.uid!==u.uid){SM.uid=u.uid;SM.synced={};SM.up={};SM.metaHash='';SM.metaAt=0;saveSM()}setSY('busy');
+  let first=true;
+  unsubs.push(fdb.collection('users').doc(u.uid).collection('chars').onSnapshot(async snap=>{let ch=false;
+    for(const c of snap.docChanges()){if(c.type==='removed')continue;try{if(await applyRemote(c.doc.id,c.doc.data()))ch=true}catch(e){console.warn(e)}}
+    if(ch){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}saveSM();if(!pg)render();else if(!pg.edit)drawPage(true)}
+    if(first){first=false;syncNow()}},e=>{console.warn(e);setSY('err');if(e.code==='permission-denied')toast('계정 저장소 권한이 아직 없어요 (Firestore 규칙 확인)')}));
+  unsubs.push(udoc('charmeta','main').onSnapshot(async d=>{if(!d.exists)return;const v=d.data();if(v.updated<=SM.metaAt)return;
+    try{const m=await unpackJ(v.j);const loc=metaObj();
+      const fids=new Set(loc.folders.map(f=>f.id)),tids=new Set(loc.templates.map(t=>t.id));
+      store.folders=[...arr(m.folders).filter(f=>f&&f.name).map(f=>({id:str(f.id),name:str(f.name)})),...loc.folders.filter(f=>!arr(m.folders).some(x=>x.id===f.id)&&!SM.metaHash)];
+      store.templates=[...arr(m.templates).map(normTpl).filter(Boolean),...loc.templates.filter(t=>!arr(m.templates).some(x=>x.id===t.id)&&!SM.metaHash)];
+      SM.metaAt=v.updated;SM.metaHash=hsh(packJ(metaObj(),{}));saveSM();try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}render();if(SM.metaHash!==hsh(v.j))syncSoon()}catch(e){console.warn(e)}}))}
+function stopSync(){unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];setSY('off')}
+window.addEventListener('online',()=>syncSoon());
+
+load();render();fbInit();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>

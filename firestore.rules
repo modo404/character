@@ -1,0 +1,125 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===== 공통으로 쓰는 함수 =====
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function isAdmin() { return signedIn() && me() == '0xbb1PizWMNEsGYfd3dD3tKFDtY2'; }
+    function owns(pid) {
+      return exists(/databases/$(database)/documents/users/$(me())/owned/$(pid));
+    }
+    function ownsAfter(pid) {
+      return existsAfter(/databases/$(database)/documents/users/$(me())/owned/$(pid));
+    }
+    function okPub(d) {
+      return d.title is string && d.title.size() <= 200
+        && d.body is string && d.body.size() <= 20000
+        && d.note is string && d.note.size() <= 2000
+        && d.tags is list && d.tags.size() <= 30
+        && d.listed is bool && d.anon is bool
+        && (!('owner' in d) || d.owner == me())
+        && (!d.anon || !('owner' in d));
+    }
+
+    // ===== 각자의 서랍 (본인만) =====
+    match /users/{uid} {
+      allow read, write: if signedIn() && me() == uid;
+
+      // ===== 캐릭터 서랍 (본인만) =====
+      match /chars/{id} {
+        allow read, write: if signedIn() && me() == uid;
+      }
+      match /charimg/{id} {
+        allow read, write: if signedIn() && me() == uid;
+      }
+      match /charmeta/{id} {
+        allow read, write: if signedIn() && me() == uid;
+      }
+
+      match /oocs/{id} {
+        allow read, write: if signedIn() && me() == uid;
+      }
+      match /saved/{id} {
+        allow read, write: if signedIn() && me() == uid;
+      }
+      match /owned/{pid} {
+        allow read, delete: if signedIn() && me() == uid;
+        allow create: if signedIn() && me() == uid
+          && !exists(/databases/$(database)/documents/pub/$(pid));
+      }
+    }
+
+    // ===== 공개 프로필 (닉네임·소개) =====
+    match /profiles/{uid} {
+      allow read: if true;
+      allow write: if signedIn() && me() == uid
+        && request.resource.data.nick is string && request.resource.data.nick.size() <= 20
+        && request.resource.data.name is string && request.resource.data.name.size() <= 40
+        && request.resource.data.intro is string && request.resource.data.intro.size() <= 80;
+    }
+
+    // ===== 기본 문구 설정 (관리자만 쓰기) =====
+    match /config/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // ===== 공개 OOC (둘러보기) =====
+    match /pub/{pid} {
+      allow get: if true;
+      allow list: if resource.data.listed == true;
+      allow create: if signedIn() && ownsAfter(pid) && okPub(request.resource.data);
+      allow update: if signedIn() && (
+        ((resource.data.get('owner', '') == me() || owns(pid)) && okPub(request.resource.data))
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['saves'])
+            && request.resource.data.saves - resource.data.get('saves', 0) in [1, -1]));
+      allow delete: if signedIn() && (resource.data.get('owner', '') == me() || owns(pid));
+    }
+
+    // ===== 의견 보내기 (새로 추가) =====
+    match /feedback/{id} {
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['uid','nick','kind','text','contact','env','at','read'])
+        && request.resource.data.uid == me()
+        && request.resource.data.kind in ['건의','오류','기타']
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 1000
+        && request.resource.data.contact is string && request.resource.data.contact.size() <= 100
+        && request.resource.data.env is string && request.resource.data.env.size() <= 300
+        && request.resource.data.nick is string && request.resource.data.nick.size() <= 40
+        && request.resource.data.read == false
+        && request.resource.data.at == request.time
+        && getAfter(/databases/$(database)/documents/fbt/$(me())).data.last == request.time
+        && (!exists(/databases/$(database)/documents/fbt/$(me()))
+            || get(/databases/$(database)/documents/fbt/$(me())).data.last < request.time - duration.value(60, 's'));
+      // 관리자는 전부, 보낸 사람은 자기 의견만 볼 수 있어요
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == me());
+      allow delete: if isAdmin();
+      // 관리자만 읽음 표시와 답장을 달 수 있어요
+      allow update: if isAdmin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read','reply','repliedAt'])
+        && (!('reply' in request.resource.data)
+            || (request.resource.data.reply is string && request.resource.data.reply.size() <= 1000));
+    }
+
+    // 의견 1분 제한용 (마지막으로 보낸 시각만 적어 둠)
+    match /fbt/{uid} {
+      allow create, update: if signedIn() && me() == uid
+        && request.resource.data.keys().hasOnly(['last'])
+        && request.resource.data.last == request.time;
+    }
+
+    // ===== 이용 통계용 접속 기록 (새로 추가) =====
+    match /seen/{uid} {
+      allow read: if isAdmin() || (signedIn() && me() == uid);
+      allow create, update: if signedIn() && me() == uid
+        && request.resource.data.keys().hasOnly(['d','first','n'])
+        && request.resource.data.d is string && request.resource.data.d.size() <= 10
+        && request.resource.data.first is string && request.resource.data.first.size() <= 10
+        && request.resource.data.n is map;
+    }
+
+  }
+}
