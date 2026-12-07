@@ -975,7 +975,7 @@ function onClick(e){
     case 'clearraw':{const ta=$('#lraw');if(!ta||!ta.value)break;ask('본문을 비울까요?','비우기',()=>{ta.value='';ta.dispatchEvent(new Event('input',{bubbles:true}));flushBody()},'제목·메모·연결은 그대로 남아요.');break}
   }}
 
-function newLog(){ensureUI();const m=normM({date:today(),refs:U.ref?[U.ref]:[]});L.unshift(m);saveL();openLog(m.id,null,true);V.text='';V.text0=''}
+function newLog(t){ensureUI();const m=normM({date:today(),refs:U.ref?[U.ref]:[]});L.unshift(m);saveL();openLog(m.id,null,true);V.text='';V.text0='';if(typeof t==='string'&&t){let n=0;const fill=()=>{const ta=$('#lraw');if(ta&&!ta.disabled){ta.value=t;ta.dispatchEvent(new Event('input',{bubbles:true}));return}if(++n<40)setTimeout(fill,50)};fill()}}
 function refresh(){if(!ready)return;if(V&&!V.edit)drawV(true);else if(!V&&st.kind==='log')render();if(pg&&!pg.edit)drawPage(true);renderDrawer()}
 
 function listFor(id){const rel=related(id),dd=t=>{const d=new Date(t);return String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')};
@@ -989,7 +989,7 @@ function srMenu(sid){const x=bySr(sid);if(!x)return;
   sheet(`<h2>${esc(x.title||'제목 없는 시리즈')}</h2><div class="sh-l"><button data-c="open">열기</button><button data-c="edit">편집</button><button data-c="del" class="warn">시리즈 지우기<small>안에 든 로그는 지워지지 않아요</small></button></div>`,e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;closeSheet();
     if(c==='open')openSeries(sid);if(c==='edit')openSeries(sid,true);
     if(c==='del')ask(`‘${esc(x.title||'제목 없는 시리즈')}’ 시리즈를 지울까요?`,'지우기',()=>{delSr(sid);render();toast('지웠어요')},'로그는 그대로 남아요.')})}
-function miniEx(){ensureUI();const D=U.mini||{t:'',f:''};
+function miniEx(pre){ensureUI();if(typeof pre==='string'&&pre.trim()){U.mini={t:pre,f:''};saveU()}const D=U.mini||{t:'',f:''};
   sheet(`<h2>발췌기</h2><p class="hint" style="margin-top:-4px">로그에 저장하지 않고, 붙여 넣은 글로 바로 발췌 이미지를 만들어요. 로그처럼 <b>*나레이션*</b>, <b>이름 | 대사</b>, &lt;br&gt;, &lt;sub&gt;번역&lt;/sub&gt;을 알아서 나눠 그려요.</p>
     <textarea class="ta" id="mxT" style="min-height:220px;font-size:14px;line-height:1.7" placeholder="1992년 12월 28일 오후 두 시, 런던 캠든 타운.&#10;조 | &quot;애인이세요?&quot;&#10;에드리언은 대답 대신 웃었다.">${esc(D.t)}</textarea>
     <div class="btns"><button class="btn" data-c="clr">비우기</button><button class="btn pri" data-c="go">이미지 만들기</button></div>`,e=>{
@@ -1001,7 +1001,9 @@ function miniEx(){ensureUI();const D=U.mini||{t:'',f:''};
       try{lines=bodyHtml(m)}finally{V=oV;LK=oLK}
       exMake({lines,foot:f,who:exWho(m,B)},miniEx)}});
   setTimeout(()=>{const ta=$('#mxT');if(ta&&!ta.value)ta.focus()},80)}
-window.LOGS={curId:()=>V&&!V.kind?V.id:(V&&V.kind==='s'?'s:'+V.sid:''),miniEx,rowMenu,srMenu,listFor,openLg:id=>{ensureUI();openLog(id)},openSr:sid=>{ensureUI();openSeries(sid)},render,newLog:()=>st.kind==='log'&&U.lv==='series'?newSeries():newLog(),newSeries,filterSheet,filterBy,countFor,count:()=>L.length,pop,auth,open:openLog};
+function homeData(){const lg=[...L].sort((a,b)=>(b.updated||b.created)-(a.updated||a.created)).slice(0,4).map(m=>{const x=SR.find(s=>s.logs.includes(m.id));return {id:m.id,title:m.title||'제목 없는 로그',sub:x?`${x.title||'시리즈'} · ${srLogs(x).indexOf(m.id)+1}화`:(m.date||'')}});
+  const qs=L.flatMap(m=>m.quotes.filter(q=>q.t).map(q=>({id:m.id,k:q.k,t:q.t,title:m.title})));const q=qs.length?qs[Math.floor(Math.random()*qs.length)]:null;return {logs:lg,quote:q}}
+window.LOGS={homeData,newLogText:t=>newLog(t),curId:()=>V&&!V.kind?V.id:(V&&V.kind==='s'?'s:'+V.sid:''),miniEx,rowMenu,srMenu,listFor,openLg:id=>{ensureUI();openLog(id)},openSr:sid=>{ensureUI();openSeries(sid)},render,newLog:()=>st.kind==='log'&&U.lv==='series'?newSeries():newLog(),newSeries,filterSheet,filterBy,countFor,count:()=>L.length,pop,auth,open:openLog};
 if(CUR)auth(CUR);
 if(pg&&!pg.edit)drawPage(true);renderDrawer();
 })();

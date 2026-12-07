@@ -135,9 +135,22 @@ body.selon .drow::after{left:auto!important;right:4px;top:50%!important;transfor
   html body #lg .lxbar{left:auto;right:0;width:var(--pw)}
   html body .page .tabs,html body #lg .tabs,html body .lxfab{left:calc(100vw - var(--pw) / 2)}
   .pclose{display:grid!important}
+  :root{--hw:360px}
+  html body #hp{display:block;position:fixed;top:0;right:0;bottom:0;width:var(--hw);border-left:1px solid var(--line);overflow:auto;padding:18px 22px 40px;box-sizing:border-box;z-index:3;background:var(--bg)}
+  html body:has(#pg.open) #hp,html body:has(#lg.open) #hp{display:none}
+  #list{margin-right:var(--hw)}
+  .grid{padding:0 36px 120px}.top{padding:10px 30px 0}
   #grid .cur{background:var(--soft);border-radius:10px;box-shadow:0 0 0 6px var(--soft)}
 }
 .pclose{display:none}
+#hp{display:none}
+#hp h3{font-size:13px;font-weight:600;margin:0 0 10px}
+#hp .hps{font-size:11px;color:var(--mute);margin:22px 0 4px}
+#hp textarea{width:100%;box-sizing:border-box;min-height:120px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:13px;line-height:1.6;background:var(--bg);color:var(--ink)}
+#hp .hpb{display:flex;gap:6px;margin-top:6px}#hp .hpb button{flex:1;height:34px;border-radius:9px;border:1px solid var(--line);background:none;font-size:12.5px;color:var(--ink)}#hp .hpb button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#hp .hpr{display:flex;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:7px 2px;font-size:13px;color:var(--ink)}
+#hp .hpr .av{width:24px;height:24px;flex:none}#hp .hpr span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#hp .hpr small{flex:none;font-size:11px;color:var(--mute);max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#hp .hpq{display:block;width:100%;border:0;text-align:left;background:var(--soft);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.7;color:var(--ink);white-space:pre-line}#hp .hpq small{display:block;margin-top:6px;font-size:11px;color:var(--mute)}
 /* ---------- 페이지 ---------- */
 .page{position:fixed;inset:0;z-index:10;background:var(--bg);overflow:auto;display:none;overscroll-behavior:contain}
 .page.open{display:block}
@@ -461,6 +474,7 @@ body.selon .nrow>small{margin-right:10px}
 </head>
 <body>
 <aside class="drawer" id="drawer"><button class="bk" data-a="closeDrawer" aria-label="닫기"></button><div class="dpan" id="dpan"></div></aside>
+<aside id="hp" aria-label="요즘"></aside>
 <main id="list">
   <header class="top">
     <div class="r1"><button class="ib" id="menuBtn" data-a="openDrawer" aria-label="메뉴"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button><h1 id="ltitle">캐릭터</h1><button class="ib" data-a="hideimg" aria-label="사진 가리기" id="hideBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 15l5-5 4 4 3-3 5 5"/></svg></button><button class="ib" data-a="selmode" aria-label="여러 개 선택" id="selBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></button><button class="ib" data-a="filter" aria-label="필터" id="fltBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button><button class="ib" data-a="search" aria-label="검색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg></button></div>
@@ -852,7 +866,20 @@ window.markCur=function(){document.querySelectorAll('#grid .cur').forEach(e=>e.c
   const lg=document.querySelector('#lg.open')&&window.LOGS&&LOGS.curId?LOGS.curId():'';
   const sel=pg?`#grid [data-open="${CSS.escape(pg.id)}"]`:lg?(lg.startsWith('s:')?`#grid [data-sr="${CSS.escape(lg.slice(2))}"]`:`#grid [data-log="${CSS.escape(lg)}"]`):'';if(sel)document.querySelectorAll(sel).forEach(e=>e.classList.add('cur'))};
 function colsMark(){const n=$('#colsN'),g=$('#grid');if(!n||!g)return;const tg=g.classList.contains('v-album')?g:g.querySelector('.v-album');if(!tg)return;const c=getComputedStyle(tg).gridTemplateColumns.split(' ').filter(Boolean).length;if(c)n.textContent=c}
-{const r0=render;render=function(){r0.apply(this,arguments);markCur();colsMark()}}
+const ago=t=>{const d=(Date.now()-t)/864e5;return d<1?'오늘':d<2?'어제':d<7?Math.floor(d)+'일 전':new Date(t).toLocaleDateString('ko',{month:'numeric',day:'numeric'})};
+let hpDraft='';
+function homePane(){const hp=$('#hp');if(!hp||!matchMedia('(min-width:1100px)').matches)return;const ta=$('#hpT');if(ta)hpDraft=ta.value;
+  const rec=[...store.items].sort((a,b)=>b.updated-a.updated).slice(0,5),D=window.LOGS&&LOGS.homeData?LOGS.homeData():null;
+  if(!window.LOGS&&!homePane.lt){homePane.lt=1;loadLogs().then(()=>homePane()).catch(()=>{})}
+  hp.innerHTML=`<h3>요즘</h3><div class="hps" style="margin-top:0">바로 쓰기</div><textarea id="hpT" placeholder="로그를 붙여 넣거나 짧게 메모해 보세요">${esc(hpDraft)}</textarea><div class="hpb"><button data-a="hpex">발췌하기</button><button class="pri" data-a="hplog">로그로 만들기</button></div>
+  ${rec.length?`<div class="hps">최근에 고친 것</div>${rec.map(i=>`<button class="hpr" data-open="${esc(i.id)}">${i.kind==='pair'?'':avOf(i)}<span>${esc(titleOf(i)||'이름 없음')}</span><small>${isNpc(i)?'NPC · ':i.kind==='pair'?'페어 · ':''}${ago(i.updated)}</small></button>`).join('')}`:''}
+  ${D&&D.logs.length?`<div class="hps">최근 로그</div>${D.logs.map(x=>`<button class="hpr" data-hplog="${esc(x.id)}"><span>${esc(x.title)}</span><small>${esc(x.sub)}</small></button>`).join('')}`:''}
+  ${D&&D.quote?`<div class="hps">북마크에서 한 줄</div><button class="hpq" data-hplog="${esc(D.quote.id)}">${esc(D.quote.t.length>220?D.quote.t.slice(0,220)+'…':D.quote.t)}<small>— ${esc(D.quote.title||'로그')}</small></button>`:''}`}
+$('#hp').addEventListener('click',e=>{const b=e.target.closest('[data-hplog]');if(b){loadLogs().then(L=>L.openLg(b.dataset.hplog));return}
+  const a=e.target.closest('[data-a]');if(!a)return;const t=$('#hpT').value;
+  if(a.dataset.a==='hplog'){loadLogs().then(L=>{L.newLogText(t);$('#hpT').value='';hpDraft=''})}
+  if(a.dataset.a==='hpex'){loadLogs().then(L=>L.miniEx(t))}},true);
+{const r0=render;render=function(){r0.apply(this,arguments);markCur();colsMark();homePane()}}
 window.addEventListener('resize',()=>colsMark());
 new ResizeObserver(()=>colsMark()).observe(document.body);
 window.addEventListener('popstate',()=>{if($('#veil').classList.contains('open')){closeSheet();history.pushState({pg:1},'');return}if(pg)closePage(true);else if(window.LOGS)LOGS.pop()});
@@ -1422,7 +1449,7 @@ window.addEventListener('online',()=>syncSoon());
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=74';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=76';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
