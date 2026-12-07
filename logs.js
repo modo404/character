@@ -41,7 +41,7 @@ const FREE_CSS="@font-face{font-family:Freesentation;font-weight:400;font-displa
 function ensureFont(k){const f=fontOf(k)[3];if(!f)return;
   if(f==='free'){if(FLOAD.has('free'))return;FLOAD.add('free');const st=document.createElement('style');st.textContent=FREE_CSS;document.head.appendChild(st);return}
   if(f==='kd'||f==='kb'){fontLink('https://cdn.jsdelivr.net/npm/font-kopubworld@1.0/css/'+(f==='kd'?'dotum':'batang')+'.min.css');return}fontLink(f==='maru'?'https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css':f==='pret'?'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css':'https://fonts.googleapis.com/css2?family='+f+'&display=swap')}
-const LOOKS=[['#','서체'],['ff','본문',FONTS.map(f=>[f[0],f[1]])],['nf','나레이션',[['same','본문과 같게'],...FONTS.map(f=>[f[0],f[1]])]],['wf','이름',[['same','본문과 같게'],...FONTS.map(f=>[f[0],f[1]])]],
+const LOOKS=[['#','서체'],['ff','대사',FONTS.map(f=>[f[0],f[1]])],['nf','나레이션',[['same','대사와 같게'],...FONTS.map(f=>[f[0],f[1]])]],['wf','이름',[['same','대사와 같게'],...FONTS.map(f=>[f[0],f[1]])]],
   ['#','크기와 간격'],
   ['fs','글자 크기',[['s','작게'],['m','보통'],['l','크게']]],
   ['lh','줄 간격',[['s','좁게'],['m','보통'],['l','넓게']]],
@@ -474,7 +474,7 @@ function specSheet(){const m=byLog(V.id);FONTS.forEach(f=>ensureFont(f[0]));
     return `<div class="spc"><div class="spch"><span><b>${lab}</b>${sub?`<small>${sub}</small>`:''}</span><button class="${on?'lgbtn pri':'lgbtn'}" data-sp="${ff}|${nf}">${on?'쓰는 중':'이 서체로'}</button></div><div class="lkpv spv">${h}</div></div>`};
   sheet(`<h2>서체 견본</h2><p class="hint" style="margin-top:0">지금 로그의 앞부분을 서체마다 똑같이 보여 줘요. 처음 열 때는 서체를 받아오느라 잠깐 기본 서체로 보일 수 있어요.</p>
     <div class="lkh">한 서체로</div>${FONTS.map(f=>card(f[1],FCAT[f[0]],f[0],'same')).join('')}
-    <div class="lkh">본문 + 나레이션 다른 서체</div>${FCOMBO.map(([l,a,b])=>card(l,'',a,b)).join('')}
+    <div class="lkh">대사 + 나레이션 다른 서체</div>${FCOMBO.map(([l,a,b])=>card(l,'',a,b)).join('')}
     <div class="btns"><button class="btn pri" data-c="back">보기 설정으로</button></div>`,
     e=>{const b=e.target.closest('[data-sp]');if(b){const [ff,nf]=b.dataset.sp.split('|');U.look.ff=ff;U.look.nf=nf;saveU();applyLook();lookSheet();$('#sheet').scrollTop=0;toast('서체를 바꿨어요');return}
       if((e.target.closest('[data-c]')||{}).dataset?.c==='back')lookSheet()})}
