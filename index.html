@@ -677,10 +677,10 @@ function render(){
   const f=store.folders.find(x=>x.id===st.folder);
   $('#ltitle').textContent=selOn?'여러 개 선택':(f?f.name:'전체');
   const fc=fCount(),fb=$('#fbar');fb.hidden=!fc;if(fc)fb.innerHTML=`<span>필터 · ${esc(fDesc())}</span><button data-a="fclear" aria-label="필터 해제">해제</button>`;$('#fltBtn').classList.toggle('on',!!fc);$('#selBtn').classList.toggle('on',selOn);
-  if(st.view==='list')st.view='doc';if(!['album','doc','card'].includes(st.view))st.view='album';
+  if(st.view==='list')st.view='doc';if(!['album','doc'].includes(st.view))st.view='album';
   $('#r2').innerHTML=`${st.view==='doc'?'':`<select id="sort" aria-label="정렬"><option value="upd" ${st.sort==='upd'?'selected':''}>최근 수정순</option><option value="name" ${st.sort==='name'?'selected':''}>이름순</option><option value="new" ${st.sort==='new'?'selected':''}>등록순</option></select>`}
     ${!st.folder&&store.folders.length?`<button class="grpb ${st.group?'on':''}" data-a="group" aria-pressed="${!!st.group}">폴더별</button>`:''}<span class="sp2"></span>
-    <div class="seg">${[['album','갤러리'],['doc','문서'],['card','카드']].map(([k,l])=>`<button class="${st.view===k?'on':''}" data-a="view" data-v="${k}" ${k==='album'&&st.view==='album'?'aria-label="갤러리, 누르면 열 수 바꾸기"':''}>${l}${k==='album'&&st.view==='album'?` <small class="colsn" id="colsN">${st.cols}</small>`:''}</button>`).join('')}</div>`;
+    <div class="seg">${[['album','갤러리'],['doc','문서']].map(([k,l])=>`<button class="${st.view===k?'on':''}" data-a="view" data-v="${k}" ${k==='album'&&st.view==='album'?'aria-label="갤러리, 누르면 열 수 바꾸기"':''}>${l}${k==='album'&&st.view==='album'?` <small class="colsn" id="colsN">${st.cols}</small>`:''}</button>`).join('')}</div>`;
   const g=$('#grid');g.className='grid v-'+st.view;g.style.setProperty('--cols',st.cols);g.style.setProperty('--cw',({2:'220px',3:'157px',4:'120px'})[st.cols]);
   const grouped=st.group&&!st.folder&&store.folders.length&&list.length;
   $('#jump').hidden=!(st.view==='doc'&&list.length>6&&!grouped);
@@ -1499,7 +1499,7 @@ window.addEventListener('online',()=>syncSoon());
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=82';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=83';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
