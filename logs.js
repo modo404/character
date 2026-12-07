@@ -541,7 +541,7 @@ function finishV(silent){if(!V||!V.edit)return;if(V.kind==='s')finishSrEdit(sile
 function pushView(v){showLg();if(V){finishV(true);V.y=$('#lg').scrollTop;VS.push(V)}V=v;history.pushState({lg:VS.length+1},'')}
 function drawV(keep){if(!V)return;return V.kind==='s'?drawSeries(keep):drawLog(keep)}
 function goBack(){if(history.state&&history.state.lg)history.back();else closeAll()}
-function closeAll(fromPop){if(!V)return;finishV(true);const d=VS.length+1;V=null;VS=[];hideLg();if(!fromPop&&history.state&&history.state.lg)history.go(-Math.min(d,+history.state.lg||1))}
+function closeAll(fromPop){if(!V)return;finishV(true);const d=VS.length+1;V=null;VS=[];hideLg();window.markCur&&markCur();if(!fromPop&&history.state&&history.state.lg)history.go(-Math.min(d,+history.state.lg||1))}
 const closeLog=closeAll;
 function pop(){const d=(history.state&&+history.state.lg)||0;let cur=V?VS.length+1:0;if(cur<=d)return false;
   while(V&&cur>d){finishV(true);V=VS.pop()||null;cur--}
@@ -549,7 +549,7 @@ function pop(){const d=(history.state&&+history.state.lg)||0;let cur=V?VS.length
   const y=V.y||0;Promise.resolve(drawV()).then(()=>{$('#lg').scrollTop=y});return true}
 function autoSid(id){const top=V&&V.kind==='s'?V.sid:'';if(top&&bySr(top)&&bySr(top).logs.includes(id))return top;const xs=SR.filter(x=>x.logs.includes(id));return xs.length===1?xs[0].id:''}
 function markRead(sid,id){const x=sid&&bySr(sid);if(x&&x.last!==id){x.last=id;touchSr(x)}}
-function openLog(id,k,edit,sid){if(!byLog(id))return;sid=sid||autoSid(id);pushView({id,sid,edit:!!edit,tab:'body',sel:-1,raw:false,B:null});markRead(sid,id);
+function openLog(id,k,edit,sid){if(window.closePageForPane&&matchMedia('(min-width:1100px)').matches)closePageForPane();if(!byLog(id))return;sid=sid||autoSid(id);pushView({id,sid,edit:!!edit,tab:'body',sel:-1,raw:false,B:null});markRead(sid,id);
   drawLog().then(()=>{if(k!=null&&k>=0)scrollK(k)})}
 function swapLog(id){if(!byLog(id)||!V)return;finishV(true);V={id,sid:V.sid,edit:false,tab:'body',sel:-1,raw:false,B:null};markRead(V.sid,id);drawLog().then(()=>{$('#lg').scrollTop=0})}
 function openSeries(sid,edit){if(!bySr(sid))return;pushView({kind:'s',sid,edit:!!edit});drawSeries()}
@@ -570,7 +570,7 @@ function paintLog(m){useLook(m);const box=$('#lg'),its=m.refs.map(byId).filter(B
   <div class="lgbody" id="lgbody">${bodyHtml(m)}${m.tags.length&&V.tab==='body'?`<p class="lgtail">${esc(m.tags.map(t=>'#'+t).join(' '))}</p>`:''}${V.tab==='body'?srNav(m):''}</div></div>
   ${qn?`<nav class="tabs" id="ltabs" role="tablist"><button role="tab" class="${V.tab==='body'?'on':''}" data-la="tab" data-v="body">본문</button><button role="tab" class="${V.tab==='quote'?'on':''}" data-la="tab" data-v="quote">북마크 ${qn}</button></nav>`:''}
   <nav class="tabs" id="lsel" hidden></nav>${V.ex?'<nav class="lxbar" id="lxbar"></nav>':''}`;
-  box.classList.toggle('exm',!!V.ex);qMark();requestAnimationFrame(barMark);if(V.ex){const t=$('#ltabs');if(t)t.hidden=true;exMark()}else markSel()}
+  box.classList.toggle('exm',!!V.ex);qMark();requestAnimationFrame(barMark);window.markCur&&markCur();if(V.ex){const t=$('#ltabs');if(t)t.hidden=true;exMark()}else markSel()}
 function qMark(){document.querySelectorAll('#lg .ln.q').forEach(el=>{const pv=el.previousElementSibling,nx=el.nextElementSibling,pOn=pv&&pv.classList.contains('q'),nOn=nx&&nx.classList.contains('q'),r=el.getBoundingClientRect();
   el.classList.toggle('qs',!pOn);el.classList.toggle('qe',!nOn);el.style.setProperty('--qt',pOn?Math.max(0,(r.top-pv.getBoundingClientRect().bottom)/2+.5)+'px':'0px');el.style.setProperty('--qb',nOn?Math.max(0,(nx.getBoundingClientRect().top-r.bottom)/2+.5)+'px':'0px')})}
 /* ---------- 이미지로 발췌 ---------- */
@@ -1001,7 +1001,7 @@ function miniEx(){ensureUI();const D=U.mini||{t:'',f:''};
       try{lines=bodyHtml(m)}finally{V=oV;LK=oLK}
       exMake({lines,foot:f,who:exWho(m,B)},miniEx)}});
   setTimeout(()=>{const ta=$('#mxT');if(ta&&!ta.value)ta.focus()},80)}
-window.LOGS={miniEx,rowMenu,srMenu,listFor,openLg:id=>{ensureUI();openLog(id)},openSr:sid=>{ensureUI();openSeries(sid)},render,newLog:()=>st.kind==='log'&&U.lv==='series'?newSeries():newLog(),newSeries,filterSheet,filterBy,countFor,count:()=>L.length,pop,auth,open:openLog};
+window.LOGS={curId:()=>V&&!V.kind?V.id:(V&&V.kind==='s'?'s:'+V.sid:''),miniEx,rowMenu,srMenu,listFor,openLg:id=>{ensureUI();openLog(id)},openSr:sid=>{ensureUI();openSeries(sid)},render,newLog:()=>st.kind==='log'&&U.lv==='series'?newSeries():newLog(),newSeries,filterSheet,filterBy,countFor,count:()=>L.length,pop,auth,open:openLog};
 if(CUR)auth(CUR);
 if(pg&&!pg.edit)drawPage(true);renderDrawer();
 })();
