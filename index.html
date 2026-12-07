@@ -49,8 +49,9 @@ svg{display:block}
 .sp2{flex:1;min-width:0}
 .grpb{border:1px solid var(--line);background:none;border-radius:999px;height:26px;padding:0 10px;font-size:12px;color:var(--mute)}.grpb.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .grid.v-grouped{display:block}
-.ggrp+.ggrp{margin-top:26px}
-.ggh{display:flex;align-items:baseline;gap:8px;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.ggrp+.ggrp{margin-top:30px}
+.ggrp .gin,.ggrp .mas,.ggrp .ncg{margin-top:12px}
+.ggh{display:flex;align-items:baseline;gap:8px;margin:0;padding-bottom:6px;border-bottom:1px solid var(--line)}
 .ggh b{font-size:15px}.ggh small{font-size:12px;color:var(--mute)}.ggh button{margin-left:auto;border:0;background:none;font-size:12px;color:var(--mute);padding:0}
 .grid.gin{padding:0!important}
 .r2>*{flex:none}.r2 .sp2{flex:1 1 0}
@@ -60,9 +61,9 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .grid.v-doc,.grid.v-card{display:block}
 .dgh{font-size:12px;color:var(--mute);font-weight:700;padding:14px 0 2px;scroll-margin-top:110px}
 #grid [data-open],#grid [data-log],#grid [data-sr]{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-.drow{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;padding:10px 26px 10px 0;text-align:left;border-bottom:1px solid var(--line)}
+.drow{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;padding:7px 26px 7px 0;text-align:left;border-bottom:1px solid var(--line)}
 .dini{width:22px;flex:none;color:var(--mute);font-size:15px;text-align:center}
-.dtx{display:flex;flex-direction:column;gap:3px;flex:1}
+.dtx{display:flex;flex-direction:column;gap:0;flex:1;min-width:0}.dtx small{line-height:1.35}
 .dtx b{font-size:15px;display:flex;align-items:center;gap:6px}
 .dtx em{font-style:normal;font-size:10.5px;font-weight:500;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:0 5px}
 .dtx small{font-size:12.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1381,7 +1382,7 @@ window.addEventListener('online',()=>syncSoon());
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=42';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=44';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
