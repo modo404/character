@@ -47,6 +47,12 @@ svg{display:block}
 .card small{font-size:12px;color:var(--mute);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .card>span{display:flex;flex-direction:column;gap:3px}
 .sp2{flex:1;min-width:0}
+.grpb{border:1px solid var(--line);background:none;border-radius:999px;height:26px;padding:0 10px;font-size:12px;color:var(--mute)}.grpb.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.grid.v-grouped{display:block}
+.ggrp+.ggrp{margin-top:26px}
+.ggh{display:flex;align-items:baseline;gap:8px;margin:0 0 12px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.ggh b{font-size:15px}.ggh small{font-size:12px;color:var(--mute)}.ggh button{margin-left:auto;border:0;background:none;font-size:12px;color:var(--mute);padding:0}
+.grid.gin{padding:0!important}
 .r2>*{flex:none}.r2 .sp2{flex:1 1 0}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .r2 #colsel{font-weight:600}
@@ -497,7 +503,7 @@ const titleOf=i=>i.kind==='pair'?(i.name||i.members.map(m=>memName(m)||'?').join
 /* ---------- 화면 상태 ---------- */
 let st={kind:'char',q:'',folder:'',sort:'upd',view:'album',cols:3};
 try{Object.assign(st,JSON.parse(localStorage.getItem(KEY+'.ui')||'{}'),{q:''});st.cols=[2,3,4].includes(+st.cols)?+st.cols:3}catch(e){}
-const saveUI=()=>{try{localStorage.setItem(KEY+'.ui',JSON.stringify({kind:st.kind,folder:st.folder,sort:st.sort,view:st.view,cols:st.cols,f:st.f,hideimg:!!st.hideimg}))}catch(e){}};
+const saveUI=()=>{try{localStorage.setItem(KEY+'.ui',JSON.stringify({kind:st.kind,folder:st.folder,sort:st.sort,view:st.view,cols:st.cols,f:st.f,hideimg:!!st.hideimg,group:!!st.group}))}catch(e){}};
 function applyHide(){document.body.classList.toggle('hideimg',!!st.hideimg);const b=document.getElementById('hideBtn');if(b){b.classList.toggle('on',!!st.hideimg);b.setAttribute('aria-pressed',!!st.hideimg)}}
 let pg=null;           // {id,ver,tab,edit,sel}
 const opened=new Set(); // 보기에서 펼친 접는 제목
@@ -554,19 +560,25 @@ function render(){
   const fc=fCount(),fb=$('#fbar');fb.hidden=!fc;if(fc)fb.innerHTML=`<span>필터 · ${esc(fDesc())}</span><button data-a="fclear" aria-label="필터 해제">해제</button>`;$('#fltBtn').classList.toggle('on',!!fc);$('#selBtn').classList.toggle('on',selOn);
   if(st.view==='list')st.view='doc';if(!['album','doc','card'].includes(st.view))st.view='album';
   $('#r2').innerHTML=`<span>${st.kind==='char'?'캐릭터':'페어'} ${list.length} ·</span>${st.view==='doc'?'<span>가나다순</span>':`<select id="sort" aria-label="정렬"><option value="upd" ${st.sort==='upd'?'selected':''}>최근 수정순</option><option value="name" ${st.sort==='name'?'selected':''}>이름순</option><option value="new" ${st.sort==='new'?'selected':''}>등록순</option></select>`}
-    <span class="sp2"></span>${st.view==='album'?`<select id="colsel" aria-label="열 수">${[2,3,4].map(c=>`<option value="${c}" ${st.cols===c?'selected':''}>${c}열</option>`).join('')}</select>`:''}
+    ${!st.folder&&store.folders.length?`<button class="grpb ${st.group?'on':''}" data-a="group" aria-pressed="${!!st.group}">폴더별</button>`:''}<span class="sp2"></span>${st.view==='album'?`<select id="colsel" aria-label="열 수">${[2,3,4].map(c=>`<option value="${c}" ${st.cols===c?'selected':''}>${c}열</option>`).join('')}</select>`:''}
     <div class="seg">${[['album','갤러리'],['doc','문서'],['card','카드']].map(([k,l])=>`<button class="${st.view===k?'on':''}" data-a="view" data-v="${k}">${l}</button>`).join('')}</div>`;
   const g=$('#grid');g.className='grid v-'+st.view;g.style.setProperty('--cols',st.cols);g.style.setProperty('--cw',({2:'220px',3:'157px',4:'120px'})[st.cols]);
-  $('#jump').hidden=!(st.view==='doc'&&list.length>6);
-  if(!list.length)g.innerHTML=`<div class="empty">${st.q?'찾는 내용이 없어요.':st.kind==='char'?'아직 캐릭터가 없어요.<br>+ 버튼으로 첫 페이지를 만들어 보세요.':'아직 페어가 없어요.'}</div>`;
-  else if(st.view==='doc'){const L=[...list].sort((a,b)=>(titleOf(a)||'~').localeCompare(titleOf(b)||'~','ko'));let last='',h='';const groups=[];
-    L.forEach(i=>{const k=initialOf(titleOf(i));if(k!==last){h+=`<div class="dgh" id="g-${encodeURIComponent(k)}">${esc(k)}</div>`;groups.push(k);last=k}
-      const V=i.vers[0];h+=`<button class="drow" data-open="${esc(i.id)}"><span class="dini">${ini(titleOf(i))}</span><span class="dtx"><b>${esc(titleOf(i)||'이름 없음')}${i.vers.length>1?`<em>${i.vers.length}버전</em>`:''}</b>${i.sub?`<small>${esc(i.sub)}</small>`:''}</span></button>`});
+  const grouped=st.group&&!st.folder&&store.folders.length&&list.length;
+  $('#jump').hidden=!(st.view==='doc'&&list.length>6&&!grouped);
+  const drow=i=>`<button class="drow" data-open="${esc(i.id)}"><span class="dini">${ini(titleOf(i))}</span><span class="dtx"><b>${esc(titleOf(i)||'이름 없음')}${i.vers.length>1?`<em>${i.vers.length}버전</em>`:''}</b>${i.sub?`<small>${esc(i.sub)}</small>`:''}</span></button>`;
+  const albumH=L=>L.map(i=>`<button class="card" data-open="${esc(i.id)}"><div class="cov" style="${cvar(cardCol(i))}${face(i)?'':paint(cardCol(i))}">${coverHtml(i)}</div><span><b>${esc(titleOf(i)||'이름 없음')}</b>${i.sub?`<small>${esc(i.sub)}</small>`:''}</span></button>`).join('');
+  const cardH=L=>{const n=innerWidth>=1000?4:2,cols=Array.from({length:n},()=>({h:0,html:''}));L.forEach(i=>{const c=cols.reduce((a,b)=>b.h<a.h?b:a);c.html+=cardHtml(i);c.h+=face(i)?2.2:.9+Math.min(5,(i.sub||'').length/30)*.25});return `<div class="mas">${cols.map(c=>`<div class="mcol">${c.html}</div>`).join('')}</div>`};
+  const byName=L=>[...L].sort((a,b)=>(titleOf(a)||'~').localeCompare(titleOf(b)||'~','ko'));
+  if(!list.length)g.innerHTML=`<div class="empty">${st.q||fCount()?'찾는 내용이 없어요.':st.kind==='char'?'아직 캐릭터가 없어요.<br>+ 버튼으로 첫 페이지를 만들어 보세요.':'아직 페어가 없어요.'}</div>`;
+  else if(grouped){g.className='grid v-grouped';
+    const secs=[...store.folders.map(f=>[f,list.filter(i=>i.folders.includes(f.id))]),[null,list.filter(i=>!i.folders.some(x=>store.folders.some(f=>f.id===x)))]].filter(([,L])=>L.length);
+    g.innerHTML=secs.map(([f,L])=>`<section class="ggrp"><div class="ggh"><b>${f?esc(f.name):'폴더 없음'}</b><small>${L.length}</small>${f?`<button data-a="folder" data-v="${esc(f.id)}">모두 보기 ›</button>`:''}</div>
+      ${st.view==='doc'?`<div>${byName(L).map(drow).join('')}</div>`:st.view==='card'?cardH(L):`<div class="grid v-album gin" style="--cols:${st.cols};--cw:${({2:'220px',3:'157px',4:'120px'})[st.cols]}">${albumH(L)}</div>`}</section>`).join('')}
+  else if(st.view==='doc'){const L=byName(list);let last='',h='';const groups=[];
+    L.forEach(i=>{const k=initialOf(titleOf(i));if(k!==last){h+=`<div class="dgh" id="g-${encodeURIComponent(k)}">${esc(k)}</div>`;groups.push(k);last=k}h+=drow(i)});
     g.innerHTML=h;$('#jump').innerHTML=JUMP.map(k=>`<button data-a="jump" data-v="${k}" class="${groups.includes(k)?'':'off'}">${k}</button>`).join('')}
-  else if(st.view==='card'){const n=innerWidth>=1000?4:2,cols=Array.from({length:n},()=>({h:0,html:''}));
-    list.forEach(i=>{const c=cols.reduce((a,b)=>b.h<a.h?b:a);c.html+=cardHtml(i);c.h+=i.img?2.2:.9+Math.min(5,(i.sub||'').length/30)*.25});
-    g.innerHTML=`<div class="mas">${cols.map(c=>`<div class="mcol">${c.html}</div>`).join('')}</div>`}
-  else g.innerHTML=list.map(i=>`<button class="card" data-open="${esc(i.id)}"><div class="cov" style="${cvar(cardCol(i))}${face(i)?'':paint(cardCol(i))}">${coverHtml(i)}</div><span><b>${esc(titleOf(i)||'이름 없음')}</b>${i.sub?`<small>${esc(i.sub)}</small>`:''}</span></button>`).join('');
+  else if(st.view==='card')g.innerHTML=cardH(list);
+  else g.innerHTML=albumH(list);
   renderDrawer();if(selOn)selUpd();
 }
 function renderDrawer(){const n=k=>store.items.filter(i=>i.kind===k).length;
@@ -987,6 +999,7 @@ document.addEventListener('click',e=>{
     case 'acct':acctSheet();break;
     case 'fold':folderSheet();break;
     case 'hideimg':st.hideimg=!st.hideimg;saveUI();applyHide();toast(st.hideimg?'사진을 가렸어요':'사진을 다시 보여요');break;
+    case 'group':st.group=!st.group;saveUI();render();break;
     case 'selmode':selMode(!selOn);break;
     case 'filter':filterSheet();break;
     case 'fclear':st.f={};saveUI();render();break;
