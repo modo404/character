@@ -256,6 +256,11 @@ const CSS=`
 .srcov{width:84px;aspect-ratio:3/4;border-radius:6px;flex:none;overflow:hidden;border:0;padding:0;position:relative;display:block}
 .srcov img{width:100%;height:100%;object-fit:cover;display:block}
 button.srcov{cursor:pointer}.srcp{position:absolute;inset:auto 0 6px;text-align:center;font-size:11px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.srhd.nob{border-bottom:0;padding-bottom:6px}
+.srhd.srhe{border-bottom:0;padding-bottom:4px;align-items:center}
+.srmeta{padding:6px 24px 22px;border-bottom:1px solid var(--line)}
+.srmeta .lbl{display:block;font-size:12px;color:var(--mute);margin:16px 0 0}
+@media(min-width:800px){.srmeta,.srintro{padding-left:40px;padding-right:40px}.srsort{margin-left:40px;margin-right:40px}}
 .srintro{padding:14px 24px 0}.srintro .srmemo{margin:0}
 .srmemo.cl{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .srmore{border:0;background:none;padding:4px 0 0;font-size:12px;color:var(--mute)}
@@ -687,7 +692,7 @@ function drawSeries(keep){const x=bySr(V.sid),box=$('#lg');if(!x){closeAll(true)
   const long=x.memo&&(x.memo.length>110||x.memo.split('\n').length>3);
   const order=ls.map((id,i)=>[id,i]);if(desc)order.reverse();
   box.innerHTML=`<div class="lgin"><div class="lgbar"><button class="ib" data-la="back" aria-label="뒤로">${IC.back}</button><span class="sp"></span><button class="ib" data-la="more" aria-label="더 보기">${IC.more}</button></div>
-  <header class="lghd srhd">${srCov(x)}<div class="srtx">${srKind(x)?`<div class="srkind">${esc(srKind(x))}</div>`:''}<h1 class="lgt">${esc(x.title||'제목 없는 시리즈')}</h1><div class="lgm">${nm}${nm?'<span>·</span>':''}<span>${ls.length}화${q?' · 구절 '+q:''}</span></div></div></header>
+  <header class="lghd srhd nob">${srCov(x)}<div class="srtx">${srKind(x)?`<div class="srkind">${esc(srKind(x))}</div>`:''}<h1 class="lgt">${esc(x.title||'제목 없는 시리즈')}</h1><div class="lgm">${nm}${nm?'<span>·</span>':''}<span>${ls.length}화${q?' · 구절 '+q:''}</span></div></div></header>
   ${x.memo?`<div class="srintro"><p class="srmemo ${long&&!V.mx?'cl':''}">${esc(x.memo)}</p>${long?`<button class="srmore" data-la="memox">${V.mx?'접기':'더 보기'}</button>`:''}</div>`:''}
   ${ls.length?`<div class="srsort"><span>총 ${ls.length}화</span><span class="sp"></span><button class="${desc?'':'on'}" data-la="srord" data-v="">1화부터</button><span>·</span><button class="${desc?'on':''}" data-la="srord" data-v="1">최신화부터</button></div>`:''}
   <div class="lgbody srls">${ls.length?order.map(([id,i])=>{const m=byLog(id);return `<button class="lrow lnum" data-log="${esc(id)}" data-sid="${esc(x.id)}"><span class="lno">${String(i+1).padStart(2,'0')}</span><span class="ltx"><b>${esc(m.title||'제목 없는 로그')}</b>${m.pre||m.memo?`<small class="lpre1">${esc(qx(m.pre||m.memo))}</small>`:''}</span>${id===x.last?'<span class="rdot" aria-label="마지막으로 읽은 화"></span>':''}</button>`}).join(''):`<div class="none">아직 꽂힌 로그가 없어요.<br><button class="ladd" data-la="sradd" style="margin-top:10px">+ 로그 넣기</button></div>`}</div>
@@ -695,17 +700,17 @@ function drawSeries(keep){const x=bySr(V.sid),box=$('#lg');if(!x){closeAll(true)
   box.scrollTop=y}
 function drawSrEdit(){const x=bySr(V.sid),box=$('#lg'),ls=srLogs(x);
   box.innerHTML=`<div class="lgin lged"><div class="lgbar"><button class="ib" data-la="done" aria-label="편집 끝내기">${IC.back}</button><span class="sp"></span><span class="lsv" id="lsv">자동 저장 켜짐</span><button class="lgbtn pri" data-la="done">완료</button></div>
-  <header class="lghd srhd">${srCov(x,1)}<div class="srtx">
+  <header class="lghd srhd srhe">${srCov(x,1)}<div class="srtx">
     <textarea class="lgt" data-sf="title" rows="1" maxlength="120" placeholder="시리즈 제목">${esc(x.title)}</textarea>
-    <div class="srkd"><span class="seg">${[['main','본편'],['side','외전'],['custom','직접 입력']].map(([k,l])=>`<button class="${x.kind===k?'on':''}" data-la="srkind" data-v="${k}">${l}</button>`).join('')}</span>${x.kind==='custom'?`<input class="srkt" data-sf="kindTx" value="${esc(x.kindTx)}" placeholder="IF 루트" maxlength="20" autocomplete="off">`:''}</div>
+    <div class="srkd"><span class="seg">${[['main','본편'],['side','외전'],['custom','직접 입력']].map(([k,l])=>`<button class="${x.kind===k?'on':''}" data-la="srkind" data-v="${k}">${l}</button>`).join('')}</span>${x.kind==='custom'?`<input class="srkt" data-sf="kindTx" value="${esc(x.kindTx)}" placeholder="IF 루트" maxlength="20" autocomplete="off">`:''}</div></div></header><div class="srmeta"><span class="lbl">책 색</span>
     <div class="srpal">${SPAL.map(c=>`<button data-la="srcol" data-v="${c}" style="background:${c}" class="${srCol(x)===c?'on':''}" aria-label="표지 색 ${c}"></button>`).join('')}<label class="srcu ${SPAL.includes(srCol(x))?'':'on'}" aria-label="책 색 직접 고르기"><input type="color" data-sc="1" value="${srCol(x)}"></label></div>
     ${SPAL.includes(srCol(x))?'':`<div class="srhx"><span>색 코드</span><input data-shx="1" value="${srCol(x)}" maxlength="7" autocomplete="off"></div>`}
     <div class="srpre"><span>서식 틀</span><select data-spre="1"><option value="">기본</option>${PRE.list.map(p=>`<option value="${esc(p.id)}" ${x.preset===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
     <div class="lgm" id="lrefs">${refsHtml(x)}</div>
-    <textarea class="lgmemo" data-sf="memo" rows="1" placeholder="소개글 (선택) · 작품 소개처럼 길게 써도 돼요">${esc(x.memo)}</textarea></div></header>
+    <textarea class="lgmemo" data-sf="memo" rows="1" placeholder="소개글 (선택) · 작품 소개처럼 길게 써도 돼요">${esc(x.memo)}</textarea></div>
   <div class="lgbody"><div class="lgtool"><span>${ls.length?'≡ 를 끌어서 순서 바꾸기':'로그를 넣어 주세요'}</span><span class="sp"></span><button class="ladd" data-la="sradd">+ 로그 넣기</button></div>
   <div id="srows">${ls.map((id,i)=>{const m=byLog(id);return `<div class="srow"><button class="srx" data-la="srrm" data-v="${esc(id)}" aria-label="시리즈에서 빼기">×</button><span class="lno">${String(i+1).padStart(2,'0')}</span><span class="srt">${esc(m.title||'제목 없는 로그')}</span><span class="hdl" aria-label="끌어서 순서 바꾸기" role="img"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9h14M5 15h14"/></svg></span></div>`}).join('')}</div></div></div>`;
-  box.querySelectorAll('header textarea').forEach(growT);if(!x.title)setTimeout(()=>{const t=box.querySelector('textarea.lgt');t&&t.focus()},60)}
+  box.querySelectorAll('header textarea,.srmeta textarea').forEach(growT);if(!x.title)setTimeout(()=>{const t=box.querySelector('textarea.lgt');t&&t.focus()},60)}
 function finishSrEdit(silent){const x=bySr(V.sid);if(!x)return;
   if(!x.title.trim()&&!x.memo.trim()&&!x.logs.length&&!x.refs.length){delSr(x.id);if(!silent){goBack();toast('빈 시리즈라 저장하지 않았어요')}return}
   V.edit=false;if(!silent)drawSeries()}
