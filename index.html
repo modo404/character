@@ -156,7 +156,7 @@ body.selon .drow::after{left:auto!important;right:4px;top:50%!important;transfor
 .dtool{margin-top:auto}.dtool .dit{color:var(--mute);font-size:13px}.dtool+.acct{margin-top:0}
 #rost{padding:2px 16px 12px;margin-bottom:10px;border-bottom:1px solid var(--line)}
 .rchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}.rchips button{flex:none;border:1px solid var(--line);background:none;border-radius:999px;padding:4px 11px;font-size:12px;color:var(--mute)}.rchips button.on{border-color:var(--ink);color:var(--ink);font-weight:600}
-.rrow{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 4px}.rrow::-webkit-scrollbar,.rchips::-webkit-scrollbar{display:none}
+.rrow{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;padding:5px 5px 4px;margin:0 -3px}.rrow::-webkit-scrollbar,.rchips::-webkit-scrollbar{display:none}
 .ro{flex:none;width:56px;border:0;background:none;padding:0;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;color:var(--mute)}.ro>span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ro .av{width:46px;height:46px;font-size:15px}.ro.on{color:var(--ink);font-weight:600}.ro.on .av{outline:1.5px solid var(--ink);outline-offset:2px}
 .ro .rall{background:var(--soft)!important;border:0!important}.ro .radd{background:none!important;border:1px solid var(--line)!important;display:grid;place-items:center;color:var(--mute);font-size:18px}
@@ -1499,7 +1499,7 @@ window.addEventListener('online',()=>syncSoon());
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=83';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=84';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
