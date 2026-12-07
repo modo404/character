@@ -19,7 +19,7 @@ const normQ=q=>({id:str(q.id)||uid(),k:Number.isFinite(+q.k)?+q.k:-1,t:str(q.t).
 function normM(m){m=m||{};return {id:str(m.id)||uid(),title:str(m.title).slice(0,200),date:okDate(str(m.date)),
   tags:[...new Set(arr(m.tags).map(str).filter(Boolean))].slice(0,30),memo:str(m.memo).slice(0,4000),
   refs:[...new Set(arr(m.refs).map(str).filter(Boolean))],quotes:arr(m.quotes).filter(q=>q&&q.t).map(normQ),
-  pre:m.pre==null?undefined:str(m.pre).slice(0,200),right:str(m.right).slice(0,60),len:+m.len||0,parts:+m.parts||0,bupd:+m.bupd||0,created:+m.created||Date.now(),updated:+m.updated||Date.now()}}
+  pre:m.pre==null?undefined:str(m.pre).slice(0,200),right:str(m.right).slice(0,60),alias:Object.fromEntries(Object.entries(m.alias&&typeof m.alias==='object'?m.alias:{}).filter(([a,b])=>a&&b).slice(0,60).map(([a,b])=>[str(a).slice(0,60),str(b).slice(0,60)])),len:+m.len||0,parts:+m.parts||0,bupd:+m.bupd||0,created:+m.created||Date.now(),updated:+m.updated||Date.now()}}
 
 let L=[];try{L=arr(JSON.parse(localStorage.getItem(LKEY)||'[]')).map(normM)}catch(e){}
 let U={sort:'date',ls:'pre',lv:'list',ref:'',tag:'',notr:false};try{Object.assign(U,JSON.parse(localStorage.getItem(LUI)||'{}'))}catch(e){}
@@ -79,6 +79,10 @@ const saveU=()=>{try{localStorage.setItem(LUI,JSON.stringify(U))}catch(e){}};
 const saveS=()=>{try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}};
 const saveL=()=>{try{localStorage.setItem(LKEY,JSON.stringify(L))}catch(e){toast('저장 공간이 꽉 찼어요')}};
 const byLog=id=>L.find(x=>x.id===id);
+const GKEY=KEY+'.logs.alias';let GA={id:'cfg_alias',map:{},updated:0};try{Object.assign(GA,JSON.parse(localStorage.getItem(GKEY)||'{}'))}catch(e){}
+const saveGA=()=>{try{localStorage.setItem(GKEY,JSON.stringify(GA))}catch(e){}};
+function touchGA(){GA.updated=Date.now();S.dirty.cfg_alias=1;saveGA();saveS();syncSoon()}
+const dispName=(m,w)=>(m&&m.alias&&m.alias[w])||GA.map[w]||w;
 function touch(m){m.updated=Date.now();S.dirty[m.id]=1;saveL();saveS();syncSoon()}
 /* 시리즈: 로그를 직접 묶은 책. 로그 하나가 여러 시리즈에 들어갈 수 있어요.
    Firestore에서는 같은 logs 모음에 id가 's_'로 시작하는 문서로 저장해요 (규칙을 더 고칠 필요 없음). */
@@ -125,6 +129,7 @@ function auth(u){if(unsub){try{unsub()}catch(e){}unsub=null}if(!u||!fdb)return;
   let first=true;
   unsub=fdb.collection('users').doc(u.uid).collection('logs').onSnapshot(snap=>{let ch=false;
     snap.docChanges().forEach(c=>{if(c.type==='removed')return;const d=c.doc.data()||{},id=c.doc.id;
+      if(id==='cfg_alias'){if(!d.deleted&&d.updated>GA.updated){try{const g=JSON.parse(d.m);GA={id:'cfg_alias',map:g.map||{},updated:d.updated};saveGA();ch=true}catch(e){}}S.up[id]=1;return}
       if(isSr(id)){const j=SR.findIndex(x=>x.id===id),lo=SR[j];
         if(d.deleted){if(lo&&!(S.dirty[id]&&lo.updated>d.updated)){SR.splice(j,1);ch=true}delete S.up[id];return}
         S.up[id]=1;if(lo&&lo.updated>=d.updated)return;if(V&&V.edit&&V.sid===id&&V.kind==='s')return;
@@ -144,7 +149,7 @@ async function syncNow(){if(!CUR||!fdb)return;if(sBusy){sAgain=true;return}sBusy
       await udoc('logs',id).set({m:'',deleted:true,updated:Date.now()});
       for(let i=0;i<n;i++)await udoc('logbody',id+'~'+i).delete().catch(()=>{});
       delete S.gone[id];delete S.parts[id];saveS()}
-    for(const id of Object.keys(S.dirty)){const m=byLog(id)||bySr(id);if(!m){delete S.dirty[id];continue}
+    for(const id of Object.keys(S.dirty)){const m=byLog(id)||bySr(id)||(id==='cfg_alias'?GA:null);if(!m){delete S.dirty[id];continue}
       if(S.bdirty[id]){const bu=m.bupd,t=await localBody(id);
         if(t!=null){const ps=[];for(let i=0;i===0||i<t.length;i+=PART)ps.push(t.slice(i,i+PART));
           for(let n=0;n<ps.length;n++)await udoc('logbody',id+'~'+n).set({t:ps[n],updated:bu});
@@ -152,7 +157,7 @@ async function syncNow(){if(!CUR||!fdb)return;if(sBusy){sAgain=true;return}sBusy
           m.parts=ps.length;S.parts[id]=ps.length}
         if(m.bupd===bu)delete S.bdirty[id]}
       const up=m.updated;await udoc('logs',id).set({m:JSON.stringify(m),updated:up,deleted:false});S.up[id]=1;
-      const now=byLog(id)||bySr(id);if(now&&now.updated===up)delete S.dirty[id];saveS();saveL();saveSR()}
+      const now=byLog(id)||bySr(id)||(id==='cfg_alias'?GA:null);if(now&&now.updated===up)delete S.dirty[id];saveS();saveL();saveSR()}
   }catch(e){console.warn(e);if(e&&e.code==='permission-denied')toast('로그를 계정에 저장할 권한이 없어요 (Firestore 규칙 확인)')}
   sBusy=false;if(sAgain){sAgain=false;syncSoon()}}
 window.addEventListener('online',syncSoon);
@@ -357,6 +362,9 @@ const CSS=`
 .lgtool{display:flex;align-items:center;gap:14px;font-size:12px;color:var(--mute);margin:0 0 8px}
 .lgtool .sp{flex:1}
 .lgtool .ladd{color:var(--mute)}
+.lgtool .lev{flex:none}.lgtool .lev button{height:26px;padding:0 10px;font-size:12px}
+button.who{border:0;background:none;padding:0;color:inherit;text-align:left;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+#lprev{min-height:30vh}
 .lged textarea.lgraw{font-size:14px;line-height:1.8;min-height:40vh}
 .lgtail{margin:28px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
 .lged input.lgtags{font-size:12px;color:var(--ink)}
@@ -486,7 +494,7 @@ function bodyHtml(m){
   return V.B.map((b,k)=>{const g=b.t==='d'?'d':'x',q=(qs.has(k)?' q':'')+(prev&&prev!==g?' lsw':'');
     if(b.t==='hr'){prev='';return '<hr class="lhr">'}prev=g;
     const tr=b.tr?`<p class="tr">${inl(trx(qx(b.tr)))}</p>`:'';
-    if(b.t==='d'){const c=sp(b.who),wc=c&&cardCol(c),rt=bubs&&b.who===rightW?' rt':'';return `<div class="ln d${q}${rt}" data-k="${k}"${wc?` style="--wc:${wc}"`:''}>${c?av(c,26):`<i class="lav" style="width:26px;height:26px;${paint('')}">${ini(b.who)}</i>`}<div class="dw"><span class="who">${esc(b.who)}</span><div class="dt"><p>${inl(qx(b.txt))}</p>${tr}</div></div></div>`}
+    if(b.t==='d'){const nm=V.sample?b.who:dispName(m,b.who),c=sp(b.who)||(nm!==b.who?sp(nm):null),wc=c&&cardCol(c),rt=bubs&&b.who===rightW?' rt':'';return `<div class="ln d${q}${rt}" data-k="${k}"${wc?` style="--wc:${wc}"`:''}>${c?av(c,26):`<i class="lav" style="width:26px;height:26px;${paint('')}">${ini(nm)}</i>`}<div class="dw">${V.edit&&V.ev==='view'?`<button class="who ren" data-la="ren" data-v="${esc(b.who)}">${esc(nm)}</button>`:`<span class="who">${esc(nm)}</span>`}<div class="dt"><p>${inl(qx(b.txt))}</p>${tr}</div></div></div>`}
     return `<div class="ln${b.t==='n'?' n':''}${q}" data-k="${k}"><p>${inl(qx(dq(b.txt))).replace(/\u0002/g,'<span class="qt">').replace(/\u0003/g,'</span>')}</p>${tr}</div>`}).join('')}
 function markSel(){if(!V)return;document.querySelectorAll('#lg .ln.sel').forEach(x=>x.classList.remove('sel'));
   const bar=$('#lsel'),tabs=$('#ltabs');if(!bar)return;const m=byLog(V.id);
@@ -559,8 +567,8 @@ async function drawEdit(){const m=byLog(V.id),box=$('#lg'),id=V.id;
     <div class="lgm" id="lrefs" style="margin-top:12px">${refsHtml(m)}</div><div class="lsug" id="lsugw"></div>
   </header>
   <div class="lgbody">
-    <div class="lgtool"><span id="lcnt">본문을 불러오는 중…</span><span class="sp"></span><button class="ladd" data-la="paste">붙여넣기</button><button class="ladd" data-la="clearraw">비우기</button></div>
-    <textarea class="lgraw" id="lraw" data-lf="body" placeholder="채팅 로그를 그대로 붙여 넣어 주세요.&#10;*나레이션*, 이름 | &quot;대사&quot;, &lt;sub&gt;번역&lt;/sub&gt;은 알아서 나눠 보여 줘요." disabled></textarea>
+    <div class="lgtool"><span class="seg lev"><button class="on" data-la="ev" data-v="raw">원문</button><button data-la="ev" data-v="view">보기</button></span><span id="lcnt">본문을 불러오는 중…</span><span class="sp"></span><button class="ladd" data-la="paste">붙여넣기</button><button class="ladd" data-la="clearraw">비우기</button></div>
+    <textarea class="lgraw" id="lraw" data-lf="body" placeholder="채팅 로그를 그대로 붙여 넣어 주세요.&#10;*나레이션*, 이름 | &quot;대사&quot;, &lt;sub&gt;번역&lt;/sub&gt;은 알아서 나눠 보여 줘요." disabled></textarea><div id="lprev" hidden></div>
     <div class="lgtail"><input class="lgtags" data-lf="tags" value="${esc(m.tags.map(t=>'#'+t).join(' '))}" placeholder="#태그  띄어 써서 여러 개" autocomplete="off"></div>
   </div></div>`;
   box.querySelectorAll('header textarea').forEach(growT);
@@ -577,6 +585,23 @@ function onInput(e){if(!V||!V.edit)return;if(V.kind==='s'){const f=e.target.data
   if(f==='memo')m.memo=v.slice(0,4000);
   if(f==='tags')m.tags=[...new Set(v.split(/[\s,]+/).map(x=>x.replace(/^#+/,'').trim()).filter(Boolean))].slice(0,30);
   touch(m);svst('자동 저장됨')}
+function drawPrev(){const m=byLog(V.id),box=$('#lprev');if(!box)return;const save=V.B,keep={tab:V.tab,raw:V.raw};V.B=parse(V.text||'');V.tab='body';V.raw=false;
+  box.innerHTML=V.B.length?`<div ${lookAttr()} style="padding:0"><div class="lgbody" style="padding:0">${bodyHtml(m)}</div></div>`:'<p class="hint">본문이 비어 있어요.</p>';V.B=save;V.tab=keep.tab;V.raw=keep.raw}
+function setEv(v){if(!V||!V.edit)return;flushBody();V.ev=v;const ta=$('#lraw'),pv=$('#lprev');if(!ta||!pv)return;ta.style.display=v==='view'?'none':'';pv.hidden=v!=='view';document.querySelectorAll('#lg .lgtool [data-la=paste],#lg .lgtool [data-la=clearraw]').forEach(x=>x.style.display=v==='view'?'none':'');
+  document.querySelectorAll('#lg .lev button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));const c=$('#lcnt');
+  if(v==='view'){drawPrev();if(c)c.textContent='이름을 눌러 표기 바꾸기'}else{cnt();growT(ta)}}
+function renameSheet(w){const m=byLog(V.id);let scope=m.alias&&m.alias[w]?'log':GA.map[w]?'all':'log';
+  const cur=()=>scope==='log'?(m.alias&&m.alias[w])||'':GA.map[w]||'';
+  sheet(`<h2>이름 표기</h2><div style="display:flex;align-items:center;gap:10px"><span style="color:var(--mute);flex:none">${esc(w)} →</span><input class="in" id="lren" value="${esc(cur())}" placeholder="${esc(w)}" maxlength="60" autocomplete="off" style="flex:1"></div>
+    <div class="seg" style="margin-top:12px;width:max-content"><button class="${scope==='log'?'on':''}" data-rs="log">이 로그만</button><button class="${scope==='all'?'on':''}" data-rs="all">모든 로그</button></div>
+    <p class="hint">대사 이름표만 바뀌고, 원문과 나레이션 속 이름은 그대로예요. 비우면 원래 이름으로 돌아가요.</p><div class="btns"><button class="btn" data-c="no">취소</button><button class="btn pri" data-c="ok">확인</button></div>`,
+    e=>{const r=e.target.closest('[data-rs]');if(r){scope=r.dataset.rs;document.querySelectorAll('#sheet [data-rs]').forEach(x=>x.classList.toggle('on',x===r));$('#lren').value=cur();return}
+      const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no')closeSheet();
+      if(c==='ok'){const v=$('#lren').value.trim(),same=!v||v===w;
+        if(scope==='log'){m.alias=m.alias||{};if(same)delete m.alias[w];else m.alias[w]=v;touch(m)}
+        else{if(same)delete GA.map[w];else GA.map[w]=v;touchGA();if(m.alias&&m.alias[w]){delete m.alias[w];touch(m)}}
+        closeSheet();drawPrev();toast(same?'원래 이름으로 돌렸어요':'이름 표기를 바꿨어요')}});
+  setTimeout(()=>{const i=$('#lren');i&&i.focus()},60)}
 function commitBody(){bT=0;if(!V||V.text==null)return;const m=byLog(V.id);if(!m)return;setBody(m,V.text);touch(m);svst('자동 저장됨');cnt();const s=$('#lsugw');if(s)s.innerHTML=sugHtml(m)}
 function flushBody(){if(bT){clearTimeout(bT);commitBody()}}
 function remapQuotes(m,B){const P=B.map(plain);m.quotes.forEach(q=>{if(q.k>=0&&P[q.k]===q.t)return;let j=P.indexOf(q.t);if(j<0){const h=q.t.slice(0,30);j=h?P.findIndex(p=>p.startsWith(h)):-1}q.k=j})}
@@ -656,7 +681,7 @@ function onClick(e){
     case 'fclear':U.ref='';U.tag='';U.nos=0;saveU();render();break;
     case 'lv':U.lv=b.dataset.v;saveU();render();break;
     case 'back':goBack();break;
-    case 'edit':if(V.kind==='s'){V.edit=true;drawSeries();break}V.edit=true;V.sel=-1;V.text0=V.text;drawLog();break;
+    case 'edit':if(V.kind==='s'){V.edit=true;drawSeries();break}V.edit=true;V.ev='raw';V.sel=-1;V.text0=V.text;drawLog();break;
     case 'done':if(V.kind==='s'){finishSrEdit();break}finishEdit();break;
     case 'more':if(V.kind==='s'){srMore();break}moreSheet();break;
     case 'opensr':if(V&&V.kind==='s'&&V.sid===b.dataset.v)break;{const i=VS.findIndex(x=>x.kind==='s'&&x.sid===b.dataset.v);if(i>=0){history.go(-(VS.length-i));break}}openSeries(b.dataset.v);break;
@@ -668,6 +693,8 @@ function onClick(e){
     case 'srrm':{const x=bySr(V.sid);x.logs=x.logs.filter(y=>y!==b.dataset.v);touchSr(x);drawSeries(true);break}
     case 'sradd':srAddSheet();break;
     case 'look':lookSheet();break;
+    case 'ev':setEv(b.dataset.v);break;
+    case 'ren':renameSheet(b.dataset.v);break;
     case 'tab':V.tab=b.dataset.v;V.sel=-1;paintLog(m);$('#lg').scrollTop=0;break;
     case 'lq':{const k=+b.dataset.v;if(k<0){toast('본문에서 이 구절을 찾지 못했어요');break}V.tab='body';V.sel=-1;paintLog(m);scrollK(k);break}
     case 'qtog':{const k=V.sel,on=m.quotes.findIndex(q=>q.k===k);if(on>=0){m.quotes.splice(on,1);toast('구절 표시를 풀었어요')}else{m.quotes.push(normQ({k,t:plain(V.B[k])}));toast('구절로 표시했어요')}touch(m);V.sel=-1;const y=$('#lg').scrollTop;paintLog(m);$('#lg').scrollTop=y;break}
