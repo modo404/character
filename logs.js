@@ -250,8 +250,8 @@ const CSS=`
 .spine{flex:none;border:0;border-radius:3px 3px 1px 1px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 0 7px;color:#fff;overflow:hidden}
 .spine .spt{flex:1;writing-mode:vertical-rl;font-size:12px;font-weight:700;letter-spacing:.05em;line-height:1;max-height:calc(100% - 44px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .spine small{font-size:10px;opacity:.75}
-.nosr{display:flex;align-items:center;width:100%;border:0;border-top:1px solid var(--line);background:none;padding:12px 0;font-size:13px;color:var(--ink)}
-.nosr span{flex:1;text-align:left}.nosr small{color:var(--mute);font-size:12px}
+.nosr{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;border:0;background:none;padding:6px 0 14px;font-size:12px;color:var(--mute)}
+.nosr small{font-size:12px;color:var(--ink);font-weight:600}
 .srhd{display:flex;gap:16px;align-items:flex-start}
 .srcov{width:84px;aspect-ratio:3/4;border-radius:6px;flex:none;overflow:hidden;border:0;padding:0;position:relative;display:block}
 .srcov img{width:100%;height:100%;object-fit:cover;display:block}
@@ -444,7 +444,10 @@ button.who{border:0;background:none;padding:0;color:inherit;text-align:left;curs
 .lgtail{margin:28px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
 .lged input.lgtags{font-size:12px;color:var(--ink)}
 .lpk .ck{gap:10px}.lpk .ck small{margin-left:auto;color:var(--mute);font-size:12px}
-@media(min-width:800px){.lghd,.lgbody{padding-left:40px;padding-right:40px}}
+.lghd,.lgbody{padding-left:16px;padding-right:16px}
+.lghd{position:relative;border-bottom:0}.lghd::after{content:'';position:absolute;left:16px;right:16px;bottom:0;border-bottom:1px solid var(--line)}
+.srhd.nob::after,.srhd.srhe::after,.lkpv .lghd::after{display:none}
+@media(min-width:800px){.lghd,.lgbody{padding-left:28px;padding-right:28px}.lghd::after{left:28px;right:28px}}
 `;
 function ensureUI(){if(ready)return;ready=true;
   const s=document.createElement('style');s.textContent=CSS;document.head.appendChild(s);
@@ -510,7 +513,7 @@ function shelfHtml(xs){
     let rows=[],row=[],w=0;items.forEach(x=>{const n=srLogs(x).length,sw=28+Math.min(n,16)*1.2;if(row.length&&w+sw>W){rows.push(row);row=[];w=0}row.push([x,n,sw]);w+=sw+5});if(row.length)rows.push(row);
     return `<section class="shelf"><button class="shh" data-la="shut" data-v="${esc(k)}" aria-expanded="${shut?'false':'true'}"><span class="lavs">${people(g.its).slice(0,3).map(i=>av(i,24)).join('')}</span><b>${esc(g.lab)}</b>${g.sub?`<small class="shs">${esc(g.sub)}</small>`:''}<small>${items.length}</small><span class="sp"></span><span class="car">${shut?'▸':'▾'}</span></button>
       ${shut?'':rows.map(r=>`<div class="shrow">${r.map(([x,n,sw])=>`<button class="spine" data-sr="${esc(x.id)}" style="width:${sw}px;height:${(srKind(x)?132:116)+Math.min(n,24)*2.2}px;background:${srCol(x)}${lightC(srCol(x))?';color:#141414':''}" aria-label="${esc((srKind(x)?srKind(x)+' ':'')+(x.title||'제목 없는 시리즈')+' '+n+'화')}">${srKind(x)?`<span class="spk">${esc(srKind(x))}</span>`:''}<span class="spt">${esc(x.title||'제목 없음')}</span><small>${n}</small></button>`).join('')}</div>`).join('')}</section>`}).join('')+nosRow()}
-function nosRow(){const n=L.filter(m=>!inSeries(m.id)).length;return n?`<button class="nosr" data-la="nos"><span>시리즈에 넣지 않은 로그</span><small>${n} ›</small></button>`:''}
+function nosRow(){const n=L.filter(m=>!inSeries(m.id)).length;return n?`<button class="nosr" data-la="nos"><span>시리즈에 넣지 않은 로그</span><small>${n}편 보기 ›</small></button>`:''}
 function filterSheet(){const used=[...new Set(L.flatMap(m=>m.refs))].map(byId).filter(Boolean).sort((a,b)=>(titleOf(a)||'').localeCompare(titleOf(b)||'','ko'));
   const tags=[...new Set(L.flatMap(m=>m.tags))].sort((a,b)=>a.localeCompare(b,'ko'));
   const rd=(k,v,label,on)=>`<label class="ck"><input type="radio" name="lf-${k}" data-fr="${k}" value="${esc(v)}" ${on?'checked':''}>${label}</label>`;
