@@ -183,6 +183,7 @@ const CSS=`
 .lk-tr-hide .ln .tr{display:none}
 .lk-nar-ital .ln.n p,.lk-nar-ital .ln .ni{font-style:italic}
 .lk-nar-ink .ln.n p,.lk-nar-ink .ln .ni{color:var(--ink)}
+.lk-dlg-name .ln .who{margin-bottom:5px}
 .lk-dlg-name .ln.d>.lav,.lk-dlg-inline .ln.d>.lav{display:none}
 .lk-dlg-inline .ln.d .who{display:inline;font-size:inherit;line-height:inherit;margin-right:.45em}
 .lk-dlg-inline.lk-sep-colon .ln.d .who::after{content:':'}
@@ -194,7 +195,9 @@ const CSS=`
 .lkrow .seg{margin-left:auto;flex-wrap:wrap;justify-content:flex-end}
 .lkrow>span{flex:none}
 .lkh{font-size:12px;color:var(--mute);font-weight:700;margin:14px 0 2px}
-.lkpv{margin:4px 0 12px;border:1px solid var(--line);border-radius:12px;max-height:34vh;overflow:auto}
+.lktop{position:sticky;top:-18px;z-index:2;margin:-18px -18px 0;padding:18px 18px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
+.lktop h2{margin-bottom:10px}
+.lkpv{border:1px solid var(--line);border-radius:12px;max-height:32vh;overflow:auto}
 .lkpv .lgin{min-height:0;padding:0}.lkpv .lgbody{padding:12px 16px}
 .ln.q{background:var(--soft)}
 .ln.q::after{content:'';position:absolute;right:9px;top:12px;width:5px;height:5px;border-radius:50%;background:var(--ink)}
@@ -306,10 +309,13 @@ const SAMPLE=[{t:'n',txt:'피트 레인에 엔진 소리가 길게 깔렸다.'},
 function lookSheet(){const m=V&&byLog(V.id);
   const pv=()=>{const src=V.edit&&V.text?parse(V.text):V.B,B=src&&src.length?src.slice(0,8):SAMPLE,save=V.B;if(V)V.B=B;const keep={tab:V.tab,raw:V.raw};V.tab='body';V.raw=false;
     const h=`<div ${lookAttr()}><div class="lgbody">${bodyHtml(m||normM({}))}</div></div>`;V.B=save;V.tab=keep.tab;V.raw=keep.raw;return h};
-  const draw=()=>{const y=$('#sheet').scrollTop;sheet(`<h2>보기 설정</h2><div class="lkpv" id="lkpv">${pv()}</div>${LOOKS.map(([k,l,opts])=>k==='#'?`<div class="lkh">${l}</div>`:`<div class="lkrow"><span>${l}</span><div class="seg">${opts.map(([v,t])=>`<button class="${U.look[k]===v?'on':''}" data-ls="${k}" data-v="${v}">${t}</button>`).join('')}</div></div>`).join('')}<p class="hint">이 기기의 모든 로그에 똑같이 적용돼요. 원문은 그대로 두고 보이는 모양만 바뀌어요.</p><div class="btns"><button class="btn" data-c="reset">처음대로</button><button class="btn pri" data-c="no">닫기</button></div>`,
-    e=>{const b=e.target.closest('[data-ls]');if(b){U.look[b.dataset.ls]=b.dataset.v;saveU();apply();draw();return}const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no')closeSheet();if(c==='reset'){U.look=Object.assign({},LOOK0);saveU();apply();draw()}});$('#sheet').scrollTop=y};
+  const rows=()=>LOOKS.map(([k,l,opts])=>k==='#'?`<div class="lkh">${l}</div>`:`<div class="lkrow"><span>${l}</span><div class="seg">${opts.map(([v,t])=>`<button class="${U.look[k]===v?'on':''}" data-ls="${k}" data-v="${v}">${t}</button>`).join('')}</div></div>`).join('');
+  const upd=()=>{const box=$('#lkpv');if(box){const y=box.scrollTop;box.innerHTML=pv();box.scrollTop=y}
+    document.querySelectorAll('#sheet [data-ls]').forEach(b=>b.classList.toggle('on',U.look[b.dataset.ls]===b.dataset.v))};
+  sheet(`<div class="lktop"><h2>보기 설정</h2><div class="lkpv" id="lkpv">${pv()}</div></div>${rows()}<p class="hint">이 기기의 모든 로그에 똑같이 적용돼요. 원문은 그대로 두고 보이는 모양만 바뀌어요.</p><div class="btns"><button class="btn" data-c="reset">처음대로</button><button class="btn pri" data-c="no">닫기</button></div>`,
+    e=>{const b=e.target.closest('[data-ls]');if(b){U.look[b.dataset.ls]=b.dataset.v;saveU();apply();upd();return}const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no')closeSheet();if(c==='reset'){U.look=Object.assign({},LOOK0);saveU();apply();upd()}});
   const apply=()=>{const g=$('#lg .lgin');if(!g||!V||V.edit)return;const y=$('#lg').scrollTop;paintLog(m);$('#lg').scrollTop=y};
-  draw()}
+}
 function moreSheet(){const m=byLog(V.id);
   sheet(`<h2>${esc(m.title||'제목 없는 로그')}</h2><div class="sh-l"><button data-c="look">보기 설정<small>글자 크기·나레이션·대사 모양</small></button><button data-c="raw">${V.raw?'정리해서 보기':'원문 그대로 보기'}</button><button data-c="cpraw">원문 복사</button><button data-c="cpclean">정리된 글 복사<small>이름: 대사</small></button><button data-c="txt">텍스트 파일로 저장</button><button data-c="del" class="warn">로그 지우기</button></div><div class="btns"><button class="btn" data-c="no">닫기</button></div>`,
   async e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;closeSheet();if(!V)return;
