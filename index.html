@@ -169,6 +169,12 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.88em;background:var(--s
 .vsc .vn{font-weight:700;white-space:nowrap}.vsc .vl{white-space:pre-wrap;overflow-wrap:anywhere}
 .vsc .vp{grid-column:2;font-size:12px;color:var(--mute)}
 .blk.b-vo+.blk.b-vo{padding-top:2px}
+.qbar{margin:4px 0;border-left:2px solid var(--ink);padding:2px 0 2px 14px}
+.qbox{margin:4px 0;background:var(--soft);border-radius:12px;padding:12px 16px}
+.ql{font-size:14px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}
+.qc{font-size:12px;color:var(--mute);margin-top:4px}
+.ed .qbar textarea,.ed .qbox textarea{font-size:14px;line-height:1.7}
+.ed .qbox .fine{margin-top:6px}
 .rl{display:flex;gap:12px;align-items:flex-start;padding:8px 0}
 .rl+.rl{border-top:1px solid var(--line)}
 .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:13px;font-weight:600;overflow:hidden;flex:none}
@@ -379,7 +385,7 @@ const BT={
   text:{n:'글',d:'자유롭게 쓰는 문단',mk:()=>({txt:''})},
   h:{n:'소제목',d:'굵은 제목 한 줄',mk:()=>({txt:''})},
   tog:{n:'접는 제목',d:'다음 제목까지 접어 둠',mk:()=>({txt:''})},
-  vo:{n:'대사',d:'말풍선이나 대본',mk:()=>({txt:'',who:'',to:'',ctx:'',s:'bubble'})},
+  vo:{n:'인용',d:'말풍선·대본·세로줄·상자',mk:()=>({txt:'',who:'',to:'',ctx:'',s:'bubble'})},
   prof:{n:'프로필 표',d:'나이·키 같은 짧은 정보',mk:()=>({rows:[{k:'나이',v:''},{k:'성별',v:''},{k:'키',v:''}]})},
   rel:{n:'관계',d:'인물과 한 줄 설명',mk:()=>({rows:[{ref:'',name:'',d:'',b:'',c:''}],s:'list',noIni:false})},
   tl:{n:'연표',d:'시기와 사건',mk:()=>({rows:[{w:'',t:'',b:''}]})},
@@ -387,7 +393,7 @@ const BT={
   mu:{n:'서로',d:'A→B, B→A 나란히',mk:()=>({rows:[{k:'부르는 호칭',a:'',b:''}]}),pair:1},
   hr:{n:'구분선',d:'가는 선 하나',mk:()=>({})}
 };
-const ALIAS={text:'글 텍스트 문단',h:'소제목 제목 헤딩',tog:'접는 제목 토글 접기',vo:'대사 말 인용',prof:'프로필 표 정보',rel:'관계 인물 관계도',tl:'연표 연대 시기',gal:'사진 이미지 갤러리',mu:'서로 쌍방',hr:'구분선 선 줄'};
+const ALIAS={text:'글 텍스트 문단',h:'소제목 제목 헤딩',tog:'접는 제목 토글 접기',vo:'인용 대사 말 따옴',prof:'프로필 표 정보',rel:'관계 인물 관계도',tl:'연표 연대 시기',gal:'사진 이미지 갤러리',mu:'서로 쌍방',hr:'구분선 선 줄'};
 const mkBlock=t=>({id:uid(),t,...BT[t].mk()});
 let store={folders:[],items:[],templates:[]};
 function normItem(i){
@@ -512,7 +518,7 @@ function blocksHtml(T,E){
   return out}
 function filled(b){switch(b.t){case 'text':case 'h':case 'tog':case 'vo':return !!b.txt.trim();case 'prof':return b.rows.some(r=>r.v.trim());case 'rel':return b.rows.some(r=>r.ref||r.name.trim()||r.d.trim());case 'tl':return b.rows.some(r=>r.w.trim()||r.t.trim()||r.b.trim());case 'mu':return b.rows.some(r=>r.a.trim()||r.b.trim());case 'gal':return b.imgs.length>0;default:return true}}
 function tools(b){const t=b.t,x=[];
-  if(t==='vo')x.push(['vs','bubble','말풍선',b.s!=='script'],['vs','script','대본',b.s==='script']);
+  if(t==='vo'){const cs=['script','bar','box'].includes(b.s)?b.s:'bubble';x.push(...[['bubble','말풍선'],['script','대본'],['bar','세로줄'],['box','상자']].map(([v,l])=>['vs',v,l,cs===v]))}
   if(t==='hr')x.push(...[['','선'],['dash','점선'],['short','짧게'],['dots','· · ·']].map(([v,l])=>['hs',v,l,(b.s||'')===v]));
   if(t==='gal')x.push(['gs','mas','카드',b.s!=='grid'],['gs','grid','바둑판',b.s==='grid']);
   if(t==='rel')x.push(['rs','list','목록',b.s!=='map'],['rs','map','관계도',b.s==='map'],['ri','1','글자',!b.noIni]);
@@ -527,12 +533,18 @@ function blockHtml(b,E,under){
     case 'tog':c=E?`<div class="tgl open">${IC.arr}<textarea ${P('txt')} rows="1" placeholder="접는 제목" style="font-weight:700">${esc(b.txt)}</textarea></div>`
       :`<button class="tgl ${opened.has(b.id)?'open':''}" data-a="tog" data-id="${b.id}" aria-expanded="${opened.has(b.id)}">${IC.arr}<span>${md(b.txt)}</span></button>`;break;
     case 'hr':c=b.s==='dots'?'<div class="hr dots" role="separator">· · ·</div>':`<hr class="hr ${esc(b.s||'')}">`;break;
-    case 'vo':{const sc=b.s==='script',who=i.kind==='pair'?b.who:(b.who||i.name),cap=[b.to?esc(b.to)+'에게':'',esc(b.ctx)].filter(Boolean).join(' · ');
+    case 'vo':{const sty=['script','bar','box'].includes(b.s)?b.s:'bubble',who=i.kind==='pair'?b.who:(b.who||i.name),cap=[b.to?esc(b.to)+'에게':'',esc(b.ctx)].filter(Boolean).join(' · ');
+      const cite=[i.kind==='pair'&&b.who?`<b>${esc(b.who)}</b>`:'',cap].filter(Boolean).join(' · ');
+      const ta=ph=>`<textarea ${P('txt')} rows="1" placeholder="${ph}">${esc(b.txt)}</textarea>`;
       if(E){const fine=`<div class="fine">${i.kind==='pair'?`<input ${P('who')} value="${esc(b.who)}" placeholder="누가">`:''}<input ${P('to')} value="${esc(b.to)}" placeholder="누구에게"><input ${P('ctx')} value="${esc(b.ctx)}" placeholder="상황"></div>`;
-        c=sc?`<div class="vsc"><span class="vn">${esc(who||'누가')}</span><textarea class="vl" ${P('txt')} rows="1" placeholder="대사">${esc(b.txt)}</textarea></div>${fine}`
-          :`<div class="vbub"><div class="bub"><textarea ${P('txt')} rows="1" placeholder="대사">${esc(b.txt)}</textarea></div></div>${fine}`}
-      else c=sc?`<div class="vsc"><span class="vn">${esc(who)}</span><span class="vl">${md(b.txt)}</span>${cap?`<span class="vp">(${cap})</span>`:''}</div>`
-          :`<div class="vbub">${(i.kind==='pair'&&b.who)||cap?`<div class="vcap">${[i.kind==='pair'&&b.who?`<b>${esc(b.who)}</b>`:'',cap].filter(Boolean).join(' · ')}</div>`:''}<div class="bub">${md(b.txt)}</div></div>`;break}
+        c=sty==='script'?`<div class="vsc"><span class="vn">${esc(who||'누가')}</span><textarea class="vl" ${P('txt')} rows="1" placeholder="대사">${esc(b.txt)}</textarea></div>${fine}`
+          :sty==='bar'?`<div class="qbar">${ta('인용할 글')}</div>${fine}`
+          :sty==='box'?`<div class="qbox">${ta('인용할 글')}${fine}</div>`
+          :`<div class="vbub"><div class="bub">${ta('대사')}</div></div>${fine}`}
+      else c=sty==='script'?`<div class="vsc"><span class="vn">${esc(who)}</span><span class="vl">${md(b.txt)}</span>${cap?`<span class="vp">(${cap})</span>`:''}</div>`
+          :sty==='bar'?`<blockquote class="qbar"><div class="ql">${md(b.txt)}</div>${cite?`<div class="qc">— ${cite}</div>`:''}</blockquote>`
+          :sty==='box'?`<blockquote class="qbox"><div class="ql">${md(b.txt)}</div>${cite?`<div class="qc">— ${cite}</div>`:''}</blockquote>`
+          :`<div class="vbub">${cite?`<div class="vcap">${cite}</div>`:''}<div class="bub">${md(b.txt)}</div></div>`;break}
     case 'prof':{const unit=r=>{const v=r.v.trim();if(/^\d+$/.test(v)){if(r.k==='나이')return v+'세';if(r.k==='키')return v+'cm'}return v};
       c=E?`<dl class="ptab">${b.rows.map((r,n)=>`<div><dt><input ${P('rows.'+n+'.k')} value="${esc(r.k)}" placeholder="항목"></dt><dd><input ${P('rows.'+n+'.v')} value="${esc(r.v)}" placeholder="—"></dd><span class="pc"><button class="x" data-a="rowup" data-id="${b.id}" data-n="${n}" aria-label="앞으로" ${n?'':'disabled'}>‹</button><button class="x" data-a="rowdel" data-id="${b.id}" data-n="${n}" aria-label="항목 삭제">×</button></span></div>`).join('')}</dl><button class="addin" data-a="row" data-id="${b.id}">+ 항목</button>`
         :`<dl class="ptab">${b.rows.filter(r=>r.v.trim()||r.k.trim()).map(r=>`<div><dt>${esc(r.k)}</dt><dd>${r.v.trim()?esc(unit(r)):'<span class="nil">—</span>'}</dd></div>`).join('')}</dl>`;break}
