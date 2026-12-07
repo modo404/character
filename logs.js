@@ -486,7 +486,7 @@ function paintLog(m){const box=$('#lg'),its=m.refs.map(byId).filter(Boolean);
   const ps=people(its),faces=ps.length?`<span class="lfc">${ps.slice(0,4).map(i=>`<button data-open="${esc(i.id)}" aria-label="${esc(titleOf(i)||'이름 없음')}">${av(i,20)}</button>`).join('')}</span>`:'';
   const sl=srLine(m);
   const qn=m.quotes.length;if(V.tab==='quote'&&!qn)V.tab='body';
-  box.innerHTML=`<div ${lookAttr()}><div class="lgbar"><button class="ib" data-la="back" aria-label="뒤로">${IC.back}</button><span class="sp"></span><button class="lgbtn" data-la="edit">편집</button><button class="ib" data-la="more" aria-label="더 보기">${IC.more}</button></div>
+  box.innerHTML=`<div ${lookAttr()}><div class="lgbar"><button class="ib" data-la="back" aria-label="뒤로">${IC.back}</button><span class="sp"></span><button class="ib" data-la="more" aria-label="더 보기">${IC.more}</button></div>
   <header class="lghd">${sl?`<div class="lsrrow">${sl}${faces}</div><h1 class="lgt">${esc(m.title||'제목 없는 로그')}</h1>`:`<div class="ltr"><h1 class="lgt">${esc(m.title||'제목 없는 로그')}</h1>${faces}</div>`}${m.memo?`<p class="lgsub">${esc(m.memo)}</p>`:''}</header>
   <div class="lgbody" id="lgbody">${bodyHtml(m)}${m.tags.length&&V.tab==='body'?`<p class="lgtail">${esc(m.tags.map(t=>'#'+t).join(' '))}</p>`:''}${V.tab==='body'?srNav(m):''}</div></div>
   ${qn?`<nav class="tabs" id="ltabs" role="tablist"><button role="tab" class="${V.tab==='body'?'on':''}" data-la="tab" data-v="body">본문</button><button role="tab" class="${V.tab==='quote'?'on':''}" data-la="tab" data-v="quote">구절 ${qn}</button></nav>`:''}
@@ -549,8 +549,9 @@ function rightSheet(m){const ws=speakers(V.B||[]),cur=m.right||ws[1]||'';
     e=>{if((e.target.closest('[data-c]')||{}).dataset?.c==='no')closeSheet()});
   $('#sheet').onchange=e=>{const r=e.target.closest('[data-rw]');if(!r)return;m.right=r.dataset.rw;touch(m);applyLook()}}
 function moreSheet(){const m=byLog(V.id);
-  sheet(`<h2>${esc(m.title||'제목 없는 로그')}</h2><div class="sh-l"><button data-c="series">시리즈에 넣기<small>${SR.filter(x=>x.logs.includes(m.id)).length?SR.filter(x=>x.logs.includes(m.id)).map(x=>x.title||'제목 없는 시리즈').join(', '):'서가에 꽂을 책 고르기'}</small></button><button data-c="look">보기 설정<small>글자 크기·나레이션·대사 모양</small></button>${U.look.dt==='bub'&&U.look.bpos==='lr'&&V.B&&speakers(V.B).length>1?`<button data-c="right">오른쪽 말풍선 인물<small>${esc(m.right||speakers(V.B)[1]||'')}</small></button>`:''}<button data-c="raw">${V.raw?'정리해서 보기':'원문 그대로 보기'}</button><button data-c="cpraw">원문 복사</button><button data-c="cpclean">정리된 글 복사<small>이름: 대사</small></button><button data-c="txt">텍스트 파일로 저장</button><button data-c="del" class="warn">로그 지우기</button></div><div class="btns"><button class="btn" data-c="no">닫기</button></div>`,
+  sheet(`<h2>${esc(m.title||'제목 없는 로그')}</h2><div class="sh-l"><button data-c="edit">편집</button><button data-c="series">시리즈에 넣기<small>${SR.filter(x=>x.logs.includes(m.id)).length?SR.filter(x=>x.logs.includes(m.id)).map(x=>x.title||'제목 없는 시리즈').join(', '):'서가에 꽂을 책 고르기'}</small></button><button data-c="look">보기 설정<small>글자 크기·나레이션·대사 모양</small></button>${U.look.dt==='bub'&&U.look.bpos==='lr'&&V.B&&speakers(V.B).length>1?`<button data-c="right">오른쪽 말풍선 인물<small>${esc(m.right||speakers(V.B)[1]||'')}</small></button>`:''}<button data-c="txt">텍스트 파일로 저장</button><button data-c="del" class="warn">로그 지우기</button></div><div class="btns"><button class="btn" data-c="no">닫기</button></div>`,
   async e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;closeSheet();if(!V)return;
+    if(c==='edit'){V.edit=true;V.ev='raw';V.sel=-1;V.text0=V.text;drawLog();return}
     if(c==='look'){lookSheet();return}
     if(c==='right'){rightSheet(m);return}
     if(c==='series'){srPickSheet(m);return}
