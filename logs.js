@@ -313,7 +313,7 @@ const CSS=`
 .lk-dlg-inline .ln.d .dt,.lk-dlg-lead .ln.d .dt{display:inline}
 .lk-dlg-inline .ln.d .dt>p:not(.tr),.lk-dlg-lead .ln.d .dt>p:not(.tr){display:inline}
 .lk-dlg-lead .ln.d .who{display:inline;font-size:inherit;line-height:inherit;margin-right:.5em}
-.lk-dlg-script .ln.d .dw{display:grid;grid-template-columns:3.8em minmax(0,1fr);column-gap:10px}
+.lk-dlg-script .ln.d .dw{display:grid;grid-template-columns:3.8em minmax(0,1fr);column-gap:10px;align-items:baseline}
 .lk-dlg-script .ln.d .who{font-size:13px;font-weight:600;line-height:inherit;color:var(--wc,var(--mute));overflow-wrap:anywhere}
 .lk-dlg-line .ln.d .who{font-size:12px;font-weight:600;color:var(--wc,var(--mute));margin-bottom:3px}
 .lk-dlg-line .ln.d .dt{padding-left:12px;border-left:2px solid var(--wc,var(--mute))}
@@ -509,7 +509,7 @@ const SAMPLE=[{t:'n',txt:'창밖으로 빗소리가 낮게 깔렸다. 서윤은 
 const SAMPLE_P={'도현':{id:'_s1',kind:'char',name:'도현',color:'#4f6688'},'서윤':{id:'_s2',kind:'char',name:'서윤',color:'#8a5a44'}};
 function pvHtml(m,n){const B=SAMPLE.slice(0,n),save=V.B;V.sample=1;V.B=B;const keep={tab:V.tab,raw:V.raw};V.tab='body';V.raw=false;
   const h=`<div ${lookAttr()}><div class="lgbody">${bodyHtml(normM({}))}</div></div>`;V.B=save;V.sample=0;V.tab=keep.tab;V.raw=keep.raw;return h}
-function applyLook(){if(!V||V.edit||V.kind==='s'||!$('#lg .lgin'))return;const y=$('#lg').scrollTop;paintLog(byLog(V.id));$('#lg').scrollTop=y}
+function applyLook(){if(V&&V.edit&&V.kind!=='s'&&V.ev==='view'){drawPrev();return}if(!V||V.edit||V.kind==='s'||!$('#lg .lgin'))return;const y=$('#lg').scrollTop;paintLog(byLog(V.id));$('#lg').scrollTop=y}
 function specSheet(){const m=byLog(V.id);FONTS.forEach(f=>ensureFont(f[0]));
   const card=(lab,sub,ff,df)=>{const o=U.look;U.look=Object.assign({},o,{ff,df});const h=pvHtml(m,4);U.look=o;const on=o.ff===ff&&o.df===df;
     return `<div class="spc"><div class="spch"><span><b>${lab}</b>${sub?`<small>${sub}</small>`:''}</span><button class="${on?'lgbtn pri':'lgbtn'}" data-sp="${ff}|${df}">${on?'쓰는 중':'이 서체로'}</button></div><div class="lkpv spv">${h}</div></div>`};
@@ -531,7 +531,7 @@ function lookSheet(){const m=V&&byLog(V.id);
   sheet(`<div class="lktop"><h2>보기 설정</h2><div class="lkpv" id="lkpv">${pv()}</div></div>${rows()}<p class="hint">이 기기의 모든 로그에 똑같이 적용돼요. 원문은 그대로 두고 보이는 모양만 바뀌어요.</p><div class="btns"><button class="btn" data-c="reset">처음대로</button><button class="btn pri" data-c="no">닫기</button></div>`,
     e=>{const b=e.target.closest('[data-ls]');if(b){U.look[b.dataset.ls]=b.dataset.v;saveU();apply();upd();return}const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='spec'){specSheet();return}if(c==='no')closeSheet();if(c==='reset'){U.look=Object.assign({},LOOK0);saveU();apply();upd()}});
   document.querySelectorAll('#sheet .lkfr').forEach(r=>{const b=r.querySelector('.on');if(b)r.scrollLeft=b.offsetLeft-r.offsetLeft-12});
-  const apply=()=>{const g=$('#lg .lgin');if(!g||!V||V.edit)return;const y=$('#lg').scrollTop;paintLog(m);$('#lg').scrollTop=y};
+  const apply=applyLook;
 }
 function rightSheet(m){const ws=speakers(V.B||[]),cur=m.right||ws[1]||'';
   sheet(`<h2>오른쪽 말풍선 인물</h2><div class="lpk">${ws.map(w=>`<label class="ck"><input type="radio" name="rw" data-rw="${esc(w)}" ${w===cur?'checked':''}><span>${esc(w)}</span></label>`).join('')}</div><p class="hint">'말풍선 좌우' 모양에서 이 인물의 대사가 오른쪽에 와요. 이 로그에만 적용돼요.</p><div class="btns"><button class="btn pri" data-c="no">확인</button></div>`,
