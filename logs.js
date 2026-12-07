@@ -288,7 +288,7 @@ button.srcov{cursor:pointer}.srcp{position:absolute;inset:auto 0 6px;text-align:
 .lxopts{margin-top:10px}.lxrow{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}.lxrow:last-child{border-bottom:0}.lxrow>span{flex:none;width:52px;color:var(--mute);font-size:12px}.lxrow>div{display:flex;flex-wrap:wrap;gap:4px 12px}.lxrow button{border:0;background:none;padding:2px 0;font-size:13px;color:var(--mute)}.lxrow button.on{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:4px}
 .lxopt{display:flex;justify-content:center;gap:18px;margin-top:12px}.lxopt button{border:0;background:none;padding:2px 0;font-size:13px;color:var(--mute)}.lxopt button.on{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:4px}
 .lxpv{width:100%;border-radius:10px;border:1px solid var(--line);display:block}
-.lpic{border:0;background:none;padding:0;flex:none;cursor:zoom-in;display:block;line-height:0}
+.lav.lpic{cursor:zoom-in}
 .srtx{flex:1;min-width:0}
 .srmemo{margin:8px 0 0;font-size:13px;line-height:1.6;opacity:.8;white-space:pre-wrap}
 .sract{display:flex;gap:8px;padding:12px 24px calc(14px + var(--sb));position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 94%,transparent)}.sract .lgbtn{flex:1;height:42px;border-radius:21px;font-size:14px}
@@ -622,7 +622,7 @@ async function exCard(o){const m=byLog(V.id),ks=[...V.ex.set].sort((a,b)=>a-b).s
   const host=document.createElement('div');host.style.cssText=`position:fixed;left:-20000px;top:0;width:${W}px;pointer-events:none`;
   host.innerHTML=`<div ${attr.replace('style="',`style="${th};background:var(--bg);color:var(--ink);width:${W}px;min-height:0;max-width:none;margin:0;padding:30px 26px ${o.ft?18:30}px;box-sizing:border-box;font-family:${getComputedStyle(document.body).fontFamily.replace(/"/g,"'")};`)}><div class="lgbody" style="padding:0">${ks.map(k=>{const el=$(`#lgbody .ln[data-k="${k}"]`);if(!el)return '';const c=el.cloneNode(true);c.classList.remove('sel','xs','xs-t','xs-b','xa','q','qs','qe');c.removeAttribute('style');if(el.style.getPropertyValue('--wc'))c.style.setProperty('--wc',el.style.getPropertyValue('--wc'));return c.outerHTML}).join('')}</div>${o.ft?`<div style="display:flex;gap:10px;margin-top:22px;padding-top:9px;border-top:1px solid var(--line);font-size:10.5px;color:var(--mute);font-family:inherit"><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${foot}</span><span>캐릭터 서랍</span></div>`:''}</div>`;
   document.body.appendChild(host);const root=host.firstElementChild;const f0=root.querySelector('.lgbody .ln');if(f0)f0.classList.remove('lsw');
-  root.querySelectorAll('.lpic').forEach(b=>b.replaceWith(...b.childNodes));
+  root.querySelectorAll('.lpic').forEach(b=>{b.classList.remove('lpic');b.removeAttribute('data-pic');b.removeAttribute('role')});
   try{await document.fonts.ready}catch(e){}
   const H=Math.ceil(root.getBoundingClientRect().height),fams=new Set();
   [root,...root.querySelectorAll('*')].forEach(el=>getComputedStyle(el).fontFamily.split(',').forEach(f=>fams.add(f.trim().replace(/["']/g,'').toLowerCase())));
@@ -658,7 +658,7 @@ function bodyHtml(m){
   return V.B.map((b,k)=>{const g=b.t==='d'?'d':'x',q=(qs.has(k)?' q':'')+(prev&&prev!==g?' lsw':'');
     if(b.t==='hr'){prev='';return '<hr class="lhr">'}prev=g;
     const tr=b.tr?`<p class="tr">${inl(trx(qx(b.tr)))}</p>`:'';
-    if(b.t==='d'){const nm=V.sample?b.who:dispName(m,b.who),c=sp(b.who)||(nm!==b.who?sp(nm):null),wc=c&&cardCol(c),rt=bubs&&b.who===rightW?' rt':'';return `<div class="ln d${q}${rt}" data-k="${k}"${wc?` style="--wc:${wc}"`:''}>${c?(!V.edit&&!V.sample&&window.hasPics&&hasPics(c.id)?`<button class="lpic" data-pic="${esc(c.id)}" aria-label="${esc(nm)} 사진 보기">${av(c,26)}</button>`:av(c,26)):`<i class="lav" style="width:26px;height:26px;${paint('')}"></i>`}<div class="dw">${V.edit&&V.ev==='view'?`<button class="who ren" data-la="ren" data-v="${esc(b.who)}">${esc(nm)}</button>`:`<span class="who">${esc(nm)}</span>`}<div class="dt"><p>${inl(qx(b.txt))}</p>${tr}</div></div></div>`}
+    if(b.t==='d'){const nm=V.sample?b.who:dispName(m,b.who),c=sp(b.who)||(nm!==b.who?sp(nm):null),wc=c&&cardCol(c),rt=bubs&&b.who===rightW?' rt':'';return `<div class="ln d${q}${rt}" data-k="${k}"${wc?` style="--wc:${wc}"`:''}>${c?(!V.edit&&!V.sample&&window.hasPics&&hasPics(c.id)?av(c,26).replace('<i class="lav"',`<i class="lav lpic" data-pic="${esc(c.id)}" role="button" aria-label="${esc(nm)} 사진 보기"`):av(c,26)):`<i class="lav" style="width:26px;height:26px;${paint('')}"></i>`}<div class="dw">${V.edit&&V.ev==='view'?`<button class="who ren" data-la="ren" data-v="${esc(b.who)}">${esc(nm)}</button>`:`<span class="who">${esc(nm)}</span>`}<div class="dt"><p>${inl(qx(b.txt))}</p>${tr}</div></div></div>`}
     return `<div class="ln${b.t==='n'?' n':''}${q}" data-k="${k}"><p>${inl(qx(dq(b.txt))).replace(/\u0002/g,'<span class="qt">').replace(/\u0003/g,'</span>')}</p>${tr}</div>`}).join('')}
 function runMark(set,cls){const els=[...document.querySelectorAll('#lg .ln')];
   els.forEach(el=>{el.classList.toggle(cls,set.has(+el.dataset.k));el.style.removeProperty('--xt');el.style.removeProperty('--xb');el.classList.remove('xs-t','xs-b')});
