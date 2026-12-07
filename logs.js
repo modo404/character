@@ -240,7 +240,7 @@ const CSS=`
 .lpre2{font-size:13px!important;line-height:1.65!important;color:var(--ink)!important;opacity:.72;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .lgrp{margin-bottom:22px}
 .lgh{display:flex;align-items:center;gap:10px;padding:4px 0 6px;border-bottom:1px solid var(--line)}
-.lgh b{font-size:14px}.lgh small{font-size:12px;color:var(--mute)}
+.lgh b{font-size:14px}.lgh small{font-size:12px;color:var(--mute)}.lgh b{flex:none;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lgh .shs{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
 .lgh .lavs{min-width:0}
 .shelf{margin-bottom:24px}
 .shh{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:4px 0 10px;text-align:left;color:var(--ink)}
@@ -471,7 +471,11 @@ function ensureUI(){if(ready)return;ready=true;
 function visible(){const q=str(st.q).toLowerCase();
   return L.filter(m=>(!U.nos||!inSeries(m.id))&&(!U.ref||linked(m,U.ref))&&(!U.tag||m.tags.includes(U.tag))&&(!q||[m.title,m.memo,...m.tags,...m.refs.map(r=>{const i=byId(r);return i?titleOf(i):''}),...m.quotes.map(x=>x.t)].join(' ').toLowerCase().includes(q)))
     .sort((a,b)=>U.sort==='name'?(a.title||'~').localeCompare(b.title||'~','ko'):U.sort==='upd'?b.updated-a.updated:b.created-a.created)}
-const gkey=m=>m.refs.filter(r=>byId(r)).sort().join('+');
+function pairInfo(refs){const its=refs.map(byId).filter(Boolean),vp=viaPair(refs),pr=its.find(i=>i.kind==='pair'),cs=its.filter(i=>i.kind!=='pair'&&!vp.has(i.id)),nm=i=>i.name||'이름 없음';
+  const key=[...(pr?[pr.id]:[]),...cs.map(i=>i.id).sort()].join('+');
+  if(pr){const mem=pr.members.map(mm=>{const c=mm.ref&&byId(mm.ref);return c?c.name:mm.name}).filter(Boolean).join(' × ');return {key,its,lab:pr.name||mem||'이름 없음',sub:[pr.name?mem:'',...cs.map(nm)].filter(Boolean).join(' · ')}}
+  return {key,its,lab:cs.length?cs.map(nm).join(' × '):'연결 없음',sub:''}}
+const gkey=m=>pairInfo(m.refs).key;
 function bigAv(its){its=people(its);if(!its.length)return `<span class="lbig"><i class="lav" style="width:38px;height:38px;${paint('')}"></i></span>`;
   if(its.length===1)return `<span class="lbig">${av(its[0],38)}</span>`;
   return `<span class="lbig two">${av(its[0],28)}${av(its[1],28)}</span>`}
@@ -484,9 +488,8 @@ function listHtml(list){
   if(U.sort!=='group'){const asc=list.slice().sort((a,b)=>a.created-b.created),no=new Map(asc.map((m,i)=>[m.id,i+1]));return list.map(m=>rowHtml(m,no.get(m.id))).join('')}
   const G=new Map();list.forEach(m=>{const k=gkey(m);if(!G.has(k))G.set(k,[]);G.get(k).push(m)});
   const keys=[...G.keys()].sort((a,b)=>!a?1:!b?-1:G.get(b).length-G.get(a).length||a.localeCompare(b));
-  return keys.map(k=>{const ms=G.get(k).sort((a,b)=>b.created-a.created),its=k?ms[ms.length-1].refs.map(byId).filter(Boolean):[];
-    const name=its.length?its.map(i=>titleOf(i)||'이름 없음').join(' × '):'연결 없음',n=ms.length;
-    return `<section class="lgrp"><div class="lgh"><span class="lavs">${its.slice(0,3).map(i=>av(i,26)).join('')}</span><b>${esc(name)}</b><small>${n}</small></div>${ms.map((m,i)=>rowHtml(m,n-i)).join('')}</section>`}).join('')}
+  return keys.map(k=>{const ms=G.get(k).sort((a,b)=>b.created-a.created),P=k?pairInfo(ms[ms.length-1].refs):{its:[],lab:'연결 없음',sub:''},its=P.its,n=ms.length;
+    return `<section class="lgrp"><div class="lgh"><span class="lavs">${its.slice(0,3).map(i=>av(i,26)).join('')}</span><b>${esc(P.lab)}</b>${P.sub?`<small class="shs">${esc(P.sub)}</small>`:''}<small>${n}</small></div>${ms.map((m,i)=>rowHtml(m,n-i)).join('')}</section>`}).join('')}
 function render(){ensureUI();LK=U.look;
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));
   if(U.ref&&!byId(U.ref))U.ref='';const it=U.ref&&byId(U.ref);
@@ -500,7 +503,7 @@ function render(){ensureUI();LK=U.look;
     const g=$('#grid');g.className='grid lgrid';$('#jump').hidden=true;g.innerHTML=shelfHtml(xs);renderDrawer();return}
   const list=visible(),qv=U.lv==='quote';
   const qs=qv?list.flatMap(m=>m.quotes.slice().sort((a,b)=>a.k-b.k).map(q=>({m,q}))):[];
-  $('#r2').innerHTML=`<select id="lsort" aria-label="정렬">${[['date','등록순'],['upd','최근 수정순'],['name','제목순'],['group','묶음별']].map(([k,l])=>`<option value="${k}" ${U.sort===k?'selected':''}>${l}</option>`).join('')}</select><span class="sp2"></span>${seg}`;
+  $('#r2').innerHTML=`<select id="lsort" aria-label="정렬">${[['date','등록순'],['upd','최근 수정순'],['name','제목순'],['group','페어별']].map(([k,l])=>`<option value="${k}" ${U.sort===k?'selected':''}>${l}</option>`).join('')}</select><span class="sp2"></span>${seg}`;
   const g=$('#grid');g.className='grid lgrid';$('#jump').hidden=true;
   if(qv)g.innerHTML=qs.length?qs.map(({m,q})=>`<button class="qcard" data-log="${esc(m.id)}" data-k="${q.k}"><p>${esc(q.t)}</p><small>${esc(m.title||'제목 없는 로그')}</small></button>`).join(''):`<div class="empty">${L.some(m=>m.quotes.length)?'찾는 북마크가 없어요.':'아직 북마크가 없어요.<br>로그를 읽다가 문단을 누르면 북마크할 수 있어요.'}</div>`;
   else g.innerHTML=list.length?listHtml(list):`<div class="empty">${L.length?'찾는 로그가 없어요.':'아직 로그가 없어요.<br>+ 버튼으로 채팅 로그를 붙여 넣어 보세요.'}</div>`;
