@@ -354,6 +354,14 @@ mark{background:light-dark(#fff1a8,#5a4d00);color:inherit}
 @media(min-width:700px){.veil{align-items:center}.sheet{border-radius:18px}}
 .sheet h2{margin:0 0 12px;font-size:16px}
 .sh-l{display:flex;flex-direction:column}
+.veil.popm{background:transparent;align-items:flex-start;justify-content:flex-start}
+.sheet.pop{position:fixed;width:260px;max-height:70vh;border-radius:12px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.16);border:1px solid var(--line);animation:popin .12s ease-out}
+@keyframes popin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.sheet.pop h2{font-size:12px;font-weight:500;color:var(--mute);margin:6px 8px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet.pop .sh-l button{padding:8px;font-size:13.5px;border-bottom:0;border-radius:8px}.sheet.pop .sh-l button:hover{background:var(--soft)}
+.sheet.pop .sh-l button{white-space:nowrap}.sheet.pop .sh-l button small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48%;min-width:0}
+.sheet.pop .btns{display:none}
+.sheet.pop .hint,.sheet.pop>p{display:none}
 .sh-l button{display:flex;align-items:center;gap:10px;border:0;background:none;text-align:left;padding:12px 4px;font-size:15px;border-bottom:1px solid var(--line)}
 .sh-l button:last-child{border-bottom:0}
 .sh-l button.warn{color:#c62828}
@@ -860,8 +868,14 @@ function finishEdit(silent){const i=curI();if(!i)return;
   i.updated=Date.now();save(true);if(!silent){pg.edit=false;pg.sel=null;drawPage(true);toast('저장했어요')}}
 
 /* ---------- 시트 ---------- */
-function sheet(html,onClick){$('#sheet').innerHTML=html;$('#veil').classList.add('open');$('#sheet').onclick=onClick||null;const f=$('#sheet').querySelector('[autofocus]');f&&setTimeout(()=>f.focus(),60)}
-function closeSheet(){$('#veil').classList.remove('open')}
+let ANC=null;document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-a=more],[data-la=more]');ANC=b?{el:b,t:Date.now()}:null},true);
+function sheet(html,onClick){const sh=$('#sheet'),vl=$('#veil');sh.innerHTML=html;sh.classList.remove('pop');vl.classList.remove('popm');sh.style.top=sh.style.left='';
+  const pop=ANC&&Date.now()-ANC.t<1500&&document.body.contains(ANC.el)&&matchMedia('(min-width:700px) and (pointer:fine)').matches&&/class="sh-l"/.test(html)&&!/<input|<textarea/.test(html);
+  vl.classList.add('open');sh.onclick=onClick||null;
+  if(pop){const r=ANC.el.getBoundingClientRect();sh.classList.add('pop');vl.classList.add('popm');const w=sh.offsetWidth,h=sh.offsetHeight;
+    let x=Math.min(window.innerWidth-w-8,Math.max(8,r.right-w)),y=r.bottom+6;if(y+h>window.innerHeight-8)y=Math.max(8,r.top-h-6);sh.style.left=x+'px';sh.style.top=y+'px'}
+  ANC=null;const f=sh.querySelector('[autofocus]');f&&setTimeout(()=>f.focus(),60)}
+function closeSheet(){$('#veil').classList.remove('open','popm');$('#sheet').classList.remove('pop')}
 $('#veil').addEventListener('click',e=>{if(e.target.id==='veil')closeSheet()});
 function ask(title,okLabel,fn,hint){sheet(`<h2>${title}</h2>${hint?`<p class="hint" style="margin-top:-4px">${hint}</p>`:''}<div class="btns"><button class="btn" data-c="no">취소</button><button class="btn pri" data-c="ok">${okLabel}</button></div>`,e=>{const c=e.target.closest('[data-c]');if(!c)return;closeSheet();if(c.dataset.c==='ok')fn()})}
 function prompt2(title,val,fn,ph){sheet(`<h2>${title}</h2><input class="in" id="pin" value="${esc(val||'')}" placeholder="${esc(ph||'')}" maxlength="40" autofocus><div class="btns"><button class="btn" data-c="no">취소</button><button class="btn pri" data-c="ok">확인</button></div>`,e=>{const c=e.target.closest('[data-c]');if(!c)return;if(c.dataset.c==='ok'){const v=$('#pin').value.trim();if(!v){toast('이름을 적어 주세요');return}closeSheet();fn(v)}else closeSheet()});
@@ -1408,7 +1422,7 @@ window.addEventListener('online',()=>syncSoon());
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=72';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=74';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
