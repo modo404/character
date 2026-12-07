@@ -146,7 +146,7 @@ body.selon .drow::after{left:auto!important;right:4px;top:50%!important;transfor
 .psub{margin:6px 0 0;font-size:14px;line-height:1.6;opacity:.75;white-space:pre-wrap}
 .pmeta{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:8px;font-size:12px;color:var(--mute)}
 .vsel{border:0;background:var(--soft);border-radius:999px;height:26px;padding:0 10px;font-size:12px;color:var(--ink);font-weight:600}
-.lnk{border:0;background:none;padding:0;color:inherit;text-decoration:underline;text-underline-offset:3px;font-size:inherit}
+.lnk{border:0;background:none;padding:0;color:inherit;text-decoration:none;font-size:inherit;font-weight:600}
 .pbody{padding:14px 28px 0}
 @media(min-width:800px){.pbody{padding:14px 40px 0}.hcap{padding:96px 40px 4px}}
 textarea.pttl,textarea.psub{display:block;width:100%;border:0;background:none;padding:0;resize:none;outline:none;overflow:hidden}
@@ -169,7 +169,7 @@ textarea.psub{opacity:1;color:color-mix(in srgb,var(--ink) 75%,transparent)}
 .md blockquote{border-left:2px solid var(--ink);padding:2px 0 2px 12px;color:var(--mute)}
 .tx.md{white-space:normal}.md p{white-space:pre-wrap}
 code{font-family:ui-monospace,Menlo,monospace;font-size:.88em;background:var(--soft);border-radius:4px;padding:1px 5px}
-.md a,.vl a,.bub a{color:inherit;text-underline-offset:3px}
+.md a,.vl a,.bub a{color:inherit;text-decoration:none;font-weight:600}
 .hh{margin:14px 0 0;font-size:17px;font-weight:700;line-height:1.4}
 .tgl{display:flex;align-items:flex-start;gap:6px;width:100%;border:0;background:none;padding:0;text-align:left;font-size:15px;font-weight:700;line-height:1.6;margin-top:8px}
 .tgl .ar{flex:none;width:16px;color:var(--mute);transition:transform .15s;margin-top:4px}
@@ -1381,7 +1381,7 @@ window.addEventListener('online',()=>syncSoon());
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=51';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=52';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();

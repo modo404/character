@@ -258,7 +258,11 @@ const CSS=`
 button.srcov{cursor:pointer}.srcp{position:absolute;inset:auto 0 6px;text-align:center;font-size:11px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
 .srhd.nob{border-bottom:0;padding-bottom:6px}
 .lgbar.vb{transition:box-shadow .2s}.lgbar.vb.sc{box-shadow:0 8px 14px -10px rgba(0,0,0,.28)}
-.lbt{min-width:0;text-align:center;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .18s;padding:0 4px}
+.lbt{min-width:0;display:flex;flex-direction:column;align-items:center;opacity:0;pointer-events:none;transition:opacity .18s;padding:0 4px}
+.lbt b{max-width:100%;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lbs{display:flex;align-items:center;gap:2px;max-width:100%;margin-top:1px}.lbs button{border:0;background:none;padding:0 4px;font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.lbs button[aria-label]{font-size:14px;line-height:1;color:var(--ink);flex:none;padding:0 8px}.lbs i{width:28px;flex:none}
+.lgbar.vb.tt .lbt{pointer-events:auto}
 .lgbar.vb.tt .lbt{opacity:1}
 .srv .lghd,.srv .srintro,.srv .lgbody,.srv .sract{padding-left:16px;padding-right:16px}.srv .srsort{margin-left:16px;margin-right:16px}.srv .lghd{padding-top:18px}
 @media(min-width:800px){.srv .lghd,.srv .srintro,.srv .lgbody,.srv .sract{padding-left:28px;padding-right:28px}.srv .srsort{margin-left:28px;margin-right:28px}}
@@ -286,6 +290,7 @@ button.srcov{cursor:pointer}.srcp{position:absolute;inset:auto 0 6px;text-align:
 .lxt{display:flex;align-items:center;gap:10px;font-size:13px}.lxn{flex:1}
 .lxx,.lxc{border:0;background:none;padding:2px 4px;font-size:14px;color:var(--mute)}.lxc{font-size:12px}
 .lxb{display:flex;align-items:center;gap:8px}.lxb .seg{margin-left:0}.lxb .seg button{height:30px;padding:0 10px;font-size:12px}
+.lxh{font-size:11px;color:var(--mute);flex:1;min-width:0}
 .lxb .lgbtn{margin-left:auto;height:34px;padding:0 14px}.lxb .lgbtn:disabled{opacity:.4}
 .lxopts{margin-top:10px}.lxrow{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}.lxrow:last-child{border-bottom:0}.lxrow>span{flex:none;width:52px;color:var(--mute);font-size:12px}.lxrow>div{display:flex;flex-wrap:wrap;gap:4px 12px}.lxrow button{border:0;background:none;padding:2px 0;font-size:13px;color:var(--mute)}.lxrow button.on{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:4px}
 .lxopt{display:flex;justify-content:center;gap:18px;margin-top:12px}.lxopt button{border:0;background:none;padding:2px 0;font-size:13px;color:var(--mute)}.lxopt button.on{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:4px}
@@ -332,8 +337,8 @@ button.srcov{cursor:pointer}.srcp{position:absolute;inset:auto 0 6px;text-align:
 #lg.open{display:block}
 #lg,#sheet{scrollbar-gutter:stable both-edges}
 .lgbody .ln p{text-align:justify;text-justify:inter-character}
-.lgin{max-width:720px;margin:0 auto;padding-bottom:150px;min-height:100%;--nar:light-dark(#5e5e5e,#a6a6a6)}
-.lgbar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;padding:6px 2px;background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.lgin{max-width:720px;margin:0 auto;padding-top:52px;padding-bottom:150px;min-height:100%;--nar:light-dark(#5e5e5e,#a6a6a6)}
+.lgbar{position:fixed;top:0;left:0;right:0;z-index:3;display:flex;align-items:center;gap:6px;padding:6px max(2px,calc((100vw - 720px) / 2));min-height:52px;box-sizing:border-box;background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .lgbar .sp{flex:1}
 .lgbtn{height:36px;padding:0 15px;border-radius:18px;border:1px solid var(--line);background:none;font-size:13px;font-weight:600}
 .lgbtn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -406,7 +411,7 @@ button.srcov{cursor:pointer}.srcp{position:absolute;inset:auto 0 6px;text-align:
 .lktop{position:sticky;top:-18px;z-index:2;margin:-18px -18px 0;padding:18px 18px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
 .lktop h2{margin-bottom:10px}
 .lkpv{border:1px solid var(--line);border-radius:12px;max-height:32vh;overflow:auto}
-.lkpv .lgin{min-height:0;padding:0}.lkpv .lgbody{padding:12px 16px}
+.lkpv .lgin{min-height:0;padding:0}.lkpv .lgbar{display:none}.lkpv .lgbody{padding:12px 16px}
 
 .ln.q::after{content:'';position:absolute;right:9px;top:12px;width:5px;height:5px;border-radius:50%;background:var(--ink)}
 .ln.q{background:none}
@@ -425,7 +430,7 @@ button.srcov{cursor:pointer}.srcp{position:absolute;inset:auto 0 6px;text-align:
 .lpick{border:0;background:var(--soft);border-radius:999px;height:26px;padding:0 10px;font-size:12px;color:var(--ink);font-weight:600}
 .lsug{margin-top:6px;font-size:12px;color:var(--mute);display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center}
 .lsug:empty{display:none}
-.ladd{border:0;background:none;padding:0;font-size:12px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.ladd{border:0;background:none;padding:0;font-size:12px;color:var(--ink);font-weight:600}
 .lged textarea.lgmemo{background:var(--soft);margin-top:12px;padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.7}
 .lged textarea.lgsub{font-size:14px;line-height:1.55;color:var(--mute);margin-top:3px}
 .lged .lgmemo:placeholder-shown{background:none;padding-left:0;padding-right:0}
@@ -547,7 +552,7 @@ function paintLog(m){useLook(m);const box=$('#lg'),its=m.refs.map(byId).filter(B
   const ps=people(its),faces=ps.length?`<span class="lfc">${ps.slice(0,4).map(i=>`<button data-open="${esc(i.id)}" aria-label="${esc(titleOf(i)||'이름 없음')}">${av(i,20)}</button>`).join('')}</span>`:'';
   const sl=srLine(m);
   const qn=m.quotes.length;if(V.tab==='quote'&&!qn)V.tab='body';
-  box.innerHTML=`<div ${lookAttr()}><div class="lgbar vb"><button class="ib" data-la="back" aria-label="뒤로">${IC.back}</button><span class="sp lbt">${esc(m.title||'제목 없는 로그')}</span><button class="ib" data-la="more" aria-label="더 보기">${IC.more}</button></div>
+  box.innerHTML=`<div ${lookAttr()}><div class="lgbar vb"><button class="ib" data-la="back" aria-label="뒤로">${IC.back}</button><span class="sp lbt">${barTitle(m)}</span><button class="ib" data-la="more" aria-label="더 보기">${IC.more}</button></div>
   <header class="lghd">${sl?`<div class="lsrrow">${sl}${faces}</div><h1 class="lgt">${esc(m.title||'제목 없는 로그')}</h1>`:`<div class="ltr"><h1 class="lgt">${esc(m.title||'제목 없는 로그')}</h1>${faces}</div>`}${m.memo?`<p class="lgsub">${esc(m.memo)}</p>`:''}</header>
   <div class="lgbody" id="lgbody">${bodyHtml(m)}${m.tags.length&&V.tab==='body'?`<p class="lgtail">${esc(m.tags.map(t=>'#'+t).join(' '))}</p>`:''}${V.tab==='body'?srNav(m):''}</div></div>
   ${qn?`<nav class="tabs" id="ltabs" role="tablist"><button role="tab" class="${V.tab==='body'?'on':''}" data-la="tab" data-v="body">본문</button><button role="tab" class="${V.tab==='quote'?'on':''}" data-la="tab" data-v="quote">북마크 ${qn}</button></nav>`:''}
@@ -556,6 +561,9 @@ function paintLog(m){useLook(m);const box=$('#lg'),its=m.refs.map(byId).filter(B
 function qMark(){document.querySelectorAll('#lg .ln.q').forEach(el=>{const pv=el.previousElementSibling,nx=el.nextElementSibling,pOn=pv&&pv.classList.contains('q'),nOn=nx&&nx.classList.contains('q'),r=el.getBoundingClientRect();
   el.classList.toggle('qs',!pOn);el.classList.toggle('qe',!nOn);el.style.setProperty('--qt',pOn?Math.max(0,(r.top-pv.getBoundingClientRect().bottom)/2+.5)+'px':'0px');el.style.setProperty('--qb',nOn?Math.max(0,(nx.getBoundingClientRect().top-r.bottom)/2+.5)+'px':'0px')})}
 /* ---------- 이미지로 발췌 ---------- */
+function barTitle(m){const t=`<b>${esc(m.title||'제목 없는 로그')}</b>`;const x=V.sid&&bySr(V.sid);if(!x)return t;const ls=srLogs(x),i=ls.indexOf(m.id);if(i<0)return t;
+  const pv=ls[i-1],nx=ls[i+1];
+  return t+`<span class="lbs">${pv?`<button data-la="sgo" data-v="${esc(pv)}" aria-label="이전 화">‹</button>`:'<i></i>'}<button data-la="opensr" data-v="${esc(x.id)}">${esc(x.title||'제목 없는 시리즈')} · ${i+1}화</button>${nx?`<button data-la="sgo" data-v="${esc(nx)}" aria-label="다음 화">›</button>`:'<i></i>'}</span>`}
 function barMark(){const g=$('#lg'),bar=g&&g.querySelector('.lgbar.vb');if(!bar)return;bar.classList.toggle('sc',g.scrollTop>2);const h=g.querySelector('.lghd .lgt');bar.classList.toggle('tt',!!h&&h.getBoundingClientRect().bottom<bar.getBoundingClientRect().bottom+4)}
 function exStart(ks,quiet){const m=byLog(V.id);if(!V.B||!V.B.length){toast('발췌할 본문이 없어요');return}const y=$('#lg').scrollTop;V.sel=-1;V.ss=null;V.sr=false;V.tab='body';V.raw=false;V.ex={set:new Set(ks||[]),range:false,a:-1};paintLog(m);$('#lg').scrollTop=y;if(!quiet)toast('발췌할 줄을 눌러 고르세요')}
 /* 글자를 끌어 고른 뒤 '발췌' */
@@ -570,9 +578,9 @@ document.addEventListener('selectionchange',()=>{let f=$('#lxfab');const sel=get
 function exEnd(){const y=$('#lg').scrollTop;V.ex=null;paintLog(byLog(V.id));$('#lg').scrollTop=y}
 function exMark(){const x=V.ex;if(!x)return;runMark(x.set,'xs');document.querySelectorAll('#lg .ln').forEach(el=>el.classList.toggle('xa',x.a===+el.dataset.k));
   const bar=$('#lxbar');if(!bar)return;const n=x.set.size;
-  bar.innerHTML=`<div class="lxt"><button class="lxx" data-la="exend" aria-label="발췌 그만두기">✕</button><span class="lxn">${x.range?(x.a<0?'시작 줄을 누르세요':'끝 줄을 누르세요'):n?n+'줄 고름':'줄을 눌러 고르세요'}</span>${n?'<button class="lxc" data-la="exclr">비우기</button>':''}</div>
-  <div class="lxb"><span class="seg"><button class="${x.range?'':'on'}" data-la="exmode" data-v="">한 줄씩</button><button class="${x.range?'on':''}" data-la="exmode" data-v="1">범위 선택</button></span><button class="lgbtn pri" data-la="exmake" ${n?'':'disabled'}>이미지 만들기</button></div>`}
-function exTap(k){const x=V.ex;if(x.range){if(x.a<0){x.a=k}else{const [a,b]=x.a<k?[x.a,k]:[k,x.a];for(let i=a;i<=b;i++)if(V.B[i])x.set.add(i);x.a=-1}}else{x.set.has(k)?x.set.delete(k):x.set.add(k)}exMark()}
+  bar.innerHTML=`<div class="lxt"><button class="lxx" data-la="exend" aria-label="발췌 그만두기">✕</button><span class="lxn">${n?n+'줄 고름':'줄을 눌러 고르세요'}</span>${n?'<button class="lxc" data-la="exclr">비우기</button>':''}</div>
+  <div class="lxb"><span class="lxh">처음과 끝 줄을 누르면 그 사이가 모두 골라져요</span><button class="lgbtn pri" data-la="exmake" ${n?'':'disabled'}>이미지 만들기</button></div>`}
+function exTap(k){const x=V.ex;if(!x.set.size)x.anc=k;x.set=rangeTap(x.set,k,x.anc);exMark()}
 const plainH=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent.replace(/[\u0002\u0003]/g,'')};
 function exWrap(c,t,w){const out=[];str(t).split('\n').forEach(par=>{let line='';const toks=par.match(/\S+\s*|\s+/g)||[''];
   for(const tk of toks){if(c.measureText(line+tk).width<=w){line+=tk;continue}
@@ -677,8 +685,11 @@ function markSel(){if(!V)return;
   if(V.sel<0||!V.B||!V.ss||!V.ss.size){V.sel=-1;V.ss=null;V.sr=false;runMark(new Set(),'sel');bar.hidden=true;if(tabs)tabs.hidden=false;return}
   runMark(V.ss,'sel');
   const qs=new Set(m.quotes.flatMap(q=>q.k<0?[]:Array.from({length:q.n||1},(_,i)=>q.k+i))),on=[...V.ss].every(k=>qs.has(k));
-  bar.innerHTML=`<button data-la="qtog" class="on">${on?'북마크 해제':'북마크'}</button><button data-la="qcopy">복사</button><button data-la="qex">발췌</button><button data-la="qrange" class="${V.sr?'on':''}" aria-pressed="${!!V.sr}">범위 선택</button><button data-la="qclose" aria-label="닫기">×</button>`;
+  bar.innerHTML=`<button data-la="qtog" class="on">${on?'북마크 해제':'북마크'}</button><button data-la="qcopy">복사</button><button data-la="qex">발췌</button><button data-la="qclose" aria-label="닫기">×</button>`;
   bar.hidden=false;if(tabs)tabs.hidden=true}
+function rangeTap(set,k,anc){const ks=[...set].sort((a,b)=>a-b);if(!ks.length)return new Set([k]);let lo=ks[0],hi=ks[ks.length-1];
+  if(k<lo)lo=k;else if(k>hi)hi=k;else if(lo===hi)return new Set();else if(k===lo)lo++;else if(k===hi)hi--;else{if(anc!=null&&anc<=lo)hi=k;else lo=k}
+  const S=new Set();for(let i=lo;i<=hi;i++)if(V.B[i]&&V.B[i].t!=='hr')S.add(i);return S}
 const selKeys=()=>[...(V.ss||[])].sort((a,b)=>a-b);
 function selRuns(){const ks=selKeys(),out=[];ks.forEach(k=>{const r=out[out.length-1];if(r&&k===r[r.length-1]+1)r.push(k);else out.push([k])});return out}
 const SAMPLE=[{t:'n',txt:'창밖으로 빗소리가 낮게 깔렸다. 서윤은 식은 커피잔을 두 손으로 감싼 채 문 쪽을 바라봤다.'},{t:'d',who:'도현',txt:'"아직 안 갔네. 기다린 거야?"',tr:'You\'re still here. Were you waiting?'},{t:'d',who:'서윤',txt:'"응. 우산 없잖아, 너."',tr:'Yeah. You don\'t have an umbrella.'},{t:'p',txt:'*도현은 젖은 머리를 털며 웃었다.* "그럼 같이 쓰고 가자."'},{t:'n',txt:'둘은 한동안 말없이 빗소리만 들었다.'}];
@@ -828,7 +839,7 @@ function drawSeries(keep){const x=bySr(V.sid),box=$('#lg');if(!x){closeAll(true)
   const ls=srLogs(x),q=ls.reduce((a,id)=>a+byLog(id).quotes.length,0),li=ls.indexOf(x.last),nm=srNames(x),desc=!!U.srdesc;
   const long=x.memo&&(x.memo.length>110||x.memo.split('\n').length>3);
   const order=ls.map((id,i)=>[id,i]);if(desc)order.reverse();
-  box.innerHTML=`<div class="lgin srv"><div class="lgbar vb"><button class="ib" data-la="back" aria-label="뒤로">${IC.back}</button><span class="sp lbt">${esc(x.title||'제목 없는 시리즈')}</span><button class="ib" data-la="more" aria-label="더 보기">${IC.more}</button></div>
+  box.innerHTML=`<div class="lgin srv"><div class="lgbar vb"><button class="ib" data-la="back" aria-label="뒤로">${IC.back}</button><span class="sp lbt"><b>${esc(x.title||'제목 없는 시리즈')}</b></span><button class="ib" data-la="more" aria-label="더 보기">${IC.more}</button></div>
   <header class="lghd srhd nob">${srCov(x)}<div class="srtx">${srKind(x)?`<div class="srkind">${esc(srKind(x))}</div>`:''}<h1 class="lgt">${esc(x.title||'제목 없는 시리즈')}</h1><div class="lgm">${nm}${nm?'<span>·</span>':''}<span>${ls.length}화${q?' · 북마크 '+q:''}</span></div></div></header>
   ${x.memo?`<div class="srintro"><p class="srmemo ${long&&!V.mx?'cl':''}">${esc(x.memo)}</p>${long?`<button class="srmore" data-la="memox">${V.mx?'접기':'더 보기'}</button>`:''}</div>`:''}
   ${ls.length?`<div class="srsort"><span>총 ${ls.length}화</span><span class="sp"></span><button class="${desc?'':'on'}" data-la="srord" data-v="">1화부터</button><span>·</span><button class="${desc?'on':''}" data-la="srord" data-v="1">최신화부터</button></div>`:''}
@@ -889,9 +900,7 @@ function onClick(e){
       if(V.ex){if(ln)exTap(+ln.dataset.k);return}
       if(ln&&window.getSelection&&String(getSelection()).length)return; // 글자를 고르는 중이면 그대로
       if(!ln){V.sel=-1;markSel();return}const k=+ln.dataset.k;
-      if(V.sel<0||!V.ss){V.ss=new Set([k]);V.sel=k}
-      else if(V.sr){const [a,z]=V.sel<k?[V.sel,k]:[k,V.sel];for(let i=a;i<=z;i++)if(V.B[i]&&V.B[i].t!=='hr')V.ss.add(i);V.sr=false;V.sel=k}
-      else{if(V.ss.has(k))V.ss.delete(k);else V.ss.add(k);V.sel=V.ss.size?k:-1}
+      if(V.sel<0||!V.ss){V.ss=new Set([k]);V.sel=k;V.sa=k}else{V.ss=rangeTap(V.ss,k,V.sa);V.sel=V.ss.size?k:-1}
       markSel()}
     return}
   const a=b.dataset.la,m=V&&byLog(V.id);
@@ -899,7 +908,7 @@ function onClick(e){
     case 'fclear':U.ref='';U.tag='';U.nos=0;saveU();render();break;
     case 'lv':U.lv=b.dataset.v;saveU();render();break;
     case 'back':goBack();break;
-    case 'qex':exStart(selKeys(),true);toast('더 넣을 줄을 눌러 고르세요');break;
+    case 'qex':{const ks=selKeys();exStart(ks,true);V.ex.anc=ks[0];break}
     case 'exend':exEnd();break;
     case 'exclr':V.ex.set.clear();V.ex.a=-1;exMark();break;
     case 'exmode':V.ex.range=!!b.dataset.v;V.ex.a=-1;exMark();break;
