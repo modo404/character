@@ -232,6 +232,22 @@ body:not(.mpon) .mp{display:none}
 .gmv{position:absolute;top:3px;left:3px;z-index:2;display:flex;gap:3px}
 .gmv button{width:24px;height:24px;border-radius:50%;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:15px;line-height:1;padding:0 0 2px}
 .gmv button:disabled{opacity:.3}
+.muk{font-size:11.5px;color:var(--mute);text-align:center;display:block}
+.ed .muk{display:flex;align-items:center;justify-content:center}.ed .muk input{text-align:center;font-size:11.5px;color:var(--mute);max-width:9em}
+.mav{display:flex;flex-direction:column;align-items:center;gap:4px}.mav b{font-size:12.5px}
+.mu .av.sm{width:28px;height:28px;font-size:11px}
+.mah{display:grid;grid-template-columns:auto 1fr auto;align-items:center;margin-bottom:4px}
+.mar{padding:8px 52px;text-align:center;font-size:13.5px}.mar+.mar{border-top:1px solid var(--line)}
+.mat{display:block;text-align:center}.ed .mat{text-align:center}
+.arw{display:flex;align-items:center;gap:3px;font-size:10px;margin:3px 0}.arw i{flex:1;border-top:1.5px solid var(--ink)}
+.mbr{padding:6px 0}.mbr+.mbr{border-top:1px solid var(--line);padding-top:10px}
+.mbl{display:flex;align-items:flex-end;gap:8px;margin-top:6px}.mbl.r{justify-content:flex-end}
+.mu .bb{background:var(--soft);border-radius:14px 14px 14px 4px;padding:8px 12px;font-size:13.5px;line-height:1.55;max-width:74%;white-space:pre-wrap;overflow-wrap:anywhere}
+.mu .bb.r{background:var(--ink);color:var(--bg);border-radius:14px 14px 4px 14px}
+.ed .mu .bb textarea{min-width:7em;color:inherit}.ed .mu .bb.r textarea::placeholder{color:rgba(255,255,255,.55)}
+.mmh{display:flex;justify-content:space-between;margin-bottom:8px}.mmh .mav{flex-direction:row;gap:6px}
+.mmg{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);column-gap:12px;row-gap:10px;align-items:center;font-size:13.5px}
+.mmg .muk{min-width:56px}.mml{text-align:right}.mmr{text-align:left}.ed .mml{text-align:right}
 .mu .mk{font-size:12px;color:var(--mute);margin-top:6px}
 .mu .mr{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;font-size:14px}
 .mu .dir{font-size:12px;color:var(--mute);white-space:nowrap}
@@ -421,7 +437,7 @@ const BT={
   rel:{n:'관계',d:'인물과 한 줄 설명',mk:()=>({rows:[{ref:'',name:'',d:'',b:'',c:''}],s:'list',noIni:false})},
   tl:{n:'연표',d:'시기와 사건',mk:()=>({rows:[{w:'',t:'',b:''}]})},
   gal:{n:'사진',d:'여러 장을 카드처럼 정렬',mk:()=>({imgs:[],s:'mas'})},
-  mu:{n:'서로',d:'A→B, B→A 나란히',mk:()=>({rows:[{k:'부르는 호칭',a:'',b:''}]}),pair:1},
+  mu:{n:'서로',d:'화살표·말풍선·거울 대칭',mk:()=>({rows:[{k:'부르는 호칭',a:'',b:''}],s:'mirror'}),pair:1},
   pl:{n:'플레이리스트',d:'유튜브 링크로 곡 모으기',mk:()=>({title:'',img:'',s:'list',rows:[{url:'',id:'',title:'',memo:''}]})},
   hr:{n:'구분선',d:'가는 선 하나',mk:()=>({})}
 };
@@ -555,6 +571,7 @@ function tools(b){const t=b.t,x=[];
   if(t==='vo'){const cs=['script','bar','box'].includes(b.s)?b.s:'bubble';x.push(...[['bubble','말풍선'],['script','대본'],['bar','세로줄'],['box','상자']].map(([v,l])=>['vs',v,l,cs===v]))}
   if(t==='hr')x.push(...[['','선'],['dash','점선'],['short','짧게'],['dots','· · ·']].map(([v,l])=>['hs',v,l,(b.s||'')===v]));
   if(t==='tog')x.push(['tn','auto','범위: '+(b.n>0?b.n+'블록':'다음 제목까지'),false],['tn','-','−',false],['tn','+','+',false]);
+  if(t==='mu'){const cs=['arrow','bubble'].includes(b.s)?b.s:'mirror';x.push(...[['arrow','화살표'],['bubble','말풍선'],['mirror','거울']].map(([v,l])=>['ms',v,l,cs===v]))}
   if(t==='pl')x.push(['ps','list','목록',b.s!=='album'],['ps','album','앨범',b.s==='album'],...(b.s==='album'?[['pcov','1',b.img?'표지 바꾸기':'표지',false]]:[]));
   if(t==='gal')x.push(['gs','mas','카드',b.s!=='grid'],['gs','grid','바둑판',b.s==='grid']);
   if(t==='rel')x.push(['rs','list','목록',b.s!=='map'],['rs','map','관계도',b.s==='map'],['ri','1','글자',!b.noIni]);
@@ -595,8 +612,7 @@ function blockHtml(b,E,under){
         :`<div class="w">${esc(r.w)}</div><div><div class="t">${md(r.t)}</div>${r.b?`<div class="b">${md(r.b)}</div>`:''}</div>`).join('')}</div>${E?`<button class="addin" data-a="row" data-id="${b.id}">+ 항목</button>`:''}`;break}
     case 'gal':c=galHtml(b,E);break;
     case 'pl':c=plHtml(b,E);break;
-    case 'mu':{const A=memName(i.members[0])||'A',B=memName(i.members[1])||'B',rows=E?b.rows:b.rows.filter(r=>r.a.trim()||r.b.trim());
-      c=`<div class="mu">${rows.map((r,n)=>`<div class="mk">${E?`<span style="display:flex;align-items:center"><input ${P('rows.'+n+'.k')} value="${esc(r.k)}" placeholder="항목"><button class="x" data-a="rowup" data-id="${b.id}" data-n="${n}" aria-label="위로" ${n?'':'disabled'}>↑</button><button class="x" data-a="rowdel" data-id="${b.id}" data-n="${n}" aria-label="줄 삭제">×</button></span>`:esc(r.k)}</div><div class="mr"><span class="dir">${esc(A)} → ${esc(B)}</span>${E?`<textarea ${P('rows.'+n+'.a')} rows="1" placeholder="—">${esc(r.a)}</textarea>`:`<span>${md(r.a)||'—'}</span>`}<span class="dir">${esc(B)} → ${esc(A)}</span>${E?`<textarea ${P('rows.'+n+'.b')} rows="1" placeholder="—">${esc(r.b)}</textarea>`:`<span>${md(r.b)||'—'}</span>`}</div>`).join('')}</div>${E?`<button class="addin" data-a="row" data-id="${b.id}">+ 항목</button>`:''}`;break}
+    case 'mu':{c=muHtml(b,E,P);break}
   }
   return `<div class="blk b-${b.t} ${E&&pg.sel===b.id?'sel':''} ${under?'under':''}" data-id="${b.id}">${E?`<button class="grip" data-grip aria-label="끌어서 옮기기">${IC.grip}</button>${tools(b)}`:''}${c}</div>`}
 function galHtml(b,E){
@@ -630,6 +646,17 @@ async function mpPlay(b,n){MP.b=b;const tr=b.rows[n];if(!tr||!tr.id)return;MP.n=
 function mpBar(){const tr=MP.b.rows[MP.n],list=mpTracks();$('#mp .mpt').src=ytTh(tr.id);$('#mp .mpx b').textContent=tr.title||'제목 없음';$('#mp .mpx small').textContent=`${MP.b.title||'플레이리스트'} · ${list.indexOf(tr)+1} / ${list.length}`}
 function mpStep(d,auto){if(!MP.b)return;const L=MP.b.rows;let k=MP.n;for(let c=0;c<L.length;c++){k=(k+d+L.length)%L.length;if(L[k].id)break}if(auto&&d>0&&k<=MP.n){if(MP.yt)MP.yt.stopVideo();$('#mp .mpp').textContent='▶';return}mpPlay(MP.b,k)}
 function mpClose(){if(MP.yt){try{MP.yt.destroy()}catch(e){}MP.yt=null;const v=document.createElement('div');v.id='mpv';$('#mp .mpv').innerHTML='';$('#mp .mpv').appendChild(v)}MP.b=null;$('#mp').hidden=true;document.body.classList.remove('mpon');if(pg&&!pg.edit)drawPage(true)}
+function memAv(m,cls){const c=m.ref&&byId(m.ref);return `<div class="av ${cls||''}" style="${c&&c.img?'':paint(c&&c.color)}">${c&&c.img?`<img src="${esc(c.img)}" alt="">`:ini(memName(m))}</div>`}
+function muHtml(b,E,P){const i=curI(),[mA,mB]=i.members,A=memName(mA)||'A',B=memName(mB)||'B',sty=['arrow','bubble'].includes(b.s)?b.s:'mirror';
+  const rows=E?b.rows:b.rows.filter(r=>r.a.trim()||r.b.trim());
+  const K=(r,n)=>E?`<span class="muk"><input ${P('rows.'+n+'.k')} value="${esc(r.k)}" placeholder="항목"><button class="x" data-a="rowup" data-id="${b.id}" data-n="${n}" aria-label="위로" ${n?'':'disabled'}>↑</button><button class="x" data-a="rowdel" data-id="${b.id}" data-n="${n}" aria-label="줄 삭제">×</button></span>`:`<span class="muk">${esc(r.k)}</span>`;
+  const V=(r,n,f,ph,cls)=>E?`<textarea class="${cls||''}" ${P('rows.'+n+'.'+f)} rows="1" placeholder="${ph}">${esc(r[f])}</textarea>`:`<span class="${cls||''}">${md(r[f])||'<span class="nil">—</span>'}</span>`;
+  const add=E?`<button class="addin" data-a="row" data-id="${b.id}">+ 항목</button>`:'';
+  if(sty==='arrow')return `<div class="mu ma"><div class="mah"><div class="mav">${memAv(mA)}<b>${esc(A)}</b></div><span></span><div class="mav">${memAv(mB,'')}<b>${esc(B)}</b></div></div>
+    ${rows.map((r,n)=>`<div class="mar">${K(r,n)}${V(r,n,'a',A+' → '+B,'mat')}<div class="arw r"><i></i>▶</div><div class="arw l">◀<i></i></div>${V(r,n,'b',B+' → '+A,'mat')}</div>`).join('')}</div>${add}`;
+  if(sty==='bubble')return `<div class="mu mb">${rows.map((r,n)=>`<div class="mbr">${K(r,n)}<div class="mbl">${memAv(mA,'sm')}<div class="bb">${V(r,n,'a',A+'의 말')}</div></div><div class="mbl r"><div class="bb r">${V(r,n,'b',B+'의 말')}</div>${memAv(mB,'sm')}</div></div>`).join('')}</div>${add}`;
+  return `<div class="mu mm"><div class="mmh"><div class="mav">${memAv(mA,'sm')}<b>${esc(A)}</b></div><div class="mav r"><b>${esc(B)}</b>${memAv(mB,'sm')}</div></div>
+    <div class="mmg">${rows.map((r,n)=>`${V(r,n,'a','—','mml')}${K(r,n)}${V(r,n,'b','—','mmr')}`).join('')}</div></div>${add}`}
 function relMap(i,rows,noIni){const n=rows.length,R=38;
   const pts=rows.map((r,k)=>{const a=-Math.PI/2+k*2*Math.PI/Math.max(n,1);return {r,x:50+R*Math.cos(a)*(n>1?1:0),y:50+R*Math.sin(a)*(n>1?.95:1)-(n===1?38:0)}});
   return `<div class="rmap"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${pts.map(p=>`<line x1="50" y1="50" x2="${p.x}" y2="${p.y}" stroke="currentColor" stroke-opacity=".25" stroke-width=".4" vector-effect="non-scaling-stroke"/>`).join('')}</svg>
@@ -894,6 +921,7 @@ document.addEventListener('click',e=>{
     case 'tn':{const [bb,T]=findB(pg.sel);if(!bb)break;const v=b.dataset.v,k=T.blocks.indexOf(bb),max=T.blocks.length-1-k;
       if(v==='auto')bb.n=0;else{let n=bb.n>0?bb.n:(()=>{let c=0;for(let j=k+1;j<T.blocks.length&&!['h','tog','hr'].includes(T.blocks[j].t);j++)c++;return c})();n+=v==='+'?1:-1;bb.n=Math.max(1,Math.min(max,n))}
       save();drawPage(true);break}
+    case 'ms':{const [bb]=findB(pg.sel);if(bb){bb.s=b.dataset.v;save();drawPage(true)}break}
     case 'ps':{const [bb]=findB(pg.sel);if(bb){bb.s=b.dataset.v;save();drawPage(true)}break}
     case 'pcov':{imgTarget={pl:pg.sel};$('#plIn').click();break}
     case 'pplay':{const [bb]=findB(b.dataset.id);if(bb)mpPlay(bb,+b.dataset.n);break}
