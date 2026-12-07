@@ -258,6 +258,8 @@ const CSS=`
 button.srcov{cursor:pointer}.srcp{position:absolute;inset:auto 0 6px;text-align:center;font-size:11px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
 .srhd.nob{border-bottom:0;padding-bottom:6px}
 .lgbar.srbar{border-bottom:1px solid var(--line)}
+.srv .lghd,.srv .srintro,.srv .lgbody,.srv .sract{padding-left:16px;padding-right:16px}.srv .srsort{margin-left:16px;margin-right:16px}.srv .lghd{padding-top:18px}
+@media(min-width:800px){.srv .lghd,.srv .srintro,.srv .lgbody,.srv .sract{padding-left:28px;padding-right:28px}.srv .srsort{margin-left:28px;margin-right:28px}}
 .srhd.srhe{border-bottom:0;padding-bottom:4px;align-items:center}
 .srmeta{padding:6px 24px 22px;border-bottom:1px solid var(--line)}
 .srmeta .lbl{display:block;font-size:12px;color:var(--mute);margin:16px 0 0}
@@ -819,7 +821,7 @@ function drawSeries(keep){const x=bySr(V.sid),box=$('#lg');if(!x){closeAll(true)
   const ls=srLogs(x),q=ls.reduce((a,id)=>a+byLog(id).quotes.length,0),li=ls.indexOf(x.last),nm=srNames(x),desc=!!U.srdesc;
   const long=x.memo&&(x.memo.length>110||x.memo.split('\n').length>3);
   const order=ls.map((id,i)=>[id,i]);if(desc)order.reverse();
-  box.innerHTML=`<div class="lgin"><div class="lgbar srbar"><button class="ib" data-la="back" aria-label="뒤로">${IC.back}</button><span class="sp"></span><button class="ib" data-la="more" aria-label="더 보기">${IC.more}</button></div>
+  box.innerHTML=`<div class="lgin srv"><div class="lgbar srbar"><button class="ib" data-la="back" aria-label="뒤로">${IC.back}</button><span class="sp"></span><button class="ib" data-la="more" aria-label="더 보기">${IC.more}</button></div>
   <header class="lghd srhd nob">${srCov(x)}<div class="srtx">${srKind(x)?`<div class="srkind">${esc(srKind(x))}</div>`:''}<h1 class="lgt">${esc(x.title||'제목 없는 시리즈')}</h1><div class="lgm">${nm}${nm?'<span>·</span>':''}<span>${ls.length}화${q?' · 북마크 '+q:''}</span></div></div></header>
   ${x.memo?`<div class="srintro"><p class="srmemo ${long&&!V.mx?'cl':''}">${esc(x.memo)}</p>${long?`<button class="srmore" data-la="memox">${V.mx?'접기':'더 보기'}</button>`:''}</div>`:''}
   ${ls.length?`<div class="srsort"><span>총 ${ls.length}화</span><span class="sp"></span><button class="${desc?'':'on'}" data-la="srord" data-v="">1화부터</button><span>·</span><button class="${desc?'on':''}" data-la="srord" data-v="1">최신화부터</button></div>`:''}
