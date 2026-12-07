@@ -164,21 +164,25 @@ const CSS=`
 .lhr{border:0;border-top:1px solid var(--line);margin:20px 0}
 .lgpre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font:13px/1.7 ui-monospace,Menlo,monospace}
 #lg .tabs[hidden]{display:none}
-.lge{padding:4px 24px 0;display:flex;flex-direction:column;gap:16px}
-.lge .ttl{font-size:19px;font-weight:700;border:0;border-bottom:1px solid var(--line);background:none;padding:6px 0;outline:none;width:100%;color:var(--ink)}
-.lf{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--mute)}
-.lf2{display:flex;align-items:center;gap:12px}
-.lge .in2{border:1px solid var(--line);border-radius:10px;background:none;padding:9px 12px;font-size:14px;color:var(--ink);width:100%;resize:vertical}
-.lge input[type=date].in2{width:auto;height:40px}
-.lge .raw{min-height:52vh;font-size:13px;line-height:1.65}
-.lrefs{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;font-size:14px;color:var(--ink)}
-.lref{display:inline-flex;align-items:center;gap:6px}
-.lref .x{width:22px;height:22px}
-.ladd{border:0;background:none;padding:0;font-size:13px;color:var(--mute);text-decoration:underline;text-underline-offset:3px}
-.lsug{font-size:12px;color:var(--mute);display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center}
-.lsug .ladd{font-size:12px;color:var(--ink)}
+.lged textarea,.lged input{display:block;width:100%;border:0;background:none;padding:0;resize:none;outline:none;overflow:hidden;color:var(--ink);font:inherit}
+.lged textarea.lgt{font-size:19px;font-weight:700;line-height:1.4}
+.lged .lgm{margin-top:8px}
+.lref{display:inline-flex;align-items:center;gap:5px;color:var(--ink)}
+.lref .x{width:20px;height:20px;font-size:14px}
+.lpick{border:0;background:var(--soft);border-radius:999px;height:26px;padding:0 10px;font-size:12px;color:var(--ink);font-weight:600}
+.lsug{margin-top:6px;font-size:12px;color:var(--mute);display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center}
+.lsug:empty{display:none}
+.ladd{border:0;background:none;padding:0;font-size:12px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+.lged textarea.lgmemo{background:var(--soft);margin-top:12px;padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.7}
+.lged .lgmemo:placeholder-shown{background:none;padding-left:0;padding-right:0}
+.lgtool{display:flex;align-items:center;gap:14px;font-size:12px;color:var(--mute);margin:0 0 8px}
+.lgtool .sp{flex:1}
+.lgtool .ladd{color:var(--mute)}
+.lged textarea.lgraw{font-size:14px;line-height:1.8;min-height:40vh}
+.lgtail{margin:28px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--mute)}
+.lged input.lgtags{font-size:12px;color:var(--ink)}
 .lpk .ck{gap:10px}.lpk .ck small{margin-left:auto;color:var(--mute);font-size:12px}
-@media(min-width:800px){.lghd,.lgbody,.lge{padding-left:40px;padding-right:40px}}
+@media(min-width:800px){.lghd,.lgbody{padding-left:40px;padding-right:40px}}
 `;
 function ensureUI(){if(ready)return;ready=true;
   const s=document.createElement('style');s.textContent=CSS;document.head.appendChild(s);
@@ -191,9 +195,9 @@ function ensureUI(){if(ready)return;ready=true;
 /* ---------- 목록 ---------- */
 function visible(){const q=str(st.q).toLowerCase();
   return L.filter(m=>(!U.ref||linked(m,U.ref))&&(!U.tag||m.tags.includes(U.tag))&&(!q||[m.title,m.memo,...m.tags,...m.refs.map(r=>{const i=byId(r);return i?titleOf(i):''}),...m.quotes.map(x=>x.t)].join(' ').toLowerCase().includes(q)))
-    .sort((a,b)=>U.sort==='name'?(a.title||'~').localeCompare(b.title||'~','ko'):U.sort==='upd'?b.updated-a.updated:((b.date||'').localeCompare(a.date||'')||b.created-a.created))}
+    .sort((a,b)=>U.sort==='name'?(a.title||'~').localeCompare(b.title||'~','ko'):U.sort==='upd'?b.updated-a.updated:b.created-a.created)}
 function rowHtml(m){const its=m.refs.map(byId).filter(Boolean);
-  const meta=[fmtD(m.date),its.map(i=>titleOf(i)||'이름 없음').join(' · '),m.quotes.length?'구절 '+m.quotes.length:''].filter(Boolean).join('  ·  ');
+  const meta=[its.map(i=>titleOf(i)||'이름 없음').join(' · '),m.quotes.length?'구절 '+m.quotes.length:''].filter(Boolean).join('  ·  ');
   return `<button class="lrow" data-log="${esc(m.id)}"><span class="lavs">${its.slice(0,3).map(i=>av(i,30)).join('')||`<i class="lav" style="width:30px;height:30px;${paint('')}">${ini(m.title||'로그')}</i>`}</span><span class="ltx"><b>${esc(m.title||'제목 없는 로그')}</b>${meta?`<small>${esc(meta)}</small>`:''}${m.memo?`<small class="lmemo">${esc(m.memo)}</small>`:''}${m.tags.length?`<small>${esc(m.tags.map(t=>'#'+t).join(' '))}</small>`:''}</span></button>`}
 function render(){ensureUI();
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));
@@ -203,9 +207,9 @@ function render(){ensureUI();
   const fb=$('#fbar');fb.hidden=!fc;if(fc)fb.innerHTML=`<span>필터 · ${esc([it&&(titleOf(it)||'이름 없음')+(it.kind==='char'?' (페어 포함)':''),U.tag&&'#'+U.tag].filter(Boolean).join(' · '))}</span><button data-la="fclear">해제</button>`;
   const list=visible(),qv=U.lv==='quote';
   const qs=qv?list.flatMap(m=>m.quotes.slice().sort((a,b)=>a.k-b.k).map(q=>({m,q}))):[];
-  $('#r2').innerHTML=`<span>${qv?'구절 '+qs.length:'로그 '+list.length} ·</span><select id="lsort" aria-label="정렬">${[['date','날짜순'],['upd','최근 수정순'],['name','제목순']].map(([k,l])=>`<option value="${k}" ${U.sort===k?'selected':''}>${l}</option>`).join('')}</select><span class="sp2"></span><div class="seg"><button class="${qv?'':'on'}" data-la="lv" data-v="list">로그</button><button class="${qv?'on':''}" data-la="lv" data-v="quote">구절</button></div>`;
+  $('#r2').innerHTML=`<span>${qv?'구절 '+qs.length:'로그 '+list.length} ·</span><select id="lsort" aria-label="정렬">${[['date','등록순'],['upd','최근 수정순'],['name','제목순']].map(([k,l])=>`<option value="${k}" ${U.sort===k?'selected':''}>${l}</option>`).join('')}</select><span class="sp2"></span><div class="seg"><button class="${qv?'':'on'}" data-la="lv" data-v="list">로그</button><button class="${qv?'on':''}" data-la="lv" data-v="quote">구절</button></div>`;
   const g=$('#grid');g.className='grid lgrid';$('#jump').hidden=true;
-  if(qv)g.innerHTML=qs.length?qs.map(({m,q})=>`<button class="qcard" data-log="${esc(m.id)}" data-k="${q.k}"><p>${esc(q.t)}</p><small>${esc(m.title||'제목 없는 로그')}${m.date?' · '+fmtD(m.date):''}</small></button>`).join(''):`<div class="empty">${L.some(m=>m.quotes.length)?'찾는 구절이 없어요.':'아직 모아 둔 구절이 없어요.<br>로그를 읽다가 문단을 누르면 구절로 표시할 수 있어요.'}</div>`;
+  if(qv)g.innerHTML=qs.length?qs.map(({m,q})=>`<button class="qcard" data-log="${esc(m.id)}" data-k="${q.k}"><p>${esc(q.t)}</p><small>${esc(m.title||'제목 없는 로그')}</small></button>`).join(''):`<div class="empty">${L.some(m=>m.quotes.length)?'찾는 구절이 없어요.':'아직 모아 둔 구절이 없어요.<br>로그를 읽다가 문단을 누르면 구절로 표시할 수 있어요.'}</div>`;
   else g.innerHTML=list.length?list.map(rowHtml).join(''):`<div class="empty">${L.length?'찾는 로그가 없어요.':'아직 로그가 없어요.<br>+ 버튼으로 채팅 로그를 붙여 넣어 보세요.'}</div>`;
   renderDrawer()}
 function filterSheet(){const used=[...new Set(L.flatMap(m=>m.refs))].map(byId).filter(Boolean).sort((a,b)=>(titleOf(a)||'').localeCompare(titleOf(b)||'','ko'));
@@ -237,8 +241,8 @@ function paintLog(m){const box=$('#lg'),its=m.refs.map(byId).filter(Boolean);
   const names=its.map(i=>`<button class="lnk" data-open="${esc(i.id)}">${esc(titleOf(i)||'이름 없음')}</button>`).join('<span>·</span>');
   const qn=m.quotes.length;if(V.tab==='quote'&&!qn)V.tab='body';
   box.innerHTML=`<div class="lgin ${U.notr?'notr':''}"><div class="lgbar"><button class="ib" data-la="back" aria-label="뒤로">${IC.back}</button><span class="sp"></span><button class="lgbtn" data-la="edit">편집</button><button class="ib" data-la="more" aria-label="더 보기">${IC.more}</button></div>
-  <header class="lghd"><h1 class="lgt">${esc(m.title||'제목 없는 로그')}</h1>${m.date||names?`<div class="lgm">${m.date?`<span>${fmtD(m.date)}</span>`:''}${m.date&&names?'<span>·</span>':''}${names}</div>`:''}${m.tags.length?`<p class="lgtags">${esc(m.tags.map(t=>'#'+t).join(' '))}</p>`:''}${m.memo?`<p class="lgmemo">${esc(m.memo)}</p>`:''}</header>
-  <div class="lgbody" id="lgbody">${bodyHtml(m)}</div></div>
+  <header class="lghd"><h1 class="lgt">${esc(m.title||'제목 없는 로그')}</h1>${names?`<div class="lgm">${names}</div>`:''}${m.memo?`<p class="lgmemo">${esc(m.memo)}</p>`:''}</header>
+  <div class="lgbody" id="lgbody">${bodyHtml(m)}${m.tags.length&&V.tab==='body'?`<p class="lgtail">${esc(m.tags.map(t=>'#'+t).join(' '))}</p>`:''}</div></div>
   ${qn?`<nav class="tabs" id="ltabs" role="tablist"><button role="tab" class="${V.tab==='body'?'on':''}" data-la="tab" data-v="body">본문</button><button role="tab" class="${V.tab==='quote'?'on':''}" data-la="tab" data-v="quote">구절 ${qn}</button></nav>`:''}
   <nav class="tabs" id="lsel" hidden></nav>`;
   markSel()}
@@ -277,31 +281,33 @@ function sugHtml(m){if(!V||V.text==null)return '';const all=store.items.filter(i
   m.refs.forEach(r=>related(r).forEach(x=>have.add(x)));m.refs.forEach(r=>{const it=byId(r);if(it&&it.kind==='pair')it.members.forEach(x=>x.ref&&have.add(x.ref))});
   const hit=[];speakers(parse(V.text)).forEach(w=>{const c=all.find(x=>nz(x.name)===nz(w));if(c&&!have.has(c.id)&&!hit.includes(c))hit.push(c)});
   return hit.length?`<div class="lsug">대사에 나온 캐릭터${hit.map(c=>`<button class="ladd" data-la="sug" data-v="${esc(c.id)}">+ ${esc(c.name)}</button>`).join('')}</div>`:''}
-function refsHtml(m){return m.refs.map(id=>{const it=byId(id);if(!it)return '';return `<span class="lref">${av(it,22)}${esc(titleOf(it)||'이름 없음')}<button class="x" data-la="unref" data-v="${esc(id)}" aria-label="연결 풀기">×</button></span>`}).join('')+`<button class="ladd" data-la="pick">+ 연결</button>`}
+function refsHtml(m){return m.refs.map(id=>{const it=byId(id);if(!it)return '';return `<span class="lref">${av(it,20)}${esc(titleOf(it)||'이름 없음')}<button class="x" data-la="unref" data-v="${esc(id)}" aria-label="연결 풀기">×</button></span>`}).join('')+`<button class="lpick" data-la="pick">${m.refs.length?'+ 연결':'캐릭터 · 페어 연결 ▾'}</button>`}
 function drawRefs(){const m=byLog(V.id),r=$('#lrefs'),s=$('#lsugw');if(r)r.innerHTML=refsHtml(m);if(s)s.innerHTML=sugHtml(m)}
+function growT(t){if(!t)return;const box=$('#lg'),y=box.scrollTop;t.style.height='auto';t.style.height=t.scrollHeight+'px';box.scrollTop=y}
 async function drawEdit(){const m=byLog(V.id),box=$('#lg'),id=V.id;
-  box.innerHTML=`<div class="lgin"><div class="lgbar"><button class="ib" data-la="done" aria-label="편집 끝내기">${IC.back}</button><span class="sp"></span><span class="lsv" id="lsv">자동 저장 켜짐</span><button class="lgbtn pri" data-la="done">완료</button></div>
-  <div class="lge">
-    <input class="ttl" data-lf="title" value="${esc(m.title)}" placeholder="제목" maxlength="200">
-    <div class="lf2"><label class="lf">날짜<input type="date" class="in2" data-lf="date" value="${esc(m.date)}"></label></div>
-    <div class="lf"><span>연결한 캐릭터 · 페어</span><div class="lrefs" id="lrefs">${refsHtml(m)}</div><div id="lsugw"></div></div>
-    <label class="lf">태그<input class="in2" data-lf="tags" value="${esc(m.tags.map(t=>'#'+t).join(' '))}" placeholder="#일상 #외전 처럼 띄어 써 주세요" autocomplete="off"></label>
-    <label class="lf">메모<textarea class="in2" data-lf="memo" rows="2" placeholder="이 로그에 대한 짧은 메모">${esc(m.memo)}</textarea></label>
-    <div class="lf"><span class="lf2">본문<span class="sp2"></span><button class="ladd" data-la="paste">붙여넣기</button><button class="ladd" data-la="clearraw">비우기</button></span>
-      <textarea class="in2 raw" id="lraw" data-lf="body" placeholder="채팅 로그를 그대로 붙여 넣어 주세요.&#10;&#10;*나레이션*&#10;이름 | &quot;대사&quot;&lt;br&gt;&lt;sub&gt;(번역)&lt;/sub&gt;&#10;&#10;이런 형식은 알아서 나눠서 보여 줘요." disabled></textarea>
-      <p class="hint" id="lcnt">본문을 불러오는 중…</p></div>
+  box.innerHTML=`<div class="lgin lged"><div class="lgbar"><button class="ib" data-la="done" aria-label="편집 끝내기">${IC.back}</button><span class="sp"></span><span class="lsv" id="lsv">자동 저장 켜짐</span><button class="lgbtn pri" data-la="done">완료</button></div>
+  <header class="lghd">
+    <textarea class="lgt" data-lf="title" rows="1" maxlength="200" placeholder="제목">${esc(m.title)}</textarea>
+    <div class="lgm" id="lrefs">${refsHtml(m)}</div><div class="lsug" id="lsugw"></div>
+    <textarea class="lgmemo" data-lf="memo" rows="1" placeholder="메모 (선택)">${esc(m.memo)}</textarea>
+  </header>
+  <div class="lgbody">
+    <div class="lgtool"><span id="lcnt">본문을 불러오는 중…</span><span class="sp"></span><button class="ladd" data-la="paste">붙여넣기</button><button class="ladd" data-la="clearraw">비우기</button></div>
+    <textarea class="lgraw" id="lraw" data-lf="body" placeholder="채팅 로그를 그대로 붙여 넣어 주세요.&#10;*나레이션*, 이름 | &quot;대사&quot;, &lt;sub&gt;번역&lt;/sub&gt;은 알아서 나눠 보여 줘요." disabled></textarea>
+    <div class="lgtail"><input class="lgtags" data-lf="tags" value="${esc(m.tags.map(t=>'#'+t).join(' '))}" placeholder="#태그  띄어 써서 여러 개" autocomplete="off"></div>
   </div></div>`;
+  box.querySelectorAll('header textarea').forEach(growT);
+  if(!m.title)setTimeout(()=>{const t=box.querySelector('textarea.lgt');t&&t.focus()},60);
   const t=V.text!=null?V.text:await getBody(m);if(!V||V.id!==id||!V.edit)return;
   const ta=$('#lraw');
   if(t==null){ta.placeholder='이 기기에 본문이 없어요. 로그인하고 인터넷에 연결된 뒤 다시 열어 주세요.';$('#lcnt').textContent='';V.text=null;V.noBody=true;return}
-  V.text=t;V.text0=t;ta.value=t;ta.disabled=false;cnt();drawRefs()}
-function cnt(){const e=$('#lcnt');if(!e||V.text==null)return;const B=parse(V.text);e.textContent=V.text?`${V.text.length.toLocaleString()}자 · 문단 ${B.filter(b=>b.t!=='hr').length}개 · 대사 ${B.filter(b=>b.t==='d').length}개`:''}
+  V.text=t;V.text0=t;ta.value=t;ta.disabled=false;growT(ta);cnt();drawRefs()}
+function cnt(){const e=$('#lcnt');if(!e||V.text==null)return;const B=parse(V.text);e.textContent=V.text?`${V.text.length.toLocaleString()}자 · 대사 ${B.filter(b=>b.t==='d').length}개`:'본문'}
 function svst(t){const e=$('#lsv');if(e)e.textContent=t}
-function onInput(e){if(!V||!V.edit)return;const f=e.target.dataset.lf;if(!f)return;const m=byLog(V.id),v=e.target.value;
+function onInput(e){if(!V||!V.edit)return;const f=e.target.dataset.lf;if(!f)return;const m=byLog(V.id),v=e.target.value;if(e.target.tagName==='TEXTAREA')growT(e.target);
   if(f==='body'){V.text=v;clearTimeout(bT);svst('저장 중…');bT=setTimeout(commitBody,600);return}
   if(f==='title')m.title=v.slice(0,200);
   if(f==='memo')m.memo=v.slice(0,4000);
-  if(f==='date')m.date=okDate(v);
   if(f==='tags')m.tags=[...new Set(v.split(/[\s,]+/).map(x=>x.replace(/^#+/,'').trim()).filter(Boolean))].slice(0,30);
   touch(m);svst('자동 저장됨')}
 function commitBody(){bT=0;if(!V||V.text==null)return;const m=byLog(V.id);if(!m)return;setBody(m,V.text);touch(m);svst('자동 저장됨');cnt();const s=$('#lsugw');if(s)s.innerHTML=sugHtml(m)}
