@@ -24,7 +24,7 @@ function normM(m){m=m||{};return {id:str(m.id)||uid(),title:str(m.title).slice(0
 let L=[];try{L=arr(JSON.parse(localStorage.getItem(LKEY)||'[]')).map(normM)}catch(e){}
 let U={sort:'date',ls:'pre',lv:'list',ref:'',tag:'',notr:false};try{Object.assign(U,JSON.parse(localStorage.getItem(LUI)||'{}'))}catch(e){}
 /* 보기 설정 (이 기기에 저장) */
-const LOOK0={ff:'pret',nf:'same',wf:'same',fs:'m',lh:'m',gap:'m',sw:'m',nar:'mute',dlg:'face',wc:'off',trs:'s',q:'keep',trp:'none',sep:'colon'};
+const LOOK0={fv:2,ff:'pret',df:'same',wf:'same',fs:'m',lh:'m',gap:'m',sw:'m',nar:'mute',dlg:'face',wc:'off',trs:'s',q:'keep',trp:'none',sep:'colon'};
 /* 서체: [키, 이름, font-family, 불러올 곳(구글 글꼴 이름·굵기 또는 'pret'), 크기 배율] */
 const FONTS=[['pret','프리텐다드',"'Pretendard Variable',Pretendard,sans-serif",'pret'],['free','프리젠테이션',"Freesentation,sans-serif",'free'],
   ['kd','KoPub 돋움',"'KoPubWorld Dotum',sans-serif",'kd'],['kb','KoPub 바탕',"'KoPubWorld Batang',serif",'kb'],
@@ -33,7 +33,7 @@ const FONTS=[['pret','프리텐다드',"'Pretendard Variable',Pretendard,sans-se
   ['nmj','나눔명조',"'Nanum Myeongjo',serif",'Nanum+Myeongjo:wght@400;700'],['nsf','본명조',"'Noto Serif KR',serif",'Noto+Serif+KR:wght@400;700'],
   ['hah','함렛',"Hahmlet,serif",'Hahmlet:wght@400;700']];
 const FCAT={pret:'고딕 · 영문이 한글과 잘 붙음 (기본)',free:'고딕 · 단단하고 반듯함',kd:'고딕 · 출판용, 차분함',kb:'명조 · 출판용 책 명조',noto:'고딕 · 가장 무난함',plex:'고딕 · 단정하고 기계적',gdd:'돋움 · 획 끝이 둥글고 부드러움',maru:'명조 뿌리 · 획 대비가 약해 고딕에 가까움',gbt:'명조 · 부드럽고 동글동글함',nmj:'명조 · 전형적인 책 명조',nsf:'명조 · 단단하고 또렷함',hah:'명조 · 획 대비가 커서 멋 부린 느낌'};
-const FCOMBO=[['프리텐다드 + 나레이션 고운돋움','pret','gdd'],['프리텐다드 + 나레이션 KoPub 바탕','pret','kb'],['KoPub 돋움 + 나레이션 KoPub 바탕','kd','kb'],['본고딕 + 나레이션 나눔명조','noto','nmj'],['고운바탕 + 나레이션 고운돋움','gbt','gdd']];
+const FCOMBO=[['나레이션 고운돋움 + 대사 프리텐다드','gdd','pret'],['나레이션 KoPub 바탕 + 대사 프리텐다드','kb','pret'],['나레이션 KoPub 바탕 + 대사 KoPub 돋움','kb','kd'],['나레이션 나눔명조 + 대사 본고딕','nmj','noto'],['나레이션 고운돋움 + 대사 고운바탕','gdd','gbt']];
 const fontOf=k=>FONTS.find(f=>f[0]===k)||FONTS[0];
 const FLOAD=new Set();
 function fontLink(href){if(FLOAD.has(href))return;FLOAD.add(href);const l=document.createElement('link');l.rel='stylesheet';l.href=href;document.head.appendChild(l)}
@@ -41,7 +41,7 @@ const FREE_CSS="@font-face{font-family:Freesentation;font-weight:400;font-displa
 function ensureFont(k){const f=fontOf(k)[3];if(!f)return;
   if(f==='free'){if(FLOAD.has('free'))return;FLOAD.add('free');const st=document.createElement('style');st.textContent=FREE_CSS;document.head.appendChild(st);return}
   if(f==='kd'||f==='kb'){fontLink('https://cdn.jsdelivr.net/npm/font-kopubworld@1.0/css/'+(f==='kd'?'dotum':'batang')+'.min.css');return}fontLink(f==='maru'?'https://hangeul.pstatic.net/hangeul_static/css/maru-buri.css':f==='pret'?'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css':'https://fonts.googleapis.com/css2?family='+f+'&display=swap')}
-const LOOKS=[['#','서체'],['ff','대사',FONTS.map(f=>[f[0],f[1]])],['nf','나레이션',[['same','대사와 같게'],...FONTS.map(f=>[f[0],f[1]])]],['wf','이름',[['same','대사와 같게'],...FONTS.map(f=>[f[0],f[1]])]],
+const LOOKS=[['#','서체'],['ff','나레이션',FONTS.map(f=>[f[0],f[1]])],['df','대사',[['same','나레이션과 같게'],...FONTS.map(f=>[f[0],f[1]])]],['wf','이름',[['same','대사와 같게'],...FONTS.map(f=>[f[0],f[1]])]],
   ['#','크기와 간격'],
   ['fs','글자 크기',[['s','작게'],['m','보통'],['l','크게']]],
   ['lh','줄 간격',[['s','좁게'],['m','보통'],['l','넓게']]],
@@ -57,12 +57,13 @@ const LOOKS=[['#','서체'],['ff','대사',FONTS.map(f=>[f[0],f[1]])],['nf','나
   ['#','부호'],
   ['q','따옴표',[['keep','그대로'],['none','없애기'],['curly','“ ”'],['kagi','「 」'],['dkagi','『 』']]],
   ['sep','이름 뒤',[['colon','이름:'],['space','이름'],['bar','이름 |']]]];
+{const o=U.look||{};if(!o.fv&&o.ff){if(o.nf&&o.nf!=='same'){o.df=o.ff;o.ff=o.nf}else o.df='same';delete o.nf;o.fv=2}}
 U.look=Object.assign({},LOOK0,U.look||{});if(U.notr){U.look.trs='hide';delete U.notr}
 const FS={s:13,m:14,l:15.5},LH={s:1.6,m:1.8,l:2.05},GAP={s:0,m:6,l:14},SW={s:6,m:18,l:30};
 const QW={none:['',''],curly:['“','”'],kagi:['「','」'],dkagi:['『','』']};
 const qx=t=>{const w=QW[U.look.q];return w?str(t).replace(/["“”]([^"“”\n]*)["“”]/g,(_,x)=>w[0]+x+w[1]):str(t)};
 const trx=t=>U.look.trp==='paren'?'('+t+')':t;
-function lookAttr(){const k=U.look,bf=fontOf(k.ff),nf=k.nf==='same'?bf:fontOf(k.nf),wf=k.wf==='same'||!k.wf?bf:fontOf(k.wf);ensureFont(bf[0]);ensureFont(nf[0]);ensureFont(wf[0]);return `class="lgin lk-nar-${k.nar} lk-dlg-${k.dlg} lk-wc-${k.wc} lk-tr-${k.trs} lk-sep-${k.sep}" style="--lfs:${FS[k.fs]||14}px;--llh:${LH[k.lh]||1.8};--lgap:${GAP[k.gap]??6}px;--lsw:${SW[k.sw]??18}px;--lff:${bf[2].replace(/"/g,"'")};--lfz:${bf[4]||1};--lnf:${nf[2]};--lnz:${nf[4]||1};--lwf:${wf[2]}"`}
+function lookAttr(){const k=U.look,bf=fontOf(k.ff),df=k.df==='same'||!k.df?bf:fontOf(k.df),wf=k.wf==='same'||!k.wf?df:fontOf(k.wf);ensureFont(bf[0]);ensureFont(df[0]);ensureFont(wf[0]);return `class="lgin lk-nar-${k.nar} lk-dlg-${k.dlg} lk-wc-${k.wc} lk-tr-${k.trs} lk-sep-${k.sep}" style="--lfs:${FS[k.fs]||14}px;--llh:${LH[k.lh]||1.8};--lgap:${GAP[k.gap]??6}px;--lsw:${SW[k.sw]??18}px;--lff:${bf[2].replace(/"/g,"'")};--lfz:${bf[4]||1};--ldf:${df[2]};--ldz:${df[4]||1};--lwf:${wf[2]}"`}
 let S={uid:'',dirty:{},bdirty:{},gone:{},parts:{},up:{}};try{Object.assign(S,JSON.parse(localStorage.getItem(LSK)||'{}'))}catch(e){}
 const saveU=()=>{try{localStorage.setItem(LUI,JSON.stringify(U))}catch(e){}};
 const saveS=()=>{try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}};
@@ -167,6 +168,7 @@ function parse(raw){
   return B}
 const plain=b=>!b||b.t==='hr'?'':((b.t==='d'?b.who+': ':'')+b.txt+(b.tr?'\n'+b.tr:'')).replace(/\*+/g,'');
 const cleanText=B=>B.map(b=>b.t==='hr'?'---':b.t==='d'?`${b.who}: ${b.txt}${b.tr?'\n'+b.tr:''}`:b.t==='n'?b.txt+(b.tr?'\n'+b.tr:''):b.txt+(b.tr?'\n'+b.tr:'')).join('\n\n');
+const dq=t=>str(t).replace(/(["“][^"“”\n]*["”])/g,'\u0002$1\u0003');
 const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/\*([^*\n]+?)\*/g,'<span class="ni">$1</span>').replace(/~~(.+?)~~/g,'<s>$1</s>');
 
 /* ---------- 캐릭터 연결 ---------- */
@@ -266,7 +268,7 @@ const CSS=`
 .lgmemo{margin:12px 0 0;font-size:13px;line-height:1.7;white-space:pre-wrap;background:var(--soft);border-radius:10px;padding:10px 12px}
 .lgbody{padding:22px 24px 0;font-size:calc(var(--lfs,14px) * var(--lfz,1));line-height:var(--llh,1.8);font-family:var(--lff,inherit)}
 .lgbody .ln .who{font-family:var(--lwf,inherit)}
-.lgbody .ln.n p{font-family:var(--lnf,inherit);font-size:calc(var(--lfs,14px) * var(--lnz,1))}.lgbody .ln .ni{font-family:var(--lnf,inherit)}
+.lgbody .ln.d>div>p,.lgbody .ln .qt{font-family:var(--ldf,inherit)}.lgbody .ln.d>div>p:not(.tr){font-size:calc(var(--lfs,14px) * var(--ldz,1))}
 .lkfr{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;margin-left:auto;max-width:72%;scrollbar-width:none}
 .lkfr::-webkit-scrollbar{display:none}
 .lkfr button{flex:none;height:32px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:none;font-size:14px;color:var(--ink);white-space:nowrap}
@@ -457,7 +459,7 @@ function bodyHtml(m){
     if(b.t==='hr'){prev='';return '<hr class="lhr">'}prev=g;
     const tr=b.tr?`<p class="tr">${inl(trx(qx(b.tr)))}</p>`:'';
     if(b.t==='d'){const c=sp(b.who),wc=c&&cardCol(c);return `<div class="ln d${q}" data-k="${k}"${wc?` style="--wc:${wc}"`:''}>${c?av(c,26):`<i class="lav" style="width:26px;height:26px;${paint('')}">${ini(b.who)}</i>`}<div><span class="who">${esc(b.who)}</span><p>${inl(qx(b.txt))}</p>${tr}</div></div>`}
-    return `<div class="ln${b.t==='n'?' n':''}${q}" data-k="${k}"><p>${inl(qx(b.txt))}</p>${tr}</div>`}).join('')}
+    return `<div class="ln${b.t==='n'?' n':''}${q}" data-k="${k}"><p>${inl(qx(dq(b.txt))).replace(/\u0002/g,'<span class="qt">').replace(/\u0003/g,'</span>')}</p>${tr}</div>`}).join('')}
 function markSel(){if(!V)return;document.querySelectorAll('#lg .ln.sel').forEach(x=>x.classList.remove('sel'));
   const bar=$('#lsel'),tabs=$('#ltabs');if(!bar)return;const m=byLog(V.id);
   if(V.sel<0||!V.B||!V.B[V.sel]){bar.hidden=true;if(tabs)tabs.hidden=false;return}
@@ -470,20 +472,20 @@ function pvHtml(m,n){const src=V.edit&&V.text?parse(V.text):V.B,B=src&&src.lengt
   const h=`<div ${lookAttr()}><div class="lgbody">${bodyHtml(m||normM({}))}</div></div>`;V.B=save;V.tab=keep.tab;V.raw=keep.raw;return h}
 function applyLook(){if(!V||V.edit||V.kind==='s'||!$('#lg .lgin'))return;const y=$('#lg').scrollTop;paintLog(byLog(V.id));$('#lg').scrollTop=y}
 function specSheet(){const m=byLog(V.id);FONTS.forEach(f=>ensureFont(f[0]));
-  const card=(lab,sub,ff,nf)=>{const o=U.look;U.look=Object.assign({},o,{ff,nf});const h=pvHtml(m,3);U.look=o;const on=o.ff===ff&&o.nf===nf;
-    return `<div class="spc"><div class="spch"><span><b>${lab}</b>${sub?`<small>${sub}</small>`:''}</span><button class="${on?'lgbtn pri':'lgbtn'}" data-sp="${ff}|${nf}">${on?'쓰는 중':'이 서체로'}</button></div><div class="lkpv spv">${h}</div></div>`};
+  const card=(lab,sub,ff,df)=>{const o=U.look;U.look=Object.assign({},o,{ff,df});const h=pvHtml(m,3);U.look=o;const on=o.ff===ff&&o.df===df;
+    return `<div class="spc"><div class="spch"><span><b>${lab}</b>${sub?`<small>${sub}</small>`:''}</span><button class="${on?'lgbtn pri':'lgbtn'}" data-sp="${ff}|${df}">${on?'쓰는 중':'이 서체로'}</button></div><div class="lkpv spv">${h}</div></div>`};
   sheet(`<h2>서체 견본</h2><p class="hint" style="margin-top:0">지금 로그의 앞부분을 서체마다 똑같이 보여 줘요. 처음 열 때는 서체를 받아오느라 잠깐 기본 서체로 보일 수 있어요.</p>
     <div class="lkh">한 서체로</div>${FONTS.map(f=>card(f[1],FCAT[f[0]],f[0],'same')).join('')}
-    <div class="lkh">대사 + 나레이션 다른 서체</div>${FCOMBO.map(([l,a,b])=>card(l,'',a,b)).join('')}
+    <div class="lkh">나레이션 + 대사 다른 서체</div>${FCOMBO.map(([l,a,b])=>card(l,'',a,b)).join('')}
     <div class="btns"><button class="btn pri" data-c="back">보기 설정으로</button></div>`,
-    e=>{const b=e.target.closest('[data-sp]');if(b){const [ff,nf]=b.dataset.sp.split('|');U.look.ff=ff;U.look.nf=nf;saveU();applyLook();lookSheet();$('#sheet').scrollTop=0;toast('서체를 바꿨어요');return}
+    e=>{const b=e.target.closest('[data-sp]');if(b){const [ff,df]=b.dataset.sp.split('|');U.look.ff=ff;U.look.df=df;saveU();applyLook();lookSheet();$('#sheet').scrollTop=0;toast('서체를 바꿨어요');return}
       if((e.target.closest('[data-c]')||{}).dataset?.c==='back')lookSheet()})}
 function lookSheet(){const m=V&&byLog(V.id);
   const pv=()=>pvHtml(m,8);
   FONTS.forEach(f=>ensureFont(f[0]));
   const fam=v=>v==='same'?'inherit':fontOf(v)[2];
   const rows=()=>{let h='',open=false;LOOKS.forEach(([k,l,opts])=>{if(k==='#'){if(open)h+='</div>';h+=`<div class="lkh">${l}${l==='서체'?'<button class="ladd" data-c="spec">서체 견본 한눈에 보기</button>':''}</div><div class="lkgrp">`;open=true}else h+=row1(k,l,opts)});return h+(open?'</div>':'')};
-  const row1=(k,l,opts)=>(k==='ff'||k==='nf'||k==='wf')?`<div class="lkrow"><span>${l}</span><div class="lkfr">${opts.map(([v,t])=>`<button class="${U.look[k]===v?'on':''}" data-ls="${k}" data-v="${v}" style="font-family:${fam(v)}">${t}</button>`).join('')}</div></div>`:`<div class="lkrow"><span>${l}</span><div class="seg">${opts.map(([v,t])=>`<button class="${U.look[k]===v?'on':''}" data-ls="${k}" data-v="${v}">${t}</button>`).join('')}</div></div>`;
+  const row1=(k,l,opts)=>(k==='ff'||k==='df'||k==='wf')?`<div class="lkrow"><span>${l}</span><div class="lkfr">${opts.map(([v,t])=>`<button class="${U.look[k]===v?'on':''}" data-ls="${k}" data-v="${v}" style="font-family:${fam(v)}">${t}</button>`).join('')}</div></div>`:`<div class="lkrow"><span>${l}</span><div class="seg">${opts.map(([v,t])=>`<button class="${U.look[k]===v?'on':''}" data-ls="${k}" data-v="${v}">${t}</button>`).join('')}</div></div>`;
   const upd=()=>{const box=$('#lkpv');if(box){const y=box.scrollTop;box.innerHTML=pv();box.scrollTop=y}
     document.querySelectorAll('#sheet [data-ls]').forEach(b=>b.classList.toggle('on',U.look[b.dataset.ls]===b.dataset.v))};
   sheet(`<div class="lktop"><h2>보기 설정</h2><div class="lkpv" id="lkpv">${pv()}</div></div>${rows()}<p class="hint">이 기기의 모든 로그에 똑같이 적용돼요. 원문은 그대로 두고 보이는 모양만 바뀌어요.</p><div class="btns"><button class="btn" data-c="reset">처음대로</button><button class="btn pri" data-c="no">닫기</button></div>`,
