@@ -75,6 +75,16 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .grid.list .cov{width:48px;flex:none;font-size:16px;border-radius:8px}
 .grid.list .card span{display:flex;flex-direction:column;gap:4px;flex:1}
 .empty{padding:60px 20px;text-align:center;color:var(--mute);font-size:14px;grid-column:1/-1}
+.fbar{display:flex;align-items:center;gap:8px;margin:-6px 6px 10px;padding:7px 12px;border-radius:10px;background:var(--soft);font-size:12px}.fbar[hidden]{display:none}.fbar span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fbar button{border:0;background:none;font-size:12px;font-weight:600;padding:0}
+.ib.on{color:var(--bg);background:var(--ink);border-radius:50%}
+.selbar{position:fixed;left:50%;bottom:calc(20px + var(--sb));transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:2px;padding:4px 4px 4px 14px;border-radius:999px;background:#111;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.2);white-space:nowrap;font-size:13px}
+.selbar[hidden]{display:none}.selbar span{margin-right:6px;font-weight:700}.selbar button{border:0;background:none;color:#ddd;height:36px;padding:0 11px;border-radius:999px;font-size:13px}.selbar button.warn{color:#ff8a80}
+body.selon .tabbar{display:none}
+body.selon #grid [data-open]{position:relative}
+body.selon #grid [data-open]::after{content:'';position:absolute;top:8px;left:8px;width:20px;height:20px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.25);box-shadow:0 0 0 1px rgba(0,0,0,.15)}
+body.selon #grid .picked::after{background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3'%3E%3Cpath d='M6 12l4 4 8-8'/%3E%3C/svg%3E") center/14px no-repeat}
+body.selon #grid .picked .cov,body.selon #grid .picked.mc{outline:2px solid var(--ink);outline-offset:2px}
+body.selon .drow::after{left:auto!important;right:4px;top:50%!important;transform:translateY(-50%)}
 .tabbar{position:fixed;left:50%;bottom:calc(20px + var(--sb));transform:translateX(-50%);z-index:8;display:flex;align-items:center;gap:2px;padding:4px;border-radius:999px;background:#111;box-shadow:0 6px 18px rgba(0,0,0,.2);white-space:nowrap}
 .tabbar>button{height:38px;padding:0 16px;border:0;border-radius:999px;background:none;color:#cfcfcf;font-size:13px}
 .tabbar>button.on{background:#fff;color:#111;font-weight:700}
@@ -366,13 +376,15 @@ mark{background:light-dark(#fff1a8,#5a4d00);color:inherit}
 <aside class="drawer" id="drawer"><button class="bk" data-a="closeDrawer" aria-label="닫기"></button><div class="dpan" id="dpan"></div></aside>
 <main id="list">
   <header class="top">
-    <div class="r1"><button class="ib" id="menuBtn" data-a="openDrawer" aria-label="메뉴"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button><h1 id="ltitle">캐릭터</h1><button class="ib" data-a="search" aria-label="검색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg></button></div>
+    <div class="r1"><button class="ib" id="menuBtn" data-a="openDrawer" aria-label="메뉴"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h10"/></svg></button><h1 id="ltitle">캐릭터</h1><button class="ib" data-a="selmode" aria-label="여러 개 선택" id="selBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></button><button class="ib" data-a="filter" aria-label="필터" id="fltBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button><button class="ib" data-a="search" aria-label="검색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg></button></div>
     <div class="srch" id="srch" hidden><input id="q" placeholder="이름이나 내용으로 찾기" autocomplete="off"></div>
     <div class="r2" id="r2"></div>
+    <div class="fbar" id="fbar" hidden></div>
   </header>
   <div class="grid" id="grid"></div>
   <nav class="jump" id="jump" hidden aria-label="초성으로 이동"></nav>
 </main>
+<nav class="selbar" id="selbar" hidden><span id="selN">0개</span><button data-a="selFold">폴더에 넣기</button><button data-a="selUnfold">폴더에서 빼기</button><button data-a="selDel" class="warn">삭제</button></nav>
 <nav class="tabbar" id="tabbar" aria-label="종류"><button data-a="kind" data-v="char">캐릭터</button><button data-a="kind" data-v="pair">페어</button><button class="plus" data-a="new" aria-label="새로 만들기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg></button></nav>
 <section class="page" id="pg" aria-label="페이지"></section>
 <div class="veil" id="veil"><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
@@ -476,7 +488,7 @@ const titleOf=i=>i.kind==='pair'?(i.name||i.members.map(m=>memName(m)||'?').join
 /* ---------- 화면 상태 ---------- */
 let st={kind:'char',q:'',folder:'',sort:'upd',view:'album',cols:3};
 try{Object.assign(st,JSON.parse(localStorage.getItem(KEY+'.ui')||'{}'),{q:''});st.cols=[2,3,4].includes(+st.cols)?+st.cols:3}catch(e){}
-const saveUI=()=>{try{localStorage.setItem(KEY+'.ui',JSON.stringify({kind:st.kind,folder:st.folder,sort:st.sort,view:st.view,cols:st.cols}))}catch(e){}};
+const saveUI=()=>{try{localStorage.setItem(KEY+'.ui',JSON.stringify({kind:st.kind,folder:st.folder,sort:st.sort,view:st.view,cols:st.cols,f:st.f}))}catch(e){}};
 let pg=null;           // {id,ver,tab,edit,sel}
 const opened=new Set(); // 보기에서 펼친 접는 제목
 
@@ -491,12 +503,42 @@ function cardHtml(i){const V=i.vers[0],bl=V.tabs.flatMap(t=>t.blocks),pf=bl.find
   const body=i.sub||(tx?tx.txt.replace(/[*_~=]/g,''):'');
   if(i.img)return `<button class="mc" data-open="${esc(i.id)}"><img src="${esc(i.img)}" alt="" loading="lazy"><span class="mcb"><b>${esc(titleOf(i)||'이름 없음')}</b>${meta?`<small>${esc(meta)}</small>`:''}</span></button>`;
   return `<button class="mc tx" data-open="${esc(i.id)}" style="${i.color?`background:color-mix(in srgb,${i.color} 22%,var(--bg))`:''}"><span class="mcb"><b>${esc(titleOf(i)||'이름 없음')}</b>${meta?`<small>${esc(meta)}</small>`:''}${body?`<p>${esc(body)}</p>`:''}</span></button>`}
+/* 필터·여러 개 선택 */
+if(!st.f||typeof st.f!=='object')st.f={};
+const FHAS=[['rel','관계'],['tl','연표'],['gal','사진'],['pl','플레이리스트'],['vo','인용'],['prof','프로필 표']];
+function fCount(){const f=st.f;return (f.fold||[]).length+(f.nofold?1:0)+(f.img?1:0)+(f.has||[]).length+(f.multi?1:0)}
+function passF(i){const f=st.f;if(!fCount())return true;
+  if((f.fold||[]).length||f.nofold){if(!((f.fold||[]).some(x=>i.folders.includes(x))||(f.nofold&&!i.folders.length)))return false}
+  if(f.img==='y'&&!i.img)return false;if(f.img==='n'&&i.img)return false;
+  if(f.multi&&i.vers.length<2)return false;
+  if((f.has||[]).length){const ts=new Set(i.vers.flatMap(v=>v.tabs.flatMap(t=>t.blocks.filter(filled).map(b=>b.t))));if(!f.has.every(h=>ts.has(h)))return false}
+  return true}
+function fDesc(){const f=st.f,p=[];if((f.fold||[]).length)p.push((f.fold||[]).map(id=>(store.folders.find(x=>x.id===id)||{}).name).filter(Boolean).join('·'));if(f.nofold)p.push('폴더 없음');if(f.img)p.push(f.img==='y'?'표지 사진 있음':'표지 사진 없음');if(f.multi)p.push('버전 여러 개');(f.has||[]).forEach(h=>p.push((FHAS.find(x=>x[0]===h)||[])[1]+' 있음'));return p.join(' · ')}
+function filterSheet(){const f=st.f;f.fold=f.fold||[];f.has=f.has||[];
+  const ck=(attr,val,on,label)=>`<label class="ck"><input type="checkbox" ${attr}="${esc(val)}" ${on?'checked':''}>${label}</label>`;
+  sheet(`<h2>필터</h2><p class="bsub" style="margin-top:0">폴더 (하나라도 들어 있으면)</p>${store.folders.map(x=>ck('data-ff',x.id,f.fold.includes(x.id),esc(x.name))).join('')}${ck('data-fn','1',f.nofold,'폴더 없음')}
+    <p class="bsub">표지</p><div class="seg" style="margin:0;display:inline-flex">${[['','전체'],['y','사진 있음'],['n','사진 없음']].map(([v,l])=>`<button class="${(f.img||'')===v?'on':''}" data-fi="${v}">${l}</button>`).join('')}</div>
+    <p class="bsub">들어 있는 블록 (모두 있어야)</p>${FHAS.map(([k,l])=>ck('data-fh',k,f.has.includes(k),l)).join('')}${ck('data-fm','1',f.multi,'버전이 여러 개')}
+    <div class="btns"><button class="btn" data-c="clear">모두 해제</button><button class="btn pri" data-c="no">완료</button></div>`,e=>{const t=e.target;
+    if(t.dataset.ff){f.fold=t.checked?[...new Set([...f.fold,t.dataset.ff])]:f.fold.filter(x=>x!==t.dataset.ff)}
+    else if(t.dataset.fn)f.nofold=t.checked;else if(t.dataset.fh){f.has=t.checked?[...new Set([...f.has,t.dataset.fh])]:f.has.filter(x=>x!==t.dataset.fh)}else if(t.dataset.fm)f.multi=t.checked;
+    else{const fi=t.closest('[data-fi]');if(fi){f.img=fi.dataset.fi;saveUI();render();filterSheet();return}const c=(t.closest('[data-c]')||{}).dataset?.c;if(c==='clear'){st.f={};saveUI();render();filterSheet();return}if(c==='no'){closeSheet();return}return}
+    saveUI();render()})}
+const SEL=new Set();let selOn=false;
+function selMode(on){selOn=on;SEL.clear();document.body.classList.toggle('selon',on);$('#selbar').hidden=!on;render()}
+function selUpd(){$('#selN').textContent=SEL.size+'개';document.querySelectorAll('#grid [data-open]').forEach(c=>c.classList.toggle('picked',SEL.has(c.dataset.open)))}
+function selFold(rm){if(!SEL.size){toast('먼저 골라 주세요');return}const items=[...SEL].map(byId).filter(Boolean);
+  const fl=rm?store.folders.filter(f=>items.some(i=>i.folders.includes(f.id))):store.folders;
+  sheet(`<h2>${SEL.size}개를 ${rm?'폴더에서 빼기':'폴더에 넣기'}</h2>${fl.length?`<div class="sh-l">${fl.map(f=>`<button data-f="${esc(f.id)}">${esc(f.name)}<small>${items.filter(i=>i.folders.includes(f.id)).length}/${items.length} 들어 있음</small></button>`).join('')}</div>`:`<p class="hint">${rm?'고른 것 중 폴더에 든 게 없어요.':'아직 폴더가 없어요.'}</p>`}<div class="btns">${rm?'':'<button class="btn" data-c="new">+ 새 폴더</button>'}<button class="btn pri" data-c="no">닫기</button></div>`,e=>{
+    const b=e.target.closest('[data-f]');if(b){const id=b.dataset.f;items.forEach(i=>{i.folders=rm?i.folders.filter(x=>x!==id):[...new Set([...i.folders,id])];i.updated=Date.now()});save();closeSheet();toast(rm?'폴더에서 뺐어요':'폴더에 넣었어요');selMode(false);return}
+    const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no')closeSheet();if(c==='new')prompt2('새 폴더 이름','',n=>{const nf={id:uid(),name:n};store.folders.push(nf);items.forEach(i=>{i.folders.push(nf.id);i.updated=Date.now()});save();toast(`‘${n}’ 폴더에 넣었어요`);selMode(false)})})}
 function render(){
-  const list=store.items.filter(i=>i.kind===st.kind&&(!st.folder||i.folders.includes(st.folder))&&(!st.q||allText(i).includes(st.q.toLowerCase())))
+  const list=store.items.filter(i=>i.kind===st.kind&&(!st.folder||i.folders.includes(st.folder))&&(!st.q||allText(i).includes(st.q.toLowerCase()))&&passF(i))
     .sort((a,b)=>st.sort==='name'?titleOf(a).localeCompare(titleOf(b),'ko'):st.sort==='new'?b.created-a.created:b.updated-a.updated);
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v===st.kind));
   const f=store.folders.find(x=>x.id===st.folder);
-  $('#ltitle').textContent=f?f.name:'전체';
+  $('#ltitle').textContent=selOn?'여러 개 선택':(f?f.name:'전체');
+  const fc=fCount(),fb=$('#fbar');fb.hidden=!fc;if(fc)fb.innerHTML=`<span>필터 · ${esc(fDesc())}</span><button data-a="fclear" aria-label="필터 해제">해제</button>`;$('#fltBtn').classList.toggle('on',!!fc);$('#selBtn').classList.toggle('on',selOn);
   if(st.view==='list')st.view='doc';if(!['album','doc','card'].includes(st.view))st.view='album';
   $('#r2').innerHTML=`<span>${st.kind==='char'?'캐릭터':'페어'} ${list.length} ·</span>${st.view==='doc'?'<span>가나다순</span>':`<select id="sort" aria-label="정렬"><option value="upd" ${st.sort==='upd'?'selected':''}>최근 수정순</option><option value="name" ${st.sort==='name'?'selected':''}>이름순</option><option value="new" ${st.sort==='new'?'selected':''}>등록순</option></select>`}
     <span class="sp2"></span>${st.view==='album'?`<select id="colsel" aria-label="열 수">${[2,3,4].map(c=>`<option value="${c}" ${st.cols===c?'selected':''}>${c}열</option>`).join('')}</select>`:''}
@@ -512,7 +554,7 @@ function render(){
     list.forEach(i=>{const c=cols.reduce((a,b)=>b.h<a.h?b:a);c.html+=cardHtml(i);c.h+=i.img?2.2:.9+Math.min(5,(i.sub||'').length/30)*.25});
     g.innerHTML=`<div class="mas">${cols.map(c=>`<div class="mcol">${c.html}</div>`).join('')}</div>`}
   else g.innerHTML=list.map(i=>`<button class="card" data-open="${esc(i.id)}"><div class="cov" style="${i.img?'':paint(i.color)}">${coverHtml(i)}</div><span><b>${esc(titleOf(i)||'이름 없음')}</b>${i.sub?`<small>${esc(i.sub)}</small>`:''}</span></button>`).join('');
-  renderDrawer();
+  renderDrawer();if(selOn)selUpd();
 }
 function renderDrawer(){const n=k=>store.items.filter(i=>i.kind===k).length;
   $('#dpan').innerHTML=`<h2>캐릭터 서랍</h2><button class="dnew" data-a="new"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>새로 만들기</button>
@@ -551,7 +593,7 @@ function drawPage(keep){
     <div class="hcap">
       ${E?`<textarea class="pttl" data-p="i.name" rows="1" placeholder="${isP?'페어 이름 (비우면 두 사람 이름)':'이름'}">${esc(i.name)}</textarea><textarea class="psub" data-p="i.sub" rows="1" placeholder="한 줄 소개">${esc(i.sub)}</textarea>`
         :`<h1 class="pttl">${esc(titleOf(i)||'이름 없음')}</h1>${i.sub?`<p class="psub">${esc(i.sub)}</p>`:''}`}
-      <div class="pmeta">${showV?`<button class="vsel" data-a="vers">${esc(V.label)} ▾</button>`:''}${mem?`<span>${mem}</span>`:''}${fold?`<span>${fold}</span>`:''}</div>
+      <div class="pmeta">${showV?`<button class="vsel" data-a="vers">${esc(V.label)} ▾</button>`:''}${mem?`<span>${mem}</span>`:''}${E?`<button class="vsel" data-a="fold">${fold?'폴더 · '+fold:'폴더 없음'} ▾</button>`:(fold?`<span>${fold}</span>`:'')}</div>
     </div>
   </div>
   <div class="pbody"><div class="blocks" id="blocks">${blocksHtml(T,E)}</div>
@@ -891,18 +933,25 @@ $('#pg').addEventListener('pointerdown',e=>{const g=e.target.closest('[data-grip
 
 /* ---------- 클릭 ---------- */
 document.addEventListener('click',e=>{
-  const o=e.target.closest('[data-open]');if(o){const id=o.dataset.open;if(pg&&pg.edit&&pg.id!==id)finishEdit(true);if(byId(id))openPage(id);return}
+  const o=e.target.closest('[data-open]');if(o&&selOn&&o.closest('#grid')){const id=o.dataset.open;SEL.has(id)?SEL.delete(id):SEL.add(id);selUpd();return}
+  if(o){const id=o.dataset.open;if(pg&&pg.edit&&pg.id!==id)finishEdit(true);if(byId(id))openPage(id);return}
   const b=e.target.closest('[data-a]');
   if(!b){if(pg&&pg.edit){const bl=e.target.closest('#pg .blk');if(bl)selectBlk(bl.dataset.id);else if(e.target.closest('#pg'))selectBlk(null)}return}
   const a=b.dataset.a;
   switch(a){
     case 'openDrawer':$('#drawer').classList.add('open');break;
     case 'closeDrawer':$('#drawer').classList.remove('open');break;
-    case 'kind':st.kind=b.dataset.v;saveUI();render();$('#drawer').classList.remove('open');break;
+    case 'kind':SEL.clear();st.kind=b.dataset.v;saveUI();render();$('#drawer').classList.remove('open');break;
     case 'folder':st.folder=b.dataset.v;saveUI();render();$('#drawer').classList.remove('open');break;
     case 'folders':foldersManage();break;
     case 'backup':backupSheet();break;
     case 'acct':acctSheet();break;
+    case 'fold':folderSheet();break;
+    case 'selmode':selMode(!selOn);break;
+    case 'filter':filterSheet();break;
+    case 'fclear':st.f={};saveUI();render();break;
+    case 'selFold':selFold(false);break;case 'selUnfold':selFold(true);break;
+    case 'selDel':{if(!SEL.size){toast('먼저 골라 주세요');break}const n=SEL.size;ask(`${n}개를 지울까요?`,'지우기',()=>{store.items=store.items.filter(i=>!SEL.has(i.id));save(true);selMode(false);toast(`${n}개를 지웠어요`)},'되돌릴 수 없어요.');break}
     case 'search':{const s=$('#srch');s.hidden=!s.hidden;if(!s.hidden)$('#q').focus();else{st.q='';$('#q').value='';render()}break}
     case 'view':st.view=b.dataset.v;saveUI();render();break;
     case 'jump':{const el=document.getElementById('g-'+encodeURIComponent(b.dataset.v));el&&el.scrollIntoView({block:'start',behavior:'smooth'});break}
