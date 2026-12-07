@@ -730,9 +730,14 @@ function insertBlockEnd(t){const T=curT(),b=mkBlock(t);T.blocks.push(b);pg.sel=b
 function slashCheck(ta,b){const v=ta.value;if(v.startsWith('/')&&!v.includes('\n')&&v.length<12){if(!bm||bm.mode!=='slash'||bm.id!==b.id)bm={mode:'slash',id:b.id,q:'',k:0};bm.q=v.slice(1);bmDraw(ta)}else if(bm&&bm.mode==='slash')bmClose()}
 /* 글자 꾸미기 막대 */
 let fmtT=null;
-function fmtPos(){const f=$('#fmt');if(f.hidden)return;const vv=window.visualViewport;if(innerWidth<800){const top=vv?vv.offsetTop+vv.height-f.offsetHeight:innerHeight-f.offsetHeight;f.style.top=top+'px';f.style.bottom='auto'}}
+const kbOpen=()=>{const vv=window.visualViewport;return !!vv&&vv.height<window.innerHeight-120};
+function fmtPos(){const f=$('#fmt'),tb=$('#pg .tabs');
+  if(!fmtT||!document.contains(fmtT)){f.hidden=true;tb&&(tb.style.visibility='');return}
+  if(innerWidth>=800){f.hidden=false;tb&&(tb.style.visibility='');return}
+  const kb=kbOpen();f.hidden=!kb;tb&&(tb.style.visibility=kb?'hidden':'');
+  if(kb){const vv=window.visualViewport;f.style.top=(vv.offsetTop+vv.height-f.offsetHeight)+'px';f.style.bottom='auto'}}
 window.visualViewport&&visualViewport.addEventListener('resize',fmtPos);window.visualViewport&&visualViewport.addEventListener('scroll',fmtPos);
-function fmtShow(t){fmtT=t;const f=$('#fmt');const lines=!!t.closest('.blk.b-text');f.querySelectorAll('[data-fm=ul],[data-fm=ol],[data-fm=q],.fs').forEach(x=>x.style.display=lines?'':'none');f.hidden=false;fmtPos();$('#pg .tabs')&&($('#pg .tabs').style.visibility='hidden')}
+function fmtShow(t){fmtT=t;const f=$('#fmt');const lines=!!t.closest('.blk.b-text');f.querySelectorAll('[data-fm=ul],[data-fm=ol],[data-fm=q],.fs').forEach(x=>x.style.display=lines?'':'none');fmtPos();setTimeout(fmtPos,350)}
 function fmtHide(){$('#fmt').hidden=true;fmtT=null;const tb=$('#pg .tabs');tb&&(tb.style.visibility='')}
 $('#pg').addEventListener('focusin',e=>{if(pg&&pg.edit&&e.target.tagName==='TEXTAREA'&&!e.target.classList.contains('pttl')&&!e.target.classList.contains('psub'))fmtShow(e.target)});
 $('#pg').addEventListener('focusout',()=>setTimeout(()=>{if(!document.activeElement||document.activeElement.tagName!=='TEXTAREA')fmtHide()},120));
