@@ -154,6 +154,8 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.88em;background:var(--s
 .tgl .ar{flex:none;width:16px;color:var(--mute);transition:transform .15s;margin-top:4px}
 .tgl.open .ar{transform:rotate(90deg)}
 .under{padding-left:22px}
+.ed .blk.under{padding-left:52px}@media(max-width:520px){.ed .blk.under{padding-left:51px}}
+.ed .blk.under::before{content:'';position:absolute;left:37px;top:4px;bottom:4px;border-left:1.5px solid var(--line)}
 .hr{border:0;border-top:1px solid var(--line);margin:10px 0}
 .hr.dash{border-top-style:dashed;border-top-color:color-mix(in srgb,var(--ink) 25%,transparent)}
 .hr.short{width:48px;margin:14px auto;border-top-color:var(--ink)}
@@ -507,19 +509,22 @@ function drawPage(keep){
 }
 function blocksHtml(T,E){
   if(!T.blocks.length)return E?'':`<div class="none">${curV().tabs.some(t=>t.blocks.length)?'이 탭은 비어 있어요.':'아직 비어 있어요. 편집을 눌러 채워 보세요.'}</div>`;
-  let out='',hide=false,under=false;
+  let out='',hide=false,under=false,left=-1;
   T.blocks.forEach(b=>{
-    if(!E&&(b.t==='h'||b.t==='tog'||b.t==='hr')){hide=b.t==='tog'&&!opened.has(b.id);under=b.t==='tog'}
-    else if(E&&(b.t==='h'||b.t==='hr'))under=false;else if(E&&b.t==='tog')under=true;
-    if(!E&&hide&&b.t!=='tog')return;
-    if(!E&&!filled(b)){if(b.t==='text')out+='<div class="blk b-text sp" aria-hidden="true"></div>';return}
-    out+=blockHtml(b,E,under&&b.t!=='tog');
+    const head=b.t==='h'||b.t==='tog'||b.t==='hr';
+    if(under){if(left===-1){if(head){under=false;hide=false}}else if(left===0){under=false;hide=false}}
+    if(b.t==='tog'){under=true;left=b.n>0?b.n:-1;hide=!E&&!opened.has(b.id);if(E||filled(b))out+=blockHtml(b,E,false);return}
+    const inside=under;if(under&&left>0)left--;
+    if(!E&&inside&&hide)return;
+    if(!E&&!filled(b)){if(b.t==='text')out+=`<div class="blk b-text sp ${inside?'under':''}" aria-hidden="true"></div>`;return}
+    out+=blockHtml(b,E,inside);
   });
   return out}
 function filled(b){switch(b.t){case 'text':case 'h':case 'tog':case 'vo':return !!b.txt.trim();case 'prof':return b.rows.some(r=>r.v.trim());case 'rel':return b.rows.some(r=>r.ref||r.name.trim()||r.d.trim());case 'tl':return b.rows.some(r=>r.w.trim()||r.t.trim()||r.b.trim());case 'mu':return b.rows.some(r=>r.a.trim()||r.b.trim());case 'gal':return b.imgs.length>0;default:return true}}
 function tools(b){const t=b.t,x=[];
   if(t==='vo'){const cs=['script','bar','box'].includes(b.s)?b.s:'bubble';x.push(...[['bubble','말풍선'],['script','대본'],['bar','세로줄'],['box','상자']].map(([v,l])=>['vs',v,l,cs===v]))}
   if(t==='hr')x.push(...[['','선'],['dash','점선'],['short','짧게'],['dots','· · ·']].map(([v,l])=>['hs',v,l,(b.s||'')===v]));
+  if(t==='tog')x.push(['tn','auto','범위: '+(b.n>0?b.n+'블록':'다음 제목까지'),false],['tn','-','−',false],['tn','+','+',false]);
   if(t==='gal')x.push(['gs','mas','카드',b.s!=='grid'],['gs','grid','바둑판',b.s==='grid']);
   if(t==='rel')x.push(['rs','list','목록',b.s!=='map'],['rs','map','관계도',b.s==='map'],['ri','1','글자',!b.noIni]);
   return `<div class="btool">${x.map(([a,v,l,on])=>`<button class="${on?'on':''}" data-a="${a}" data-v="${v}">${l}</button>`).join('')}${x.length?'<span class="s"></span>':''}<button data-a="bup" aria-label="위로">↑</button><button data-a="bdown" aria-label="아래로">↓</button><button data-a="bdup">복제</button><button data-a="bdel">삭제</button></div>`}
@@ -829,6 +834,9 @@ document.addEventListener('click',e=>{
     case 'rowdel':{const [bb]=findB(b.dataset.id);bb.rows.splice(+b.dataset.n,1);save();drawPage(true);break}
     case 'ri':{const [bb]=findB(pg.sel);if(bb){bb.noIni=!bb.noIni;save();drawPage(true)}break}
     case 'rav':{const [bb]=findB(b.dataset.id),r=bb.rows[+b.dataset.n];pg.sel=bb.id;relColor(bb,r);break}
+    case 'tn':{const [bb,T]=findB(pg.sel);if(!bb)break;const v=b.dataset.v,k=T.blocks.indexOf(bb),max=T.blocks.length-1-k;
+      if(v==='auto')bb.n=0;else{let n=bb.n>0?bb.n:(()=>{let c=0;for(let j=k+1;j<T.blocks.length&&!['h','tog','hr'].includes(T.blocks[j].t);j++)c++;return c})();n+=v==='+'?1:-1;bb.n=Math.max(1,Math.min(max,n))}
+      save();drawPage(true);break}
     case 'gs':{const [bb]=findB(pg.sel);if(bb){bb.s=b.dataset.v;save();drawPage(true)}break}
     case 'hs':{const [bb]=findB(pg.sel);if(bb){bb.s=b.dataset.v;save();drawPage(true)}break}
     case 'vs':case 'rs':{const [bb]=findB(pg.sel);if(bb){bb.s=b.dataset.v;save();drawPage(true)}break}
