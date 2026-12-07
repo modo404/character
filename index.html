@@ -657,9 +657,9 @@ const curI=()=>pg&&byId(pg.id);
 const curV=()=>{const i=curI();return i.vers[Math.min(pg.ver,i.vers.length-1)]};
 const curT=()=>{const v=curV();return v.tabs[Math.min(pg.tab,v.tabs.length-1)]};
 const findB=id=>{for(const t of curV().tabs){const b=t.blocks.find(x=>x.id===id);if(b)return [b,t]}return [null,null]};
-function relAv(r,noIni,edit){const c=r.ref&&byId(r.ref),col=okColor(r.c||'')||(c&&cardCol(c))||'',inner=c&&face(c)&&!r.c?`<img src="${esc(face(c))}" alt="">`:(noIni?'':ini(c?c.name:r.name));
+function relAv(r,noIni,edit){const c=r.ref&&byId(r.ref),col=okColor(r.c||'')||(c&&cardCol(c))||'',inner=c&&face(c)&&!r.c?`<img src="${esc(face(c))}" alt="">`:'';
   return edit?`<button type="button" class="av" style="${c&&face(c)&&!r.c?'':paint(col)}" data-a="rav" data-id="${edit.id}" data-n="${edit.n}" aria-label="동그라미 색">${inner}</button>`:`<div class="av" style="${c&&face(c)&&!r.c?'':paint(col)}">${inner}</div>`}
-function itemAv(i){return `<div class="av" style="${cvar(cardCol(i))}${face(i)?'':paint(i.color)}">${face(i)?`<img src="${esc(face(i))}" alt="">`:ini(titleOf(i))}</div>`}
+function itemAv(i){return `<div class="av" style="${cvar(cardCol(i))}${face(i)?'':paint(i.color)}">${face(i)?`<img src="${esc(face(i))}" alt="">`:''}</div>`}
 
 function drawPage(keep){
   const box=$('#pg'),y=keep?box.scrollTop:0,i=curI();if(!i)return;
@@ -705,7 +705,7 @@ function tools(b){const t=b.t,x=[];
   if(t==='mu'){const cs=['arrow','bubble'].includes(b.s)?b.s:'mirror';x.push(...[['arrow','화살표'],['bubble','말풍선'],['mirror','거울']].map(([v,l])=>['ms',v,l,cs===v]))}
   if(t==='pl')x.push(['ps','list','목록',b.s!=='album'],['ps','album','앨범',b.s==='album'],...(b.s==='album'?[['pcov','1',b.img?'표지 바꾸기':'표지',false]]:[]));
   if(t==='gal')x.push(['gs','mas','카드',b.s!=='grid'],['gs','grid','바둑판',b.s==='grid']);
-  if(t==='rel')x.push(['rs','list','목록',b.s!=='map'],['rs','map','관계도',b.s==='map'],['ri','1','글자',!b.noIni]);
+  if(t==='rel')x.push(['rs','list','목록',b.s!=='map'],['rs','map','관계도',b.s==='map']);
   return `<div class="btool">${x.map(([a,v,l,on])=>`<button class="${on?'on':''}" data-a="${a}" data-v="${v}">${l}</button>`).join('')}${x.length?'<span class="s"></span>':''}<button data-a="bup" aria-label="위로">↑</button><button data-a="bdown" aria-label="아래로">↓</button><button data-a="bmove">옮기기</button><button data-a="bdup">복제</button><button data-a="bdel">삭제</button></div>`}
 function blockHtml(b,E,under){
   const P=k=>`data-p="b.${b.id}.${k}"`;
@@ -777,7 +777,7 @@ async function mpPlay(b,n){MP.b=b;const tr=b.rows[n];if(!tr||!tr.id)return;MP.n=
 function mpBar(){const tr=MP.b.rows[MP.n],list=mpTracks();$('#mp .mpt').src=ytTh(tr.id);$('#mp .mpx b').textContent=tr.title||'제목 없음';$('#mp .mpx small').textContent=`${MP.b.title||'플레이리스트'} · ${list.indexOf(tr)+1} / ${list.length}`}
 function mpStep(d,auto){if(!MP.b)return;const L=MP.b.rows;let k=MP.n;for(let c=0;c<L.length;c++){k=(k+d+L.length)%L.length;if(L[k].id)break}if(auto&&d>0&&k<=MP.n){if(MP.yt)MP.yt.stopVideo();$('#mp .mpp').textContent='▶';return}mpPlay(MP.b,k)}
 function mpClose(){if(MP.yt){try{MP.yt.destroy()}catch(e){}MP.yt=null;const v=document.createElement('div');v.id='mpv';$('#mp .mpv').innerHTML='';$('#mp .mpv').appendChild(v)}MP.b=null;$('#mp').hidden=true;document.body.classList.remove('mpon');if(pg&&!pg.edit)drawPage(true)}
-function memAv(m,cls){const c=m.ref&&byId(m.ref);return `<div class="av ${cls||''}" style="${c&&face(c)?'':paint(c&&cardCol(c))}">${c&&face(c)?`<img src="${esc(face(c))}" alt="">`:ini(memName(m))}</div>`}
+function memAv(m,cls){const c=m.ref&&byId(m.ref);return `<div class="av ${cls||''}" style="${c&&face(c)?'':paint(c&&cardCol(c))}">${c&&face(c)?`<img src="${esc(face(c))}" alt="">`:''}</div>`}
 function muSync(r){if(!Array.isArray(r.msgs))return;r.a=r.msgs.filter(m=>m.w!=='b').map(m=>m.t).filter(t=>str(t).trim()).join('\n');r.b=r.msgs.filter(m=>m.w==='b').map(m=>m.t).filter(t=>str(t).trim()).join('\n')}
 function muHtml(b,E,P){const i=curI(),[mA,mB]=i.members,A=memName(mA)||'A',B=memName(mB)||'B',sty=['arrow','bubble'].includes(b.s)?b.s:'mirror';
   const rows=E?b.rows:b.rows.filter(r=>r.a.trim()||r.b.trim());
@@ -988,7 +988,7 @@ function vstep(d){if(!vw)return;const L=vw.b.imgs.length;viewer(vw.b,(vw.n+d+L)%
 /* ---------- NPC ---------- */
 async function cropSq(file,W){const im=await readImg(file),s=Math.min(im.width,im.height),cv=document.createElement('canvas');cv.width=cv.height=W;cv.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,W,W);return cv.toDataURL('image/jpeg',.84)}
 function mkNpc(name){const it=newItem('char');it.npc=true;it.np=[];it.name=name;store.items.push(it);save();return it}
-function avOf(i){if(!face(i)&&!i.color&&isNpc(i))return `<div class="av npc">${ini(i.name)}</div>`;return itemAv(i)}
+function avOf(i){if(!face(i)&&!i.color&&isNpc(i))return `<div class="av npc"></div>`;return itemAv(i)}
 const RKEY=KEY+'.recent';
 function recents(){try{return arr(JSON.parse(localStorage.getItem(RKEY)||'[]')).map(byId).filter(x=>x&&x.kind==='char')}catch(e){return []}}
 function pushRecent(id){try{const a=[id,...arr(JSON.parse(localStorage.getItem(RKEY)||'[]')).filter(x=>x!==id)].slice(0,8);localStorage.setItem(RKEY,JSON.stringify(a))}catch(e){}}
@@ -1261,7 +1261,6 @@ document.addEventListener('click',e=>{
 });
 function relColor(bb,r){
   sheet(`<h2>동그라미 색</h2>${cfHtml(r.c)}
-    <label class="ck" style="border:0;margin-top:8px"><input type="checkbox" id="noIni" ${bb.noIni?'checked':''}>이 블록의 동그라미 글자 숨기기</label>
     <div class="btns"><button class="btn" data-c="none">${r.ref?'캐릭터 색 쓰기':'색 없음'}</button><button class="btn pri" data-c="ok">완료</button></div>`,e=>{
     if(e.target.id==='noIni'){bb.noIni=e.target.checked;save();drawPage(true);return}
     if(cfClick(e,c=>{r.c=c;save();drawPage(true)},()=>relColor(bb,r)))return;
