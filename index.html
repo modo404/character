@@ -364,6 +364,23 @@ mark{background:light-dark(#fff1a8,#5a4d00);color:inherit}
 .npp dt{color:var(--mute)}.npp dd{margin:0}
 .npl button{display:flex;align-items:baseline;gap:8px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:9px 2px;font-size:14px}
 .npl button:last-child{border-bottom:0}
+.colsn{font-size:10px;opacity:.7}
+.ncg{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:16px 6px;padding:8px 0 20px}
+.ncg button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;font-size:12px;min-width:0}
+.ncg .av{width:58px;height:58px;font-size:20px}
+.ncg span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body.selon .ncg [data-open]::after{left:auto;right:calc(50% - 32px);top:0}
+.nstrip{display:flex;gap:6px;margin-top:12px;overflow-x:auto}
+.nstrip button{flex:none;width:56px;aspect-ratio:3/4;border:0;padding:0;border-radius:6px;overflow:hidden;background:var(--soft);position:relative}
+.nstrip img{width:100%;height:100%;object-fit:cover}
+.nstrip .mo{display:grid;place-items:center;font-size:12px;color:var(--mute);background:none;border:1px dashed var(--line)}
+.nstrip .rm{position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:12px;line-height:18px;text-align:center}
+.nsum{display:flex;border:1px solid var(--line);border-radius:12px;margin-top:14px;overflow:hidden}
+.nsum button{flex:1;border:0;background:none;padding:10px 0 8px;display:flex;flex-direction:column;align-items:center;gap:1px;font-size:11px;color:var(--mute)}
+.nsum button+button{border-left:1px solid var(--line)}
+.nsum b{font-size:17px;font-weight:600;color:var(--ink)}
+.nsum button.on{background:var(--soft)}.nsum button:disabled b{color:var(--mute);font-weight:400}
+.npl.nx{margin-top:6px}
 .nsh{display:flex;align-items:center;gap:6px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:12px 2px 8px;font-size:12px;color:var(--mute);margin-top:6px}
 .nsh em{font-style:normal}.nsh i{font-style:normal;margin-left:auto;font-size:15px;transition:transform .15s}
 .nsh.on i{transform:rotate(90deg)}.nsh.on{border-bottom-color:transparent}
@@ -510,7 +527,7 @@ const mkBlock=t=>({id:uid(),t,...BT[t].mk()});
 let store={folders:[],items:[],templates:[]};
 function normItem(i){
   const k=i.kind==='pair'?'pair':'char';
-  return {id:str(i.id)||uid(),kind:k,name:str(i.name),sub:str(i.sub),img:str(i.img),thumb:str(i.thumb),tmode:i.tmode==='color'?'color':'',tcol:okColor(str(i.tcol)),color:okColor(str(i.color)),folders:arr(i.folders).map(str),npc:k==='char'&&!!i.npc,np:arr(i.np).filter(r=>r&&(r.k||r.v)).map(r=>({k:str(r.k),v:str(r.v)})),
+  return {id:str(i.id)||uid(),kind:k,name:str(i.name),sub:str(i.sub),img:str(i.img),thumb:str(i.thumb),tmode:i.tmode==='color'?'color':'',tcol:okColor(str(i.tcol)),color:okColor(str(i.color)),folders:arr(i.folders).map(str),npc:k==='char'&&!!i.npc,pics:arr(i.pics).filter(x=>x&&x.img).map(x=>({img:str(x.img),w:+x.w||0,h:+x.h||0})),np:arr(i.np).filter(r=>r&&(r.k||r.v)).map(r=>({k:str(r.k),v:str(r.v)})),
     members:k==='pair'?[0,1].map(n=>({ref:str((arr(i.members)[n]||{}).ref),name:str((arr(i.members)[n]||{}).name)})):[],
     vers:(arr(i.vers).length?i.vers:[newVer()]).map(v=>({id:str(v.id)||uid(),label:str(v.label)||'기본',tabs:(arr(v.tabs).length?v.tabs:[newTab()]).map(t=>({id:str(t.id)||uid(),name:str(t.name)||'기본',blocks:arr(t.blocks).filter(b=>b&&BT[b.t]).map(b=>({...BT[b.t].mk(),...b,id:str(b.id)||uid()}))}))})),
     created:+i.created||Date.now(),updated:+i.updated||Date.now()}}
@@ -537,7 +554,7 @@ const titleOf=i=>i.kind==='pair'?(i.name||i.members.map(m=>memName(m)||'?').join
 /* ---------- 화면 상태 ---------- */
 let st={kind:'char',q:'',folder:'',sort:'upd',view:'album',cols:3};
 try{Object.assign(st,JSON.parse(localStorage.getItem(KEY+'.ui')||'{}'),{q:''});st.cols=[2,3,4].includes(+st.cols)?+st.cols:3}catch(e){}
-const saveUI=()=>{try{localStorage.setItem(KEY+'.ui',JSON.stringify({kind:st.kind,folder:st.folder,sort:st.sort,view:st.view,cols:st.cols,f:st.f,hideimg:!!st.hideimg,group:!!st.group}))}catch(e){}};
+const saveUI=()=>{try{localStorage.setItem(KEY+'.ui',JSON.stringify({kind:st.kind,folder:st.folder,sort:st.sort,view:st.view,cols:st.cols,f:st.f,hideimg:!!st.hideimg,group:!!st.group,nview:st.nview||'list'}))}catch(e){}};
 function applyHide(){document.body.classList.toggle('hideimg',!!st.hideimg);const b=document.getElementById('hideBtn');if(b){b.classList.toggle('on',!!st.hideimg);b.setAttribute('aria-pressed',!!st.hideimg)}}
 let pg=null;           // {id,ver,tab,edit,sel}
 const opened=new Set(); // 보기에서 펼친 접는 제목
@@ -596,9 +613,9 @@ function render(){
   $('#ltitle').textContent=selOn?'여러 개 선택':(f?f.name:'전체');
   const fc=fCount(),fb=$('#fbar');fb.hidden=!fc;if(fc)fb.innerHTML=`<span>필터 · ${esc(fDesc())}</span><button data-a="fclear" aria-label="필터 해제">해제</button>`;$('#fltBtn').classList.toggle('on',!!fc);$('#selBtn').classList.toggle('on',selOn);
   if(st.view==='list')st.view='doc';if(!['album','doc','card'].includes(st.view))st.view='album';
-  $('#r2').innerHTML=`<span>${st.kind==='char'?'캐릭터':'페어'} ${list.length} ·</span>${st.view==='doc'?'<span>가나다순</span>':`<select id="sort" aria-label="정렬"><option value="upd" ${st.sort==='upd'?'selected':''}>최근 수정순</option><option value="name" ${st.sort==='name'?'selected':''}>이름순</option><option value="new" ${st.sort==='new'?'selected':''}>등록순</option></select>`}
-    ${!st.folder&&store.folders.length?`<button class="grpb ${st.group?'on':''}" data-a="group" aria-pressed="${!!st.group}">폴더별</button>`:''}<span class="sp2"></span>${st.view==='album'?`<select id="colsel" aria-label="열 수">${[2,3,4].map(c=>`<option value="${c}" ${st.cols===c?'selected':''}>${c}열</option>`).join('')}</select>`:''}
-    <div class="seg">${[['album','갤러리'],['doc','문서'],['card','카드']].map(([k,l])=>`<button class="${st.view===k?'on':''}" data-a="view" data-v="${k}">${l}</button>`).join('')}</div>`;
+  $('#r2').innerHTML=`${st.view==='doc'?'':`<select id="sort" aria-label="정렬"><option value="upd" ${st.sort==='upd'?'selected':''}>최근 수정순</option><option value="name" ${st.sort==='name'?'selected':''}>이름순</option><option value="new" ${st.sort==='new'?'selected':''}>등록순</option></select>`}
+    ${!st.folder&&store.folders.length?`<button class="grpb ${st.group?'on':''}" data-a="group" aria-pressed="${!!st.group}">폴더별</button>`:''}<span class="sp2"></span>
+    <div class="seg">${[['album','갤러리'],['doc','문서'],['card','카드']].map(([k,l])=>`<button class="${st.view===k?'on':''}" data-a="view" data-v="${k}" ${k==='album'&&st.view==='album'?'aria-label="갤러리, 누르면 열 수 바꾸기"':''}>${l}${k==='album'&&st.view==='album'?` <small class="colsn">${st.cols}</small>`:''}</button>`).join('')}</div>`;
   const g=$('#grid');g.className='grid v-'+st.view;g.style.setProperty('--cols',st.cols);g.style.setProperty('--cw',({2:'220px',3:'157px',4:'120px'})[st.cols]);
   const grouped=st.group&&!st.folder&&store.folders.length&&list.length;
   $('#jump').hidden=!(st.view==='doc'&&list.length>6&&!grouped);
@@ -955,7 +972,8 @@ function galMissed(){if(!galWait)return;galWait=0;if(galIn.multiple){galIn.multi
 window.addEventListener('focus',()=>{if(galWait&&Date.now()-galWait>600)setTimeout(()=>{if(galWait)galMissed()},1500)});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&galWait&&Date.now()-galWait>600)setTimeout(()=>{if(galWait)galMissed()},1500)});
 $('#plIn').onchange=async e=>{const f=e.target.files[0];if(!f||!imgTarget||!imgTarget.pl){e.target.value='';return}const [bb]=findB(imgTarget.pl);try{const r=await shrink(f,900);bb.img=r.img;if(!trySave()){bb.img='';toast('저장 공간이 꽉 찼어요')}drawPage(true)}catch(err){toast('이미지를 읽지 못했어요')}e.target.value=''};
-galIn.onchange=async e=>{galWait=0;const fs=[...e.target.files];if(!fs.length){galWait=1;galMissed();return}if(!pg||!imgTarget){e.target.value='';return}const [b]=findB(imgTarget.id);if(!b){e.target.value='';return}
+galIn.onchange=async e=>{galWait=0;const fs=[...e.target.files];if(!fs.length){galWait=1;galMissed();return}
+  if(imgTarget&&imgTarget.k==='npcpics'){const it=byId(imgTarget.id);e.target.value='';if(!it)return;let ok=0,full=false;toast(`사진 ${fs.length}장 넣는 중…`);for(const f of fs){try{const r=await shrink(f,1000);it.pics.push(r);if(!trySave()){it.pics.pop();full=true;break}ok++}catch(err){}}it.updated=Date.now();save();toast(full?`저장 공간이 꽉 차서 ${ok}장만 넣었어요`:`사진 ${ok}장을 넣었어요`);npcSheet(it.id,true);return}if(!pg||!imgTarget){e.target.value='';return}const [b]=findB(imgTarget.id);if(!b){e.target.value='';return}
   toast(`사진 ${fs.length}장 넣는 중…`);let ok=0,bad=0,full=false;
   for(const f of fs){try{const r=await shrink(f,1000);b.imgs.push({img:r.img,w:r.w,h:r.h,cap:''});if(!trySave()){b.imgs.pop();full=true;break}ok++}catch(err){bad++}}
   e.target.value='';clearTimeout(saveT);saveT=0;drawPage(true);
@@ -997,44 +1015,54 @@ function npcRender(){
   const f=store.folders.find(x=>x.id===st.folder);
   $('#ltitle').textContent=selOn?'여러 개 선택':(f?f.name:'NPC');$('#fbar').hidden=true;$('#jump').hidden=true;$('#selBtn').classList.toggle('on',selOn);
   const L=store.items.filter(i=>isNpc(i)&&(!st.folder||i.folders.includes(st.folder))&&(!st.q||allText(i).includes(st.q.toLowerCase()))).sort((a,b)=>(a.name||'~').localeCompare(b.name||'~','ko'));
-  $('#r2').innerHTML=`<span>NPC ${L.length}</span>${!st.folder&&store.folders.length?`<button class="grpb ${st.group?'on':''}" data-a="group" aria-pressed="${!!st.group}">폴더별</button>`:''}`;
-  const row=i=>{const n=pairsOf(i.id).length,lc=window.LOGS?LOGS.countFor(i.id):0;return `<button class="drow nrow" data-open="${esc(i.id)}">${avOf(i)}<span class="dtx"><b>${esc(i.name||'이름 없음')}</b>${i.sub?`<small>${esc(i.sub)}</small>`:''}</span><small>${n?'드림 '+n:lc?'로그 '+lc:''}</small></button>`};
+  const cv=st.nview==='circle';
+  $('#r2').innerHTML=`${!st.folder&&store.folders.length?`<button class="grpb ${st.group?'on':''}" data-a="group" aria-pressed="${!!st.group}">폴더별</button>`:''}<span class="sp2"></span><div class="seg">${[['list','목록'],['circle','동그라미']].map(([k,l])=>`<button class="${(cv?'circle':'list')===k?'on':''}" data-a="nview" data-v="${k}">${l}</button>`).join('')}</div>`;
+  const circ=i=>`<button data-open="${esc(i.id)}">${avOf(i)}<span>${esc(i.name||'이름 없음')}</span></button>`,wrap=X=>cv?`<div class="ncg">${X.map(circ).join('')}</div>`:X.map(row).join('');
+  const row=i=>{const n=pairsOf(i.id).length,lc=window.LOGS?LOGS.countFor(i.id):0;return `<button class="drow nrow" data-open="${esc(i.id)}">${avOf(i)}<span class="dtx"><b>${esc(i.name||'이름 없음')}</b>${i.sub?`<small>${esc(i.sub)}</small>`:''}</span><small>${n?'페어 '+n:lc?'로그 '+lc:''}</small></button>`};
   const g=$('#grid');g.className='grid v-doc';
   if(!L.length)g.innerHTML=`<div class="empty">${st.q||st.folder?'찾는 내용이 없어요.':'아직 NPC가 없어요.<br>페어에서 인물을 고르다가 바로 추가하거나<br>+ 버튼으로 만들 수 있어요.'}</div>`;
   else if(st.group&&!st.folder&&store.folders.length){g.className='grid v-grouped';
     const secs=[...store.folders.map(f=>[f,L.filter(i=>i.folders.includes(f.id))]),[null,L.filter(i=>!i.folders.some(x=>store.folders.some(f=>f.id===x)))]].filter(([,X])=>X.length);
-    g.innerHTML=secs.map(([f,X])=>`<section class="ggrp"><div class="ggh"><b>${f?esc(f.name):'폴더 없음'}</b><small>${X.length}</small>${f?`<button data-a="folder" data-v="${esc(f.id)}">모두 보기 ›</button>`:''}</div><div>${X.map(row).join('')}</div></section>`).join('')}
-  else g.innerHTML=L.map(row).join('');
+    g.innerHTML=secs.map(([f,X])=>`<section class="ggrp"><div class="ggh"><b>${f?esc(f.name):'폴더 없음'}</b><small>${X.length}</small>${f?`<button data-a="folder" data-v="${esc(f.id)}">모두 보기 ›</button>`:''}</div><div>${wrap(X)}</div></section>`).join('')}
+  else g.innerHTML=wrap(L);
   renderDrawer();if(selOn)selUpd()}
-let npcOpen={pair:true,sr:false,lg:false,all:{}};try{Object.assign(npcOpen,JSON.parse(localStorage.getItem(KEY+'.npcopen')||'{}'),{all:{}})}catch(e){}
-function npcSec(k,label,items,rowFn,extra){if(!items.length)return '';const on=npcOpen[k],all=npcOpen.all[k],max=5;
-  return `<button class="nsh ${on?'on':''}" data-c="tg" data-v="${k}" aria-expanded="${!!on}"><span>${label}</span><em>${items.length}</em><i>›</i></button>${on?`<div class="npl">${(all?items:items.slice(0,max)).map(rowFn).join('')}${items.length>max&&!all?`<button class="more" data-c="more" data-v="${k}">${items.length-max}개 더 보기</button>`:''}${extra||''}</div>`:''}`}
+let npcSel='';
+function npcPics(i){return [...(i.img?[{img:i.img,w:0,h:0}]:[]),...arr(i.pics)]}
+window.showPics=function(id,n){const i=byId(id);if(!i)return false;const L=npcPics(i);if(!L.length)return false;viewer({imgs:L.map(x=>({img:x.img,cap:''}))},n||0);return true};
+window.hasPics=id=>{const i=byId(id);return !!(i&&npcPics(i).length)};
 function npcSheet(id,edit){const i=byId(id);if(!i)return;
   if(edit){npcEdit(i);return}
-  const ps=pairsOf(id).sort((a,b)=>b.updated-a.updated),rows=i.np.filter(r=>r.k.trim()||r.v.trim());
+  const ps=pairsOf(id).sort((a,b)=>b.updated-a.updated),rows=i.np.filter(r=>r.k.trim()||r.v.trim()),pics=arr(i.pics);
   const fold=store.folders.filter(f=>i.folders.includes(f.id)).map(f=>esc(f.name)).join(' · ');
-  let LR=null;
-  const body=()=>`<div class="nph">${avOf(i)}<div><b>${esc(i.name||'이름 없음')}</b>${i.sub?`<small>${esc(i.sub)}</small>`:''}${fold?`<small style="display:block;font-size:11px">${fold}</small>`:''}</div></div>
+  let LR=null,all=false;npcSel='';
+  const lst=(items,fn,extra)=>`<div class="npl nx">${(all?items:items.slice(0,5)).map(fn).join('')}${items.length>5&&!all?`<button class="more" data-c="more">${items.length-5}개 더 보기</button>`:''}${extra||''}</div>`;
+  const body=()=>{const nS=LR?LR.series.length:null,nL=LR?LR.logs.length:null,cell=(k,l,n)=>`<button class="${npcSel===k?'on':''}" data-c="sel" data-v="${k}" ${n?'':'disabled'}><b>${n==null?'·':n}</b>${l}</button>`;
+    let ex='';
+    if(npcSel==='pair')ex=lst(ps,p=>`<button data-c="pg" data-v="${esc(p.id)}"><span>${esc(titleOf(p)||'이름 없음')}</span><small>${esc(p.sub||'')}</small></button>`);
+    if(npcSel==='sr'&&LR)ex=lst(LR.series,x=>`<button data-c="sr" data-v="${esc(x.id)}"><span>${esc(x.title||'제목 없는 시리즈')}</span><small>${x.n}화</small></button>`);
+    if(npcSel==='lg'&&LR)ex=lst(LR.logs,x=>`<button data-c="lg" data-v="${esc(x.id)}"><span>${esc(x.title||'제목 없는 로그')}</span><small>${x.d}</small></button>`,LR.logs.length>5?`<button class="more" data-c="lall">로그 탭에서 모두 보기 ›</button>`:'');
+    return `<div class="nph">${avOf(i)}<div><b>${esc(i.name||'이름 없음')}</b>${i.sub?`<small>${esc(i.sub)}</small>`:''}${fold?`<small style="display:block;font-size:11px">${fold}</small>`:''}</div></div>
+    ${pics.length?`<div class="nstrip">${pics.slice(0,4).map((x,n)=>`<button data-c="pic" data-v="${n}"><img src="${esc(x.img)}" alt=""></button>`).join('')}${pics.length>4?`<button class="mo" data-c="pic" data-v="4">+${pics.length-4}</button>`:''}</div>`:''}
     ${rows.length?`<dl class="npp">${rows.map(r=>`<dt>${esc(r.k)}</dt><dd>${esc(r.v)||'—'}</dd>`).join('')}</dl>`:''}
-    <div class="nsecs">${ps.length?npcSec('pair','드림',ps,p=>`<button data-c="pg" data-v="${esc(p.id)}"><span>${esc(titleOf(p)||'이름 없음')}</span><small>${esc(p.sub||'')}</small></button>`):'<p class="hint" style="margin:14px 0 0">아직 이 NPC가 들어간 페어가 없어요.</p>'}
-    ${LR?npcSec('sr','로그 시리즈',LR.series,x=>`<button data-c="sr" data-v="${esc(x.id)}"><span>${esc(x.title||'제목 없는 시리즈')}</span><small>${x.n}화</small></button>`)+npcSec('lg','로그',LR.logs,x=>`<button data-c="lg" data-v="${esc(x.id)}"><span>${esc(x.title||'제목 없는 로그')}</span><small>${x.d}</small></button>`,LR.logs.length>5?`<button class="more" data-c="lall">로그 탭에서 모두 보기 ›</button>`:''):''}</div>
-    <div class="btns"><button class="btn" data-c="edit">고치기</button><button class="btn" data-c="up">정식 페이지로</button></div>`;
+    <div class="nsum">${cell('pair','페어',ps.length)}${cell('sr','시리즈',nS)}${cell('lg','로그',nL)}</div>${ex}
+    <div class="btns"><button class="btn" data-c="edit">고치기</button><button class="btn" data-c="up">정식 페이지로</button></div>`};
   const redraw=()=>{const sh=$('#sheet'),y=sh.scrollTop;sh.innerHTML=body();sh.scrollTop=y};
   sheet(body(),e=>{
     const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;
-    if(c==='tg'){const k=b.dataset.v;npcOpen[k]=!npcOpen[k];try{localStorage.setItem(KEY+'.npcopen',JSON.stringify({pair:npcOpen.pair,sr:npcOpen.sr,lg:npcOpen.lg}))}catch(e){}redraw();return}
-    if(c==='more'){npcOpen.all[b.dataset.v]=true;redraw();return}
+    if(c==='sel'){const k=b.dataset.v;npcSel=npcSel===k?'':k;all=false;redraw();return}
+    if(c==='more'){all=true;redraw();return}
+    if(c==='pic'){viewer({imgs:pics.map(x=>({img:x.img,cap:''}))},+b.dataset.v);return}
     if(c==='pg'){closeSheet();if(pg&&pg.edit)finishEdit(true);openPage(b.dataset.v);return}
     if(c==='edit'){npcEdit(i);return}
     if(c==='up'){ask(`‘${esc(i.name||'이름 없음')}’을 정식 캐릭터로 바꿀까요?`,'바꾸기',()=>{npcPromote(i)},'캐릭터 목록으로 옮겨지고, 페이지를 자유롭게 꾸밀 수 있어요.');return}
     if(c==='lg'||c==='sr'||c==='lall'){closeSheet();const v=b.dataset.v;if(pg)closePage();st.kind='log';saveUI();render();loadLogs().then(L=>{if(c==='lall')L.filterBy(id);else if(c==='sr')L.openSr(v);else L.openLg(v)}).catch(()=>toast('로그를 불러오지 못했어요'))}});
-  npcOpen.all={};
-  loadLogs().then(L=>{if(!L.listFor||!$('#veil').classList.contains('open'))return;LR=L.listFor(id);if((LR.series.length||LR.logs.length)&&$('#sheet .nph'))redraw()}).catch(()=>{})}
+  loadLogs().then(L=>{if(!L.listFor||!$('#veil').classList.contains('open')||!$('#sheet .nsum'))return;LR=L.listFor(id);redraw()}).catch(()=>{LR={series:[],logs:[]};if($('#sheet .nsum'))redraw()})}
 function npcEdit(i){
   const prow=(r,n)=>`<div class="npr"><input class="in" data-np="${n}.k" value="${esc(r.k)}" placeholder="항목"><input class="in" data-np="${n}.v" value="${esc(r.v)}" placeholder="내용"><button class="x" data-c="rdel" data-v="${n}" aria-label="줄 삭제">×</button></div>`;
   const again=()=>npcEdit(i);
   sheet(`<h2>NPC 고치기</h2><div class="npe">
     <div class="nph">${avOf(i)}<div class="btns" style="margin:0;flex:1"><button class="btn" data-c="img">${i.img?'사진 바꾸기':'사진 고르기'}</button>${i.img?'<button class="btn warn" data-c="noimg">빼기</button>':''}</div></div>
+    <label>사진 더 넣기 <span style="font-weight:400">· 로그에서 얼굴을 누르면 넘겨 볼 수 있어요</span></label><div class="nstrip">${arr(i.pics).map((x,n)=>`<button data-c="pv" data-v="${n}"><img src="${esc(x.img)}" alt=""><span class="rm" data-c="prm" data-v="${n}" aria-label="사진 빼기">×</span></button>`).join('')}<button class="mo" data-c="padd" aria-label="사진 넣기">+</button></div>
     <label>이름</label><input class="in" data-f="name" value="${esc(i.name)}" placeholder="이름">
     <label>한 줄 소개</label><input class="in" data-f="sub" value="${esc(i.sub)}" placeholder="예: 기사단장, 무뚝뚝함">
     <label>짧은 정보</label>${i.np.map(prow).join('')}<button class="addin" data-c="radd">+ 항목</button>
@@ -1043,6 +1071,9 @@ function npcEdit(i){
   </div><div class="btns"><button class="btn warn" data-c="del">지우기</button><span style="flex:1"></span><button class="btn pri" data-c="done">완료</button></div>`,e=>{
     const setC=c=>{i.color=c;touch()};if(cfClick(e,setC,again))return;
     const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;
+    if(c==='prm'){i.pics.splice(+b.dataset.v,1);touch();again();return}
+    if(c==='pv'){viewer({imgs:i.pics.map(x=>({img:x.img,cap:''}))},+b.dataset.v);return}
+    if(c==='padd'){imgTarget={k:'npcpics',id:i.id};galWait=Date.now();galIn.value='';galIn.click();return}
     if(c==='nfold'){prompt2('새 폴더 이름','',n=>{const nf={id:uid(),name:n};store.folders.push(nf);i.folders.push(nf.id);touch();npcEdit(i)});return}
     if(c==='img'){imgTarget={k:'npc',id:i.id};$('#imgIn').click();return}
     if(c==='noimg'){i.img='';i.thumb='';touch();again();return}
@@ -1145,7 +1176,8 @@ document.addEventListener('click',e=>{
     case 'selFold':selFold(false);break;case 'selUnfold':selFold(true);break;
     case 'selDel':{if(!SEL.size){toast('먼저 골라 주세요');break}const n=SEL.size;ask(`${n}개를 지울까요?`,'지우기',()=>{store.items=store.items.filter(i=>!SEL.has(i.id));save(true);selMode(false);toast(`${n}개를 지웠어요`)},'되돌릴 수 없어요.');break}
     case 'search':{const s=$('#srch');s.hidden=!s.hidden;if(!s.hidden)$('#q').focus();else{st.q='';$('#q').value='';render()}break}
-    case 'view':st.view=b.dataset.v;saveUI();render();break;
+    case 'view':if(b.dataset.v==='album'&&st.view==='album'){st.cols=st.cols>=4?2:st.cols+1;toast(st.cols+'열로 볼게요')}st.view=b.dataset.v;saveUI();render();break;
+    case 'nview':st.nview=b.dataset.v;saveUI();render();break;
     case 'jump':{const el=document.getElementById('g-'+encodeURIComponent(b.dataset.v));el&&el.scrollIntoView({block:'start',behavior:'smooth'});break}
     case 'new':if(st.kind==='npc'){$('#drawer').classList.remove('open');prompt2('새 NPC 이름','',n=>{const it=mkNpc(n);render();npcSheet(it.id,true)});break}
       if(st.kind==='log'){$('#drawer').classList.remove('open');loadLogs().then(L=>L.newLog()).catch(()=>toast('로그를 불러오지 못했어요'));break}
@@ -1323,7 +1355,7 @@ window.addEventListener('online',()=>syncSoon());
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=35';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=36';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
