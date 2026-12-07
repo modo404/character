@@ -237,12 +237,12 @@ body:not(.mpon) .mp{display:none}
 .mav{display:flex;flex-direction:column;align-items:center;gap:4px}.mav b{font-size:12.5px}
 .mu .av.sm{width:28px;height:28px;font-size:11px}
 .mah{display:grid;grid-template-columns:auto 1fr auto;align-items:center;margin-bottom:4px}
-.mar{padding:8px 52px;text-align:center;font-size:13.5px}.mar+.mar{border-top:1px solid var(--line)}
+.mar{padding:16px 52px;text-align:center;font-size:13.5px}.mar+.mar{border-top:1px solid var(--line)}
 .mat{display:block;text-align:center}.ed .mat{text-align:center}
 .arw{display:flex;align-items:center;gap:3px;font-size:10px;margin:3px 0}.arw i{flex:1;border-top:1.5px solid var(--ink)}
-.mbr{padding:6px 0}.mbr+.mbr{border-top:1px solid var(--line);padding-top:10px}
+.mbr{padding:16px 0}.mbr:first-child{padding-top:4px}.mbr:last-child{padding-bottom:4px}.mbr+.mbr{border-top:1px solid var(--line)}
 .mbl{display:flex;align-items:flex-end;gap:8px;margin-top:6px}.mbl.r{justify-content:flex-end}
-.mbl+.mbl{margin-top:4px}.mmsw{border:0;background:none;padding:0;flex:none;cursor:pointer}.mmx{align-self:center;opacity:.5}
+.mbl+.mbl{margin-top:4px}.mmsw{border:0;background:none;padding:0;flex:none;cursor:pointer}.mmc{display:flex;align-self:center;opacity:.55}.mmc .x{width:22px}
 .mmadd{display:flex;gap:12px;margin-top:6px}.mmadd button{border:0;background:none;font-size:12px;color:var(--mute);padding:4px 0}
 .mu .bb{background:var(--soft);border-radius:14px 14px 14px 4px;padding:8px 12px;font-size:13.5px;line-height:1.55;max-width:74%;white-space:pre-wrap;overflow-wrap:anywhere}
 .mu .bb.r{background:var(--ink);color:var(--bg);border-radius:14px 14px 4px 14px}
@@ -661,7 +661,7 @@ function muHtml(b,E,P){const i=curI(),[mA,mB]=i.members,A=memName(mA)||'A',B=mem
       const ms=Array.isArray(r.msgs)?r.msgs:[{w:'a',t:r.a},{w:'b',t:r.b}];
       const one=(m,k)=>{const isA=m.w!=='b',av=E?`<button type="button" class="mmsw" data-a="mmsw" data-id="${b.id}" data-n="${n}" data-k="${k}" aria-label="말하는 사람 바꾸기">${memAv(isA?mA:mB,'sm')}</button>`:memAv(isA?mA:mB,'sm');
         const body=E?`<textarea data-p="b.${b.id}.rows.${n}.msgs.${k}.t" rows="1" placeholder="${esc(isA?A:B)}의 말">${esc(m.t)}</textarea>`:md(m.t);
-        const del=E?`<button class="x mmx" data-a="mmdel" data-id="${b.id}" data-n="${n}" data-k="${k}" aria-label="말 지우기">×</button>`:'';
+        const del=E?`<span class="mmc"><button class="x" data-a="mmup" data-id="${b.id}" data-n="${n}" data-k="${k}" aria-label="위로" ${k?'':'disabled'}>↑</button><button class="x" data-a="mmdel" data-id="${b.id}" data-n="${n}" data-k="${k}" aria-label="말 지우기">×</button></span>`:'';
         return isA?`<div class="mbl">${av}<div class="bb">${body}</div>${del}</div>`:`<div class="mbl r">${del}<div class="bb r">${body}</div>${av}</div>`};
       return `<div class="mbr">${K(r,n)}${ms.map((m,k)=>E||str(m.t).trim()?one(m,k):'').join('')}${E?`<div class="mmadd"><button data-a="mmadd" data-id="${b.id}" data-n="${n}" data-w="a">+ ${esc(A)}</button><button data-a="mmadd" data-id="${b.id}" data-n="${n}" data-w="b">+ ${esc(B)}</button></div>`:''}</div>`}).join('')}</div>${add}`;
   return `<div class="mu mm"><div class="mmh"><div class="mav">${memAv(mA,'sm')}<b>${esc(A)}</b></div><div class="mav r"><b>${esc(B)}</b>${memAv(mB,'sm')}</div></div>
@@ -932,8 +932,8 @@ document.addEventListener('click',e=>{
     case 'tn':{const [bb,T]=findB(pg.sel);if(!bb)break;const v=b.dataset.v,k=T.blocks.indexOf(bb),max=T.blocks.length-1-k;
       if(v==='auto')bb.n=0;else{let n=bb.n>0?bb.n:(()=>{let c=0;for(let j=k+1;j<T.blocks.length&&!['h','tog','hr'].includes(T.blocks[j].t);j++)c++;return c})();n+=v==='+'?1:-1;bb.n=Math.max(1,Math.min(max,n))}
       save();drawPage(true);break}
-    case 'mmadd':case 'mmdel':case 'mmsw':{const [bb]=findB(b.dataset.id),r=bb.rows[+b.dataset.n];if(!Array.isArray(r.msgs))r.msgs=[{w:'a',t:r.a},{w:'b',t:r.b}];
-      if(a==='mmadd')r.msgs.push({w:b.dataset.w,t:''});else if(a==='mmdel')r.msgs.splice(+b.dataset.k,1);else{const m=r.msgs[+b.dataset.k];m.w=m.w==='b'?'a':'b'}
+    case 'mmadd':case 'mmdel':case 'mmsw':case 'mmup':{const [bb]=findB(b.dataset.id),r=bb.rows[+b.dataset.n];if(!Array.isArray(r.msgs))r.msgs=[{w:'a',t:r.a},{w:'b',t:r.b}];
+      if(a==='mmadd')r.msgs.push({w:b.dataset.w,t:''});else if(a==='mmup'){const k=+b.dataset.k;if(k>0)[r.msgs[k-1],r.msgs[k]]=[r.msgs[k],r.msgs[k-1]]}else if(a==='mmdel')r.msgs.splice(+b.dataset.k,1);else{const m=r.msgs[+b.dataset.k];m.w=m.w==='b'?'a':'b'}
       muSync(r);pg.sel=bb.id;save();drawPage(true);if(a==='mmadd'){const ts=$(`#pg .blk[data-id="${bb.id}"]`).querySelectorAll(`[data-p^="b.${bb.id}.rows.${b.dataset.n}.msgs."]`);ts.length&&ts[ts.length-1].focus()}break}
     case 'ms':{const [bb]=findB(pg.sel);if(bb){bb.s=b.dataset.v;save();drawPage(true)}break}
     case 'ps':{const [bb]=findB(pg.sel);if(bb){bb.s=b.dataset.v;save();drawPage(true)}break}
