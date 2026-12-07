@@ -245,7 +245,7 @@ const CSS=`
 .shelf{margin-bottom:24px}
 .shh{display:flex;align-items:center;gap:8px;width:100%;border:0;background:none;padding:4px 0 10px;text-align:left;color:var(--ink)}
 .shh b{font-size:13px}.shh small{font-size:12px;color:var(--mute)}.shh .sp{flex:1}.shh .car{font-size:11px;color:var(--mute)}
-.shh .lavs{min-width:0}
+.shh .lavs{min-width:0}.shh b{flex:none;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.shh .shs{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
 .shrow{display:flex;align-items:flex-end;gap:5px;padding:0 4px;border-bottom:1px solid color-mix(in srgb,var(--ink) 22%,transparent);margin-bottom:14px}
 .spine{flex:none;border:0;border-radius:3px 3px 1px 1px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 0 7px;color:#fff;overflow:hidden}
 .spine .spt{flex:1;writing-mode:vertical-rl;font-size:12px;font-weight:700;letter-spacing:.05em;line-height:1;max-height:calc(100% - 44px);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -489,17 +489,21 @@ function render(){ensureUI();LK=U.look;
   renderDrawer();backfillPre()}
 function shelfHtml(xs){
   if(!xs.length)return `<div class="empty">${SR.length?'찾는 시리즈가 없어요.':'아직 시리즈가 없어요.<br>+ 버튼으로 시리즈를 만들고 로그를 꽂아 보세요.'}</div>${nosRow()}`;
-  const mode=U.shelf||'pair',G=new Map(),add=(k,lab,its,x)=>{if(!G.has(k))G.set(k,{lab,its,xs:[]});G.get(k).xs.push(x)};
+  const mode=U.shelf||'pair',G=new Map(),add=(k,lab,its,x,sub)=>{if(!G.has(k))G.set(k,{lab,its,xs:[],sub:sub||''});G.get(k).xs.push(x)};
   xs.forEach(x=>{const its=x.refs.map(byId).filter(Boolean);
     if(mode==='one')add('*','모든 시리즈',[],x);
     else if(mode==='folder'){const fs=[...new Set(its.flatMap(i=>arr(i.folders)))].map(f=>store.folders.find(y=>y.id===f)).filter(Boolean);
       if(fs.length)fs.forEach(f=>add('f:'+f.id,f.name,[],x));else add('f:','폴더 없음',[],x)}
-    else{const k=its.map(i=>i.id).sort().join('+');add('p:'+k,its.length?its.map(i=>titleOf(i)||'이름 없음').join(' × '):'연결 없음',its,x)}});
+    else{const vp=viaPair(x.refs),pr=its.find(i=>i.kind==='pair'),cs=its.filter(i=>i.kind!=='pair'&&!vp.has(i.id)),nm=i=>i.name||'이름 없음';
+      const k=[...(pr?[pr.id]:[]),...cs.map(i=>i.id).sort()].join('+');
+      if(pr){const mem=pr.members.map(mm=>{const c=mm.ref&&byId(mm.ref);return c?c.name:mm.name}).filter(Boolean).join(' × ');
+        add('p:'+k,pr.name||mem||'이름 없음',its,x,[pr.name?mem:'',...cs.map(nm)].filter(Boolean).join(' · '))}
+      else add('p:'+k,cs.length?cs.map(nm).join(' × '):'연결 없음',its,x)}});
   const W=Math.max(200,(($('#grid')||{}).clientWidth||358)-8);
   const keys=[...G.keys()].sort((a,b)=>/:$/.test(a)?1:/:$/.test(b)?-1:Math.max(...G.get(b).xs.map(x=>x.updated))-Math.max(...G.get(a).xs.map(x=>x.updated)));
   return keys.map(k=>{const g=G.get(k),shut=U.shut&&U.shut[k],items=g.xs.slice().sort((a,b)=>(KORD[a.kind]??3)-(KORD[b.kind]??3)||a.created-b.created);
     let rows=[],row=[],w=0;items.forEach(x=>{const n=srLogs(x).length,sw=28+Math.min(n,16)*1.2;if(row.length&&w+sw>W){rows.push(row);row=[];w=0}row.push([x,n,sw]);w+=sw+5});if(row.length)rows.push(row);
-    return `<section class="shelf"><button class="shh" data-la="shut" data-v="${esc(k)}" aria-expanded="${shut?'false':'true'}"><span class="lavs">${people(g.its).slice(0,3).map(i=>av(i,24)).join('')}</span><b>${esc(g.lab)}</b><small>${items.length}</small><span class="sp"></span><span class="car">${shut?'▸':'▾'}</span></button>
+    return `<section class="shelf"><button class="shh" data-la="shut" data-v="${esc(k)}" aria-expanded="${shut?'false':'true'}"><span class="lavs">${people(g.its).slice(0,3).map(i=>av(i,24)).join('')}</span><b>${esc(g.lab)}</b>${g.sub?`<small class="shs">${esc(g.sub)}</small>`:''}<small>${items.length}</small><span class="sp"></span><span class="car">${shut?'▸':'▾'}</span></button>
       ${shut?'':rows.map(r=>`<div class="shrow">${r.map(([x,n,sw])=>`<button class="spine" data-sr="${esc(x.id)}" style="width:${sw}px;height:${(srKind(x)?132:116)+Math.min(n,24)*2.2}px;background:${srCol(x)}${lightC(srCol(x))?';color:#141414':''}" aria-label="${esc((srKind(x)?srKind(x)+' ':'')+(x.title||'제목 없는 시리즈')+' '+n+'화')}">${srKind(x)?`<span class="spk">${esc(srKind(x))}</span>`:''}<span class="spt">${esc(x.title||'제목 없음')}</span><small>${n}</small></button>`).join('')}</div>`).join('')}</section>`}).join('')+nosRow()}
 function nosRow(){const n=L.filter(m=>!inSeries(m.id)).length;return n?`<button class="nosr" data-la="nos"><span>시리즈에 넣지 않은 로그</span><small>${n} ›</small></button>`:''}
 function filterSheet(){const used=[...new Set(L.flatMap(m=>m.refs))].map(byId).filter(Boolean).sort((a,b)=>(titleOf(a)||'').localeCompare(titleOf(b)||'','ko'));
