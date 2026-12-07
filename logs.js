@@ -266,9 +266,15 @@ button.srcov{cursor:pointer}.srcp{position:absolute;inset:auto 0 6px;text-align:
 .srmore{border:0;background:none;padding:4px 0 0;font-size:12px;color:var(--mute)}
 .srsort{display:flex;align-items:center;gap:6px;margin:16px 24px 0;padding:7px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:12px;color:var(--mute)}
 .srsort .sp{flex:1}.srsort button{border:0;background:none;padding:0;font-size:12px;color:var(--mute)}.srsort button.on{color:var(--ink);font-weight:600}
-.exm .ln{cursor:pointer;border-radius:8px;transition:background .12s}
-.exm .ln.xs{background:color-mix(in srgb,var(--ink) 9%,transparent);box-shadow:0 0 0 6px color-mix(in srgb,var(--ink) 9%,transparent)}
-.exm .ln.xa{box-shadow:0 0 0 6px color-mix(in srgb,var(--ink) 9%,transparent),0 0 0 7.5px var(--ink)}
+.exm .lgbody{position:relative;z-index:0}
+.exm .ln{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.exm .ln.q{background:none}
+.exm .ln.xs::before{content:'';position:absolute;left:0;right:0;top:calc(-1 * var(--xt,0px));bottom:calc(-1 * var(--xb,0px));background:color-mix(in srgb,var(--ink) 8%,var(--bg));z-index:-1}
+.exm .ln.xs-t::before{border-top-left-radius:10px;border-top-right-radius:10px}
+.exm .ln.xs-b::before{border-bottom-left-radius:10px;border-bottom-right-radius:10px}
+.exm .ln.xa{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.lxfab{position:fixed;left:50%;bottom:calc(22px + var(--sb));transform:translateX(-50%);z-index:12;border:0;border-radius:20px;background:var(--ink);color:var(--bg);font-size:13px;padding:9px 16px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.lxfab[hidden]{display:none}
 .exm .lgbody{padding-bottom:150px}
 .lxbar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(12px + var(--sb));display:flex;flex-direction:column;gap:8px}
 .lxt{display:flex;align-items:center;gap:10px;font-size:13px}.lxn{flex:1}
@@ -533,12 +539,39 @@ function paintLog(m){useLook(m);const box=$('#lg'),its=m.refs.map(byId).filter(B
   <nav class="tabs" id="lsel" hidden></nav>${V.ex?'<nav class="lxbar" id="lxbar"></nav>':''}`;
   box.classList.toggle('exm',!!V.ex);if(V.ex){const t=$('#ltabs');if(t)t.hidden=true;exMark()}else markSel()}
 /* ---------- 이미지로 발췌 ---------- */
-function exStart(){const m=byLog(V.id);if(!V.B||!V.B.length){toast('발췌할 본문이 없어요');return}V.sel=-1;V.tab='body';V.raw=false;V.ex={set:new Set(),range:false,a:-1};paintLog(m);toast('발췌할 줄을 눌러 고르세요')}
-function exEnd(){V.ex=null;paintLog(byLog(V.id))}
-function exMark(){const x=V.ex;if(!x)return;document.querySelectorAll('#lg .ln').forEach(el=>{const k=+el.dataset.k;el.classList.toggle('xs',x.set.has(k));el.classList.toggle('xa',x.a===k)});
+function exStart(ks,quiet){const m=byLog(V.id);if(!V.B||!V.B.length){toast('발췌할 본문이 없어요');return}const y=$('#lg').scrollTop;V.sel=-1;V.tab='body';V.raw=false;V.ex={set:new Set(ks||[]),range:false,a:-1};paintLog(m);$('#lg').scrollTop=y;if(!quiet)toast('발췌할 줄을 눌러 고르세요')}
+/* 길게 눌러 고르고 끌어서 넓히기, 글자를 끌어 고른 뒤 '발췌' */
+let lpx=null;
+function exReady(){return V&&V.kind!=='s'&&!V.edit&&V.tab!=='quote'&&!V.raw&&V.B&&V.B.length}
+document.addEventListener('pointerdown',e=>{const ln=e.target.closest('#lgbody .ln');if(!ln||!exReady()||e.button>0||e.target.closest('button,a'))return;
+  const k=+ln.dataset.k;lpx={x:e.clientX,y:e.clientY,k,t:setTimeout(()=>{if(!lpx)return;try{getSelection().removeAllRanges()}catch(_){}navigator.vibrate&&navigator.vibrate(10);
+    if(!V.ex)exStart([k],true);else V.ex.set.add(k);V.ex.drag={a:k,base:new Set(V.ex.set)};V.ex.skip=true;exMark();lpx.on=1},480)}},true);
+document.addEventListener('pointermove',e=>{if(!lpx)return;
+  if(!lpx.on){if(Math.hypot(e.clientX-lpx.x,e.clientY-lpx.y)>9){clearTimeout(lpx.t);lpx=null}return}
+  const d=V&&V.ex&&V.ex.drag;if(!d)return;const el=document.elementFromPoint(e.clientX,e.clientY),ln=el&&el.closest('#lgbody .ln');
+  const box=$('#lg'),r=box.getBoundingClientRect();if(e.clientY<r.top+70)box.scrollTop-=10;if(e.clientY>r.bottom-150)box.scrollTop+=10;
+  if(!ln)return;const k=+ln.dataset.k,[a,b]=d.a<k?[d.a,k]:[k,d.a];const S=new Set(d.base);for(let i=a;i<=b;i++)if(V.B[i]&&V.B[i].t!=='hr')S.add(i);V.ex.set=S;exMark()},true);
+const lpEnd=()=>{if(!lpx)return;clearTimeout(lpx.t);if(lpx.on&&V&&V.ex)V.ex.drag=null;lpx=null};
+document.addEventListener('pointerup',lpEnd,true);document.addEventListener('pointercancel',lpEnd,true);
+document.addEventListener('touchmove',e=>{if(lpx&&lpx.on)e.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('#lgbody .ln')&&exReady())e.preventDefault()});
+document.addEventListener('selectionchange',()=>{let f=$('#lxfab');const sel=getSelection();
+  const ok=exReady()&&!V.ex&&sel&&!sel.isCollapsed&&sel.rangeCount&&$('#lgbody')&&$('#lgbody').contains(sel.getRangeAt(0).commonAncestorContainer);
+  if(!ok){if(f)f.hidden=true;return}
+  if(!f){f=document.createElement('button');f.id='lxfab';f.className='lxfab';f.textContent='고른 부분 발췌';document.body.appendChild(f);
+    f.addEventListener('pointerdown',ev=>ev.preventDefault());
+    f.onclick=()=>{const s2=getSelection();if(!s2.rangeCount)return;const rg=s2.getRangeAt(0),ks=[...document.querySelectorAll('#lgbody .ln')].filter(el=>rg.intersectsNode(el)).map(el=>+el.dataset.k);s2.removeAllRanges();f.hidden=true;if(ks.length)exStart(ks,true)}}
+  f.hidden=false});
+function exEnd(){const y=$('#lg').scrollTop;V.ex=null;paintLog(byLog(V.id));$('#lg').scrollTop=y}
+function exMark(){const x=V.ex;if(!x)return;const els=[...document.querySelectorAll('#lg .ln')];
+  els.forEach(el=>{const k=+el.dataset.k;el.classList.toggle('xs',x.set.has(k));el.classList.toggle('xa',x.a===k);el.style.removeProperty('--xt');el.style.removeProperty('--xb');el.classList.remove('xs-t','xs-b')});
+  els.forEach((el,i)=>{if(!el.classList.contains('xs'))return;const pv=el.previousElementSibling,nx=el.nextElementSibling;
+    const pOn=pv&&pv.classList.contains('xs'),nOn=nx&&nx.classList.contains('xs'),r=el.getBoundingClientRect();
+    if(pOn){const g=r.top-pv.getBoundingClientRect().bottom;el.style.setProperty('--xt',Math.max(0,g/2+.5)+'px')}else el.classList.add('xs-t');
+    if(nOn){const g=nx.getBoundingClientRect().top-r.bottom;el.style.setProperty('--xb',Math.max(0,g/2+.5)+'px')}else el.classList.add('xs-b')});
   const bar=$('#lxbar');if(!bar)return;const n=x.set.size;
   bar.innerHTML=`<div class="lxt"><button class="lxx" data-la="exend" aria-label="발췌 그만두기">✕</button><span class="lxn">${x.range?(x.a<0?'시작 줄을 누르세요':'끝 줄을 누르세요'):n?n+'줄 고름':'줄을 눌러 고르세요'}</span>${n?'<button class="lxc" data-la="exclr">비우기</button>':''}</div>
-  <div class="lxb"><span class="seg"><button class="${x.range?'':'on'}" data-la="exmode" data-v="">한 줄씩</button><button class="${x.range?'on':''}" data-la="exmode" data-v="1">여기부터 여기까지</button></span><button class="lgbtn pri" data-la="exmake" ${n?'':'disabled'}>이미지 만들기</button></div>`}
+  <div class="lxb"><span class="seg"><button class="${x.range?'':'on'}" data-la="exmode" data-v="">한 줄씩</button><button class="${x.range?'on':''}" data-la="exmode" data-v="1">범위 선택</button></span><button class="lgbtn pri" data-la="exmake" ${n?'':'disabled'}>이미지 만들기</button></div>`}
 function exTap(k){const x=V.ex;if(x.range){if(x.a<0){x.a=k}else{const [a,b]=x.a<k?[x.a,k]:[k,x.a];for(let i=a;i<=b;i++)if(V.B[i])x.set.add(i);x.a=-1}}else{x.set.has(k)?x.set.delete(k):x.set.add(k)}exMark()}
 const plainH=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent.replace(/[\u0002\u0003]/g,'')};
 function exWrap(c,t,w){const out=[];str(t).split('\n').forEach(par=>{let line='';const toks=par.match(/\S+\s*|\s+/g)||[''];
@@ -810,7 +843,7 @@ function onClick(e){
   const lg=e.target.closest('[data-log]');if(lg){openLog(lg.dataset.log,lg.dataset.k!=null?+lg.dataset.k:null,false,lg.dataset.sid||'');return}
   const b=e.target.closest('[data-la]');
   if(!b){if(V&&V.kind!=='s'&&!V.edit&&e.target.closest('#lg')&&!e.target.closest('button,a,input,textarea,select')){const ln=e.target.closest('.ln');
-      if(V.ex){if(ln)exTap(+ln.dataset.k);return}
+      if(V.ex){if(V.ex.skip){V.ex.skip=false;return}if(ln)exTap(+ln.dataset.k);return}
       if(ln&&window.getSelection&&String(getSelection()).length)return; // 글자를 고르는 중이면 그대로
       V.sel=ln&&V.sel!==+ln.dataset.k?+ln.dataset.k:-1;markSel()}
     return}
@@ -861,7 +894,15 @@ function refresh(){if(!ready)return;if(V&&!V.edit)drawV(true);else if(!V&&st.kin
 function listFor(id){const rel=related(id),dd=t=>{const d=new Date(t);return String(d.getMonth()+1).padStart(2,'0')+'.'+String(d.getDate()).padStart(2,'0')};
   return {logs:L.filter(m=>linked(m,id)).sort((a,b)=>b.created-a.created).map(m=>({id:m.id,title:m.title,d:m.created?dd(m.created):''})),
     series:SR.filter(x=>x.refs.some(r=>rel.has(r))).map(x=>({id:x.id,title:x.title,n:x.logs.length}))}}
-window.LOGS={listFor,openLg:id=>{ensureUI();openLog(id)},openSr:sid=>{ensureUI();openSeries(sid)},render,newLog:()=>st.kind==='log'&&U.lv==='series'?newSeries():newLog(),newSeries,filterSheet,filterBy,countFor,count:()=>L.length,pop,auth,open:openLog};
+function rowMenu(id){const m=byLog(id);if(!m)return;
+  sheet(`<h2>${esc(m.title||'제목 없는 로그')}</h2><div class="sh-l"><button data-c="open">열기</button><button data-c="series">시리즈에 넣기</button><button data-c="del" class="warn">로그 지우기</button></div>`,e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;
+    if(c==='open'){closeSheet();openLog(id);return}if(c==='series'){srPickSheet(m);return}
+    if(c==='del'){closeSheet();ask(`‘${esc(m.title||'제목 없는 로그')}’를 지울까요?`,'지우기',()=>{delLog(id);render();toast('지웠어요')},'본문과 구절도 함께 지워지고, 되돌릴 수 없어요.')}})}
+function srMenu(sid){const x=bySr(sid);if(!x)return;
+  sheet(`<h2>${esc(x.title||'제목 없는 시리즈')}</h2><div class="sh-l"><button data-c="open">열기</button><button data-c="edit">편집</button><button data-c="del" class="warn">시리즈 지우기<small>안에 든 로그는 지워지지 않아요</small></button></div>`,e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;closeSheet();
+    if(c==='open')openSeries(sid);if(c==='edit')openSeries(sid,true);
+    if(c==='del')ask(`‘${esc(x.title||'제목 없는 시리즈')}’ 시리즈를 지울까요?`,'지우기',()=>{delSr(sid);render();toast('지웠어요')},'로그는 그대로 남아요.')})}
+window.LOGS={rowMenu,srMenu,listFor,openLg:id=>{ensureUI();openLog(id)},openSr:sid=>{ensureUI();openSeries(sid)},render,newLog:()=>st.kind==='log'&&U.lv==='series'?newSeries():newLog(),newSeries,filterSheet,filterBy,countFor,count:()=>L.length,pop,auth,open:openLog};
 if(CUR)auth(CUR);
 if(pg&&!pg.edit)drawPage(true);renderDrawer();
 })();
