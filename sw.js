@@ -1,5 +1,5 @@
 // 캐릭터 서랍 오프라인 지원: 인터넷이 되면 항상 새 버전을, 끊기면 마지막으로 받은 화면을 보여 줘요.
-const CACHE = 'character-drawer-v1';
+const CACHE = 'character-drawer-v2';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
