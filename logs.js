@@ -467,7 +467,7 @@ function bigAv(its){its=people(its);if(!its.length)return `<span class="lbig"><i
   return `<span class="lbig two">${av(its[0],28)}${av(its[1],28)}</span>`}
 function rowHtml(m,no){const vp=viaPair(m.refs),its=m.refs.filter(r=>!vp.has(r)).map(byId).filter(Boolean),tit=esc(m.title||'제목 없는 로그'),q=m.quotes.length?`북마크 ${m.quotes.length}`:'';
   const line=m.pre?esc(qx(m.pre)):m.memo?esc(m.memo):m.tags.length?esc(m.tags.map(t=>'#'+t).join(' ')):'';
-  if(U.ls==='num'){const meta=[its.map(i=>titleOf(i)||'이름 없음').join(' · '),m.tags.map(t=>'#'+t).join(' '),q].filter(Boolean).join(' · ');
+  if(false){const meta=[its.map(i=>titleOf(i)||'이름 없음').join(' · '),m.tags.map(t=>'#'+t).join(' '),q].filter(Boolean).join(' · ');
     return `<button class="lrow lnum" data-log="${esc(m.id)}"><span class="lno">${String(no).padStart(2,'0')}</span><span class="ltx"><b>${tit}</b>${m.pre||m.memo?`<small class="lpre2">${esc(qx(m.pre||m.memo))}</small>`:''}${meta?`<small>${esc(meta)}</small>`:''}</span></button>`}
   return `<button class="lrow lpv" data-log="${esc(m.id)}">${bigAv(its)}<span class="ltx"><span class="lt1"><b>${tit}</b>${q?`<small>${q}</small>`:''}</span>${line?`<small class="lpre1">${line}</small>`:''}</span></button>`}
 function listHtml(list){
@@ -490,7 +490,7 @@ function render(){ensureUI();LK=U.look;
     const g=$('#grid');g.className='grid lgrid';$('#jump').hidden=true;g.innerHTML=shelfHtml(xs);renderDrawer();return}
   const list=visible(),qv=U.lv==='quote';
   const qs=qv?list.flatMap(m=>m.quotes.slice().sort((a,b)=>a.k-b.k).map(q=>({m,q}))):[];
-  $('#r2').innerHTML=`<select id="lsort" aria-label="정렬">${[['date','등록순'],['upd','최근 수정순'],['name','제목순'],['group','묶음별']].map(([k,l])=>`<option value="${k}" ${U.sort===k?'selected':''}>${l}</option>`).join('')}</select>${qv?'':`<select id="lstyle" aria-label="목록 모양">${[['pre','미리보기'],['num','회차']].map(([k,l])=>`<option value="${k}" ${U.ls===k?'selected':''}>${l}</option>`).join('')}</select>`}<span class="sp2"></span>${seg}`;
+  $('#r2').innerHTML=`<select id="lsort" aria-label="정렬">${[['date','등록순'],['upd','최근 수정순'],['name','제목순'],['group','묶음별']].map(([k,l])=>`<option value="${k}" ${U.sort===k?'selected':''}>${l}</option>`).join('')}</select><span class="sp2"></span>${seg}`;
   const g=$('#grid');g.className='grid lgrid';$('#jump').hidden=true;
   if(qv)g.innerHTML=qs.length?qs.map(({m,q})=>`<button class="qcard" data-log="${esc(m.id)}" data-k="${q.k}"><p>${esc(q.t)}</p><small>${esc(m.title||'제목 없는 로그')}</small></button>`).join(''):`<div class="empty">${L.some(m=>m.quotes.length)?'찾는 북마크가 없어요.':'아직 북마크가 없어요.<br>로그를 읽다가 문단을 누르면 북마크할 수 있어요.'}</div>`;
   else g.innerHTML=list.length?listHtml(list):`<div class="empty">${L.length?'찾는 로그가 없어요.':'아직 로그가 없어요.<br>+ 버튼으로 채팅 로그를 붙여 넣어 보세요.'}</div>`;
