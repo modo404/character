@@ -527,7 +527,7 @@ function tools(b){const t=b.t,x=[];
   if(t==='tog')x.push(['tn','auto','범위: '+(b.n>0?b.n+'블록':'다음 제목까지'),false],['tn','-','−',false],['tn','+','+',false]);
   if(t==='gal')x.push(['gs','mas','카드',b.s!=='grid'],['gs','grid','바둑판',b.s==='grid']);
   if(t==='rel')x.push(['rs','list','목록',b.s!=='map'],['rs','map','관계도',b.s==='map'],['ri','1','글자',!b.noIni]);
-  return `<div class="btool">${x.map(([a,v,l,on])=>`<button class="${on?'on':''}" data-a="${a}" data-v="${v}">${l}</button>`).join('')}${x.length?'<span class="s"></span>':''}<button data-a="bup" aria-label="위로">↑</button><button data-a="bdown" aria-label="아래로">↓</button><button data-a="bdup">복제</button><button data-a="bdel">삭제</button></div>`}
+  return `<div class="btool">${x.map(([a,v,l,on])=>`<button class="${on?'on':''}" data-a="${a}" data-v="${v}">${l}</button>`).join('')}${x.length?'<span class="s"></span>':''}<button data-a="bup" aria-label="위로">↑</button><button data-a="bdown" aria-label="아래로">↓</button><button data-a="bmove">옮기기</button><button data-a="bdup">복제</button><button data-a="bdel">삭제</button></div>`}
 function blockHtml(b,E,under){
   const P=k=>`data-p="b.${b.id}.${k}"`;
   let c='';
@@ -841,6 +841,7 @@ document.addEventListener('click',e=>{
     case 'hs':{const [bb]=findB(pg.sel);if(bb){bb.s=b.dataset.v;save();drawPage(true)}break}
     case 'vs':case 'rs':{const [bb]=findB(pg.sel);if(bb){bb.s=b.dataset.v;save();drawPage(true)}break}
     case 'bup':case 'bdown':{const T=curT(),k=T.blocks.findIndex(x=>x.id===pg.sel),m=k+(a==='bup'?-1:1);if(k<0||m<0||m>=T.blocks.length)break;[T.blocks[k],T.blocks[m]]=[T.blocks[m],T.blocks[k]];save();drawPage(true);break}
+    case 'bmove':moveSheet();break;
     case 'bdup':{const T=curT(),k=T.blocks.findIndex(x=>x.id===pg.sel);if(k<0)break;const x=JSON.parse(JSON.stringify(T.blocks[k]));x.id=uid();T.blocks.splice(k+1,0,x);pg.sel=x.id;save();drawPage(true);break}
     case 'bdel':{const T=curT(),k=T.blocks.findIndex(x=>x.id===pg.sel);if(k<0)break;const gone=T.blocks.splice(k,1)[0];pg.sel=null;save();drawPage(true);toastUndo(gone,T,k);break}
   }
@@ -864,6 +865,18 @@ function tplManage(){sheet(`<h2>템플릿</h2>${store.templates.length?`<div cla
 function tplSave(){const V=curV();sheet(`<h2>템플릿으로 저장</h2><p class="hint" style="margin-top:-4px">지금 버전 ‘${esc(V.label)}’의 탭과 블록 구성을 저장해요. 새로 만들 때 골라 쓸 수 있어요.</p><div class="sh-l" style="margin-top:8px"><button data-c="shape">구성만 저장<small>제목·항목 이름만 남기고 내용은 비움</small></button><button data-c="all">내용까지 저장<small>쓴 글도 그대로</small></button></div><div class="btns"><button class="btn" data-c="no">취소</button></div>`,e=>{
   const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no'){closeSheet();return}if(c!=='shape'&&c!=='all')return;
   prompt2('템플릿 이름',(curI().kind==='pair'?'페어':'캐릭터')+' 기본형',n=>{store.templates.push(tplFrom(V,n,c==='all'));save();toast('템플릿으로 저장했어요')})})}
+function blockSpan(T,k){const b=T.blocks[k];if(b.t!=='tog')return 1;let n=1;
+  if(b.n>0)return Math.min(1+b.n,T.blocks.length-k);for(let j=k+1;j<T.blocks.length&&!['h','tog','hr'].includes(T.blocks[j].t);j++)n++;return n}
+function moveSheet(){const V=curV(),T=curT(),k=T.blocks.findIndex(x=>x.id===pg.sel);if(k<0)return;const b=T.blocks[k],span=blockSpan(T,k);
+  const others=V.tabs.map((t,n)=>[t,n]).filter(([t])=>t!==T);
+  sheet(`<h2>블록 옮기기</h2>${span>1?`<p class="hint" style="margin-top:-4px">접는 제목 안의 블록 ${span-1}개도 함께 옮겨져요.</p>`:''}
+    ${others.length?`<p class="bsub">다른 탭으로</p><div class="sh-l">${others.map(([t,n])=>`<button data-c="to" data-n="${n}">${esc(t.name)}<small>맨 아래에 붙여요</small></button>`).join('')}</div>`:''}
+    <p class="bsub">새 탭</p><div class="sh-l"><button data-c="newone">이 블록만 새 탭으로</button>${k<T.blocks.length-1?`<button data-c="split">여기부터 끝까지 새 탭으로<small>아래 블록 ${T.blocks.length-k}개</small></button>`:''}</div>
+    <div class="btns"><button class="btn" data-c="no">취소</button></div>`,e=>{const d=e.target.closest('[data-c]');if(!d)return;const c=d.dataset.c;if(c==='no'){closeSheet();return}
+    const go=(dest,list)=>{T.blocks.splice(T.blocks.indexOf(list[0]),list.length);dest.blocks.push(...list);pg.tab=V.tabs.indexOf(dest);pg.sel=list[0].id;save();drawPage();const el=$(`#pg .blk[data-id="${list[0].id}"]`);el&&el.scrollIntoView({block:'center'});toast(`‘${dest.name}’ 탭으로 옮겼어요`)};
+    if(c==='to'){closeSheet();go(V.tabs[+d.dataset.n],T.blocks.slice(k,k+span));return}
+    const list=c==='split'?T.blocks.slice(k):T.blocks.slice(k,k+span);
+    prompt2('새 탭 이름','',nm=>{const nt=newTab(nm);V.tabs.splice(V.tabs.indexOf(T)+1,0,nt);go(nt,list)},'과거, 설정, 썰…')})}
 function toastUndo(blk,T,k){const e=$('#toast');e.innerHTML='블록을 지웠어요 <button style="border:0;background:none;color:inherit;text-decoration:underline;margin-left:8px;pointer-events:auto" id="undo">되돌리기</button>';e.classList.add('on');e.style.pointerEvents='auto';clearTimeout(toast.t);
   $('#undo').onclick=()=>{T.blocks.splice(k,0,blk);save();drawPage(true);e.classList.remove('on')};toast.t=setTimeout(()=>{e.classList.remove('on');e.style.pointerEvents=''},3500)}
 $('#q').addEventListener('input',e=>{st.q=e.target.value.trim();render()});
