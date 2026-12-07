@@ -667,7 +667,8 @@ async function exMake(src,back){let o=exOpt(),cv=null;
       const lb=e.target.closest('[data-lh]');if(lb){const cur=o.lhv||LH[LK.lh]||1.8;o.lhv=Math.round(Math.min(3,Math.max(1.2,cur+(+lb.dataset.lh)*0.1))*10)/10;U.exo=o;saveU();const sh=$('#sheet'),y=sh.scrollTop;await show();$('#sheet').scrollTop=y;return}
       const xo=e.target.closest('[data-xo]');if(xo){const k=xo.dataset.xo,v=xo.dataset.v;o[k]=k==='ft'?+v:v;U.exo=o;saveU();const sh=$('#sheet'),y=sh.scrollTop;await show();$('#sheet').scrollTop=y;return}
       const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;if(c==='back'){back();return}
-      const name=((src?(src.foot||'발췌'):(byLog(V.id).title||'로그'))+' 발췌').replace(/[\\/:*?"<>|#&']/g,' ').trim().slice(0,60)+'.png';
+      const dt=new Date(),p2=n=>String(n).padStart(2,'0'),stamp=`${dt.getFullYear()}${p2(dt.getMonth()+1)}${p2(dt.getDate())}_${p2(dt.getHours())}${p2(dt.getMinutes())}${p2(dt.getSeconds())}`;
+      const name=((src?(meta.a||'발췌'):(byLog(V.id).title||'로그'))+' 발췌 '+stamp).replace(/×/g,'x').replace(/[\\/:*?"<>|#&'()]/g,' ').replace(/\s+/g,' ').trim().slice(0,80)+'.png';
       const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
       if(c==='share'){try{const f=new File([blob],name,{type:'image/png'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(err){if(err&&err.name==='AbortError')return}toast('이 화면에서는 공유가 안 돼요. 저장을 눌러 주세요');return}
       const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);toast('저장했어요')});
