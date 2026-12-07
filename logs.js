@@ -589,7 +589,7 @@ function srNav(m){const x=V.sid&&bySr(V.sid);if(!x)return '';const ls=srLogs(x),
 function bodyHtml(m){
   if(V.tab==='quote')return m.quotes.slice().sort((a,b)=>a.k-b.k).map(q=>`<button class="qcard" data-la="lq" data-v="${q.k}"><p>${esc(q.t)}</p>${q.k<0?'<small>본문을 고치면서 자리를 잃은 구절이에요</small>':''}</button>`).join('');
   if(!V.B)return `<div class="none">${V.missing?'이 기기에 본문이 없어요. 로그인하고 인터넷에 연결되면 불러와요.':'본문을 불러오는 중…'}</div>`;
-  if(!V.B.length)return `<div class="none">본문이 비어 있어요. 편집을 눌러 로그를 붙여 넣어 보세요.</div>`;
+  if(!V.B.length)return `<div class="none">본문이 비어 있어요. ⋯ 메뉴의 편집으로 로그를 붙여 넣어 보세요.</div>`;
   if(V.raw)return `<pre class="lgpre">${esc(V.text||'')}</pre>`;
   const qs=new Set(m.quotes.map(q=>q.k)),sp=V.sample?(w=>SAMPLE_P[w]||null):speakerFn(m);let prev='';
   const bubs=LK.dt==='bub'&&LK.bpos==='lr',rightW=bubs?(V.sample?'서윤':(m.right||speakers(V.B)[1]||'')):'';

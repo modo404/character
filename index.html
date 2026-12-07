@@ -670,7 +670,7 @@ function drawPage(keep){
   box.innerHTML=`<div class="pin ${E?'ed':''}">
   <div class="hero ${i.img?'img':''}" style="${cvar(i.color)}${i.img?'':paint(i.color)}">${i.img?`<img class="hbg" src="${esc(i.img)}" alt="" aria-hidden="true"><img class="hfg" src="${esc(i.img)}" alt="">`:''}
     <div class="hbar"><button class="cb" data-a="${E?'done':'close'}" aria-label="${E?'편집 끝내기':'뒤로'}">${IC.back}</button><span class="sp"></span>
-      ${E?`<button class="svst" id="svst" data-a="snap">자동 저장 켜짐</button><button class="pb" data-a="cover">표지</button><button class="pb dk" data-a="done">완료</button>`:`<button class="pb" data-a="edit">편집</button><button class="cb" data-a="more" aria-label="더 보기">${IC.more}</button>`}</div>
+      ${E?`<button class="svst" id="svst" data-a="snap">자동 저장 켜짐</button><button class="pb" data-a="cover">표지</button><button class="pb dk" data-a="done">완료</button>`:`<button class="cb" data-a="more" aria-label="더 보기">${IC.more}</button>`}</div>
     <div class="hcap">
       ${E?`<textarea class="pttl" data-p="i.name" rows="1" placeholder="${isP?'페어 이름 (비우면 두 사람 이름)':'이름'}">${esc(i.name)}</textarea><textarea class="psub" data-p="i.sub" rows="1" placeholder="한 줄 소개">${esc(i.sub)}</textarea>`
         :`<h1 class="pttl">${esc(titleOf(i)||'이름 없음')}</h1>${i.sub?`<p class="psub">${esc(i.sub)}</p>`:''}`}
@@ -683,7 +683,7 @@ function drawPage(keep){
   box.scrollTop=y;autosize(box);if(E)placeGrips();
 }
 function blocksHtml(T,E){
-  if(!T.blocks.length)return E?'':`<div class="none">${curV().tabs.some(t=>t.blocks.length)?'이 탭은 비어 있어요.':'아직 비어 있어요. 편집을 눌러 채워 보세요.'}</div>`;
+  if(!T.blocks.length)return E?'':`<div class="none">${curV().tabs.some(t=>t.blocks.length)?'이 탭은 비어 있어요.':'아직 비어 있어요. ⋯ 메뉴의 편집으로 채워 보세요.'}</div>`;
   let out='',hide=false,under=false,left=-1;
   T.blocks.forEach(b=>{
     const head=b.t==='h'||b.t==='tog'||b.t==='hr';
@@ -916,8 +916,9 @@ function folderSheet(){const i=curI();
     const f=e.target.closest('[data-f]');if(f){const id=f.dataset.f;i.folders=f.checked?[...new Set([...i.folders,id])]:i.folders.filter(x=>x!==id);save();return}
     const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no'){closeSheet();drawPage(true)}if(c==='new')prompt2('새 폴더 이름','',n=>{const nf={id:uid(),name:n};store.folders.push(nf);i.folders.push(nf.id);save();folderSheet()})})}
 function moreSheet(){const i=curI();
-  sheet(`<h2>${esc(titleOf(i)||'이름 없음')}</h2><div class="sh-l"><button data-c="fold">폴더 지정</button><button data-c="tpl">템플릿으로 저장</button><button data-c="share">공유 코드 만들기</button><button data-c="dup">복제</button><button data-c="del" class="warn">삭제</button></div>`,async e=>{
+  sheet(`<h2>${esc(titleOf(i)||'이름 없음')}</h2><div class="sh-l"><button data-c="edit">편집</button><button data-c="fold">폴더 지정</button><button data-c="tpl">템플릿으로 저장</button><button data-c="share">공유 코드 만들기</button><button data-c="dup">복제</button><button data-c="del" class="warn">삭제</button></div>`,async e=>{
     const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;
+    if(c==='edit'){closeSheet();startEdit();return}
     if(c==='fold')folderSheet();
     else if(c==='tpl')tplSave();
     else if(c==='share'){const code=await encode(pack([i.id]));sheet(`<h2>공유 코드</h2><textarea class="ta" readonly>${esc(code)}</textarea><p class="hint">받는 사람은 ‘공유 · 백업 → 코드로 가져오기’에 붙여 넣으면 돼요. 직접 넣은 이미지는 빠져요.</p><div class="btns"><button class="btn" data-c="no">닫기</button><button class="btn pri" data-c="cp">복사</button></div>`,e2=>{const d=(e2.target.closest('[data-c]')||{}).dataset?.c;if(d==='cp')copy(code);if(d==='no')closeSheet()})}
@@ -1355,7 +1356,7 @@ window.addEventListener('online',()=>syncSoon());
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=38';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=39';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
