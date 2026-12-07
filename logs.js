@@ -968,7 +968,7 @@ function srMenu(sid){const x=bySr(sid);if(!x)return;
     if(c==='open')openSeries(sid);if(c==='edit')openSeries(sid,true);
     if(c==='del')ask(`‘${esc(x.title||'제목 없는 시리즈')}’ 시리즈를 지울까요?`,'지우기',()=>{delSr(sid);render();toast('지웠어요')},'로그는 그대로 남아요.')})}
 function miniEx(){ensureUI();const D=U.mini||{t:'',f:''};
-  sheet(`<h2>발췌기</h2><p class="hint" style="margin-top:-4px">로그에 저장하지 않고, 붙여 넣은 글로 바로 발췌 이미지를 만들어요. 대사는 <b>이름 | 대사</b> 줄로 쓰면 얼굴·이름 모양이 적용돼요.</p>
+  sheet(`<h2>발췌기</h2><p class="hint" style="margin-top:-4px">로그에 저장하지 않고, 붙여 넣은 글로 바로 발췌 이미지를 만들어요. 로그처럼 <b>*나레이션*</b>, <b>이름 | 대사</b>, &lt;br&gt;, &lt;sub&gt;번역&lt;/sub&gt;을 알아서 나눠 그려요.</p>
     <textarea class="ta" id="mxT" style="min-height:220px;font-size:14px;line-height:1.7" placeholder="1992년 12월 28일 오후 두 시, 런던 캠든 타운.&#10;조 | &quot;애인이세요?&quot;&#10;에드리언은 대답 대신 웃었다.">${esc(D.t)}</textarea>
     <input class="in" id="mxF" style="margin-top:8px;height:38px;font-size:13px" placeholder="아래 출처 줄 (선택) 예: OOC · 3화" value="${esc(D.f)}" maxlength="80">
     <div class="btns"><button class="btn" data-c="clr">비우기</button><button class="btn pri" data-c="go">이미지 만들기</button></div>`,e=>{
