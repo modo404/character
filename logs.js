@@ -266,6 +266,17 @@ button.srcov{cursor:pointer}.srcp{position:absolute;inset:auto 0 6px;text-align:
 .srmore{border:0;background:none;padding:4px 0 0;font-size:12px;color:var(--mute)}
 .srsort{display:flex;align-items:center;gap:6px;margin:16px 24px 0;padding:7px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:12px;color:var(--mute)}
 .srsort .sp{flex:1}.srsort button{border:0;background:none;padding:0;font-size:12px;color:var(--mute)}.srsort button.on{color:var(--ink);font-weight:600}
+.exm .ln{cursor:pointer;border-radius:8px;transition:background .12s}
+.exm .ln.xs{background:color-mix(in srgb,var(--ink) 9%,transparent);box-shadow:0 0 0 6px color-mix(in srgb,var(--ink) 9%,transparent)}
+.exm .ln.xa{box-shadow:0 0 0 6px color-mix(in srgb,var(--ink) 9%,transparent),0 0 0 7.5px var(--ink)}
+.exm .lgbody{padding-bottom:150px}
+.lxbar{position:fixed;left:0;right:0;bottom:0;z-index:5;background:var(--bg);border-top:1px solid var(--line);padding:10px 16px calc(12px + var(--sb));display:flex;flex-direction:column;gap:8px}
+.lxt{display:flex;align-items:center;gap:10px;font-size:13px}.lxn{flex:1}
+.lxx,.lxc{border:0;background:none;padding:2px 4px;font-size:14px;color:var(--mute)}.lxc{font-size:12px}
+.lxb{display:flex;align-items:center;gap:8px}.lxb .seg{margin-left:0}.lxb .seg button{height:30px;padding:0 10px;font-size:12px}
+.lxb .lgbtn{margin-left:auto;height:34px;padding:0 14px}.lxb .lgbtn:disabled{opacity:.4}
+.lxopt{display:flex;justify-content:center;gap:18px;margin-top:12px}.lxopt button{border:0;background:none;padding:2px 0;font-size:13px;color:var(--mute)}.lxopt button.on{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.lxpv{width:100%;border-radius:10px;border:1px solid var(--line);display:block}
 .lpic{border:0;background:none;padding:0;flex:none;cursor:zoom-in;display:block;line-height:0}
 .srtx{flex:1;min-width:0}
 .srmemo{margin:8px 0 0;font-size:13px;line-height:1.6;opacity:.8;white-space:pre-wrap}
@@ -519,8 +530,57 @@ function paintLog(m){useLook(m);const box=$('#lg'),its=m.refs.map(byId).filter(B
   <header class="lghd">${sl?`<div class="lsrrow">${sl}${faces}</div><h1 class="lgt">${esc(m.title||'제목 없는 로그')}</h1>`:`<div class="ltr"><h1 class="lgt">${esc(m.title||'제목 없는 로그')}</h1>${faces}</div>`}${m.memo?`<p class="lgsub">${esc(m.memo)}</p>`:''}</header>
   <div class="lgbody" id="lgbody">${bodyHtml(m)}${m.tags.length&&V.tab==='body'?`<p class="lgtail">${esc(m.tags.map(t=>'#'+t).join(' '))}</p>`:''}${V.tab==='body'?srNav(m):''}</div></div>
   ${qn?`<nav class="tabs" id="ltabs" role="tablist"><button role="tab" class="${V.tab==='body'?'on':''}" data-la="tab" data-v="body">본문</button><button role="tab" class="${V.tab==='quote'?'on':''}" data-la="tab" data-v="quote">구절 ${qn}</button></nav>`:''}
-  <nav class="tabs" id="lsel" hidden></nav>`;
-  markSel()}
+  <nav class="tabs" id="lsel" hidden></nav>${V.ex?'<nav class="lxbar" id="lxbar"></nav>':''}`;
+  box.classList.toggle('exm',!!V.ex);if(V.ex){const t=$('#ltabs');if(t)t.hidden=true;exMark()}else markSel()}
+/* ---------- 이미지로 발췌 ---------- */
+function exStart(){const m=byLog(V.id);if(!V.B||!V.B.length){toast('발췌할 본문이 없어요');return}V.sel=-1;V.tab='body';V.raw=false;V.ex={set:new Set(),range:false,a:-1};paintLog(m);toast('발췌할 줄을 눌러 고르세요')}
+function exEnd(){V.ex=null;paintLog(byLog(V.id))}
+function exMark(){const x=V.ex;if(!x)return;document.querySelectorAll('#lg .ln').forEach(el=>{const k=+el.dataset.k;el.classList.toggle('xs',x.set.has(k));el.classList.toggle('xa',x.a===k)});
+  const bar=$('#lxbar');if(!bar)return;const n=x.set.size;
+  bar.innerHTML=`<div class="lxt"><button class="lxx" data-la="exend" aria-label="발췌 그만두기">✕</button><span class="lxn">${x.range?(x.a<0?'시작 줄을 누르세요':'끝 줄을 누르세요'):n?n+'줄 고름':'줄을 눌러 고르세요'}</span>${n?'<button class="lxc" data-la="exclr">비우기</button>':''}</div>
+  <div class="lxb"><span class="seg"><button class="${x.range?'':'on'}" data-la="exmode" data-v="">한 줄씩</button><button class="${x.range?'on':''}" data-la="exmode" data-v="1">여기부터 여기까지</button></span><button class="lgbtn pri" data-la="exmake" ${n?'':'disabled'}>이미지 만들기</button></div>`}
+function exTap(k){const x=V.ex;if(x.range){if(x.a<0){x.a=k}else{const [a,b]=x.a<k?[x.a,k]:[k,x.a];for(let i=a;i<=b;i++)if(V.B[i])x.set.add(i);x.a=-1}}else{x.set.has(k)?x.set.delete(k):x.set.add(k)}exMark()}
+const plainH=h=>{const d=document.createElement('div');d.innerHTML=h;return d.textContent.replace(/[\u0002\u0003]/g,'')};
+function exWrap(c,t,w){const out=[];str(t).split('\n').forEach(par=>{let line='';const toks=par.match(/\S+\s*|\s+/g)||[''];
+  for(const tk of toks){if(c.measureText(line+tk).width<=w){line+=tk;continue}
+    if(line.trim()){out.push(line.trimEnd());line=''}
+    if(c.measureText(tk).width<=w){line=tk.trimStart();continue}
+    for(const ch of tk){if(c.measureText(line+ch).width>w){out.push(line);line=''}line+=ch}}
+  out.push(line.trimEnd())});return out}
+async function exCard(dark){const m=byLog(V.id),ks=[...V.ex.set].sort((a,b)=>a-b).slice(0,80);
+  try{await document.fonts.ready}catch(e){}
+  const ff=getComputedStyle($('#lgbody')||document.body).fontFamily||'sans-serif';
+  const W=1080,P=96,TW=W-P*2,col=dark?{bg:'#161616',ink:'#efefef',mu:'#9a9a9a',ln:'#2c2c2c'}:{bg:'#faf9f5',ink:'#1b1b1b',mu:'#707070',ln:'#e2e0d8'};
+  const cv=document.createElement('canvas'),c=cv.getContext('2d');
+  const F={nm:`600 32px ${ff}`,tx:`400 40px ${ff}`,tr:`400 30px ${ff}`,ft:`400 26px ${ff}`};
+  const items=ks.map(k=>{const b=V.B[k];if(b.t==='hr')return {hr:1};
+    const txt=b.t==='d'?plainH(inl(qx(b.txt))):plainH(inl(qx(dq(b.txt))));
+    return {nm:b.t==='d'?dispName(m,b.who):'',txt,n:b.t!=='d',tr:b.tr?plainH(inl(trx(qx(b.tr)))):''}});
+  const lay=[];let y=P;
+  items.forEach((it,i)=>{if(i)y+=it.hr?20:(items[i-1].n===it.n&&!it.nm?18:34);
+    if(it.hr){lay.push({hr:1,y});y+=24;return}
+    if(it.nm){c.font=F.nm;lay.push({f:F.nm,c:'mu',t:it.nm,y:y+32});y+=52}
+    c.font=F.tx;exWrap(c,it.txt,TW).forEach(l=>{lay.push({f:F.tx,c:'ink',t:l,y:y+41});y+=70});
+    if(it.tr){c.font=F.tr;y+=4;exWrap(c,it.tr,TW).forEach(l=>{lay.push({f:F.tr,c:'mu',t:l,y:y+31});y+=52})}});
+  const x=V.sid&&bySr(V.sid)||SR.find(s=>s.logs.includes(m.id)),foot=x?`${x.title||'제목 없는 시리즈'} · ${srLogs(x).indexOf(m.id)+1}화 ${m.title||''}`:(m.title||'');
+  y+=56;const fy=y;y+=70;
+  cv.width=W;cv.height=Math.max(y,P*2+200);
+  c.fillStyle=col.bg;c.fillRect(0,0,W,cv.height);c.textBaseline='alphabetic';
+  lay.forEach(L=>{if(L.hr){c.fillStyle=col.ln;c.fillRect(W/2-40,L.y+10,80,2);return}c.font=L.f;c.fillStyle=col[L.c];c.fillText(L.t,P,L.y)});
+  c.fillStyle=col.ln;c.fillRect(P,fy,TW,2);c.font=F.ft;c.fillStyle=col.mu;
+  let ft=foot;while(ft&&c.measureText(ft).width>TW-220)ft=ft.slice(0,-2)+'…';c.fillText(ft,P,fy+48);
+  c.textAlign='right';c.fillText('캐릭터 서랍',W-P,fy+48);c.textAlign='left';
+  return cv}
+async function exMake(){let dark=false;let cv=null;
+  const show=async()=>{cv=await exCard(dark);const url=cv.toDataURL('image/png');
+    sheet(`<h2>발췌 이미지</h2><img class="lxpv" src="${url}" alt="발췌 미리보기"><div class="lxopt"><button class="${dark?'':'on'}" data-c="lt">밝게</button><button class="${dark?'on':''}" data-c="dk">어둡게</button></div><div class="btns">${navigator.canShare?'<button class="btn" data-c="share">공유</button>':''}<button class="btn pri" data-c="save">저장</button></div>`,async e=>{
+      const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;
+      if(c==='lt'||c==='dk'){dark=c==='dk';show();return}
+      const name=((byLog(V.id).title||'로그')+' 발췌').replace(/[\\/:*?"<>|#&']/g,' ').trim().slice(0,60)+'.png';
+      const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
+      if(c==='share'){try{const f=new File([blob],name,{type:'image/png'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(err){if(err&&err.name==='AbortError')return}toast('이 화면에서는 공유가 안 돼요. 저장을 눌러 주세요');return}
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);toast('저장했어요')})};
+  show()}
 function srLine(m){const xs=SR.filter(x=>x.logs.includes(m.id));if(!xs.length)return '';
   return `<div class="lsrl">${xs.map(x=>{const ls=srLogs(x),n=ls.indexOf(m.id)+1;return `<button class="lnk" data-la="opensr" data-v="${esc(x.id)}"><i style="background:${srCol(x)}"></i>${esc(x.title||'제목 없는 시리즈')}<span> · ${n}화</span></button>`}).join('')}</div>`}
 function srNav(m){const x=V.sid&&bySr(V.sid);if(!x)return '';const ls=srLogs(x),i=ls.indexOf(m.id);if(i<0)return '';
@@ -595,9 +655,10 @@ function rightSheet(m){const ws=speakers(V.B||[]),cur=m.right||ws[1]||'';
     e=>{if((e.target.closest('[data-c]')||{}).dataset?.c==='no')closeSheet()});
   $('#sheet').onchange=e=>{const r=e.target.closest('[data-rw]');if(!r)return;m.right=r.dataset.rw;touch(m);applyLook()}}
 function moreSheet(){const m=byLog(V.id);
-  sheet(`<h2>${esc(m.title||'제목 없는 로그')}</h2><div class="sh-l"><button data-c="edit">편집</button><button data-c="series">시리즈에 넣기<small>${SR.filter(x=>x.logs.includes(m.id)).length?SR.filter(x=>x.logs.includes(m.id)).map(x=>x.title||'제목 없는 시리즈').join(', '):'서가에 꽂을 책 고르기'}</small></button><button data-c="look">보기 설정<small>글자 크기·나레이션·대사 모양</small></button>${LK.dt==='bub'&&LK.bpos==='lr'&&V.B&&speakers(V.B).length>1?`<button data-c="right">오른쪽 말풍선 인물<small>${esc(m.right||speakers(V.B)[1]||'')}</small></button>`:''}<button data-c="txt">텍스트 파일로 저장</button><button data-c="del" class="warn">로그 지우기</button></div><div class="btns"><button class="btn" data-c="no">닫기</button></div>`,
+  sheet(`<h2>${esc(m.title||'제목 없는 로그')}</h2><div class="sh-l"><button data-c="edit">편집</button><button data-c="series">시리즈에 넣기<small>${SR.filter(x=>x.logs.includes(m.id)).length?SR.filter(x=>x.logs.includes(m.id)).map(x=>x.title||'제목 없는 시리즈').join(', '):'서가에 꽂을 책 고르기'}</small></button><button data-c="look">보기 설정<small>글자 크기·나레이션·대사 모양</small></button>${LK.dt==='bub'&&LK.bpos==='lr'&&V.B&&speakers(V.B).length>1?`<button data-c="right">오른쪽 말풍선 인물<small>${esc(m.right||speakers(V.B)[1]||'')}</small></button>`:''}<button data-c="ex">이미지로 발췌<small>몇 줄 골라 그림 한 장</small></button><button data-c="txt">텍스트 파일로 저장</button><button data-c="del" class="warn">로그 지우기</button></div><div class="btns"><button class="btn" data-c="no">닫기</button></div>`,
   async e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;closeSheet();if(!V)return;
     if(c==='edit'){V.edit=true;V.ev='raw';V.sel=-1;V.text0=V.text;drawLog();return}
+    if(c==='ex'){exStart();return}
     if(c==='look'){lookSheet();return}
     if(c==='right'){rightSheet(m);return}
     if(c==='series'){srPickSheet(m);return}
@@ -749,6 +810,7 @@ function onClick(e){
   const lg=e.target.closest('[data-log]');if(lg){openLog(lg.dataset.log,lg.dataset.k!=null?+lg.dataset.k:null,false,lg.dataset.sid||'');return}
   const b=e.target.closest('[data-la]');
   if(!b){if(V&&V.kind!=='s'&&!V.edit&&e.target.closest('#lg')&&!e.target.closest('button,a,input,textarea,select')){const ln=e.target.closest('.ln');
+      if(V.ex){if(ln)exTap(+ln.dataset.k);return}
       if(ln&&window.getSelection&&String(getSelection()).length)return; // 글자를 고르는 중이면 그대로
       V.sel=ln&&V.sel!==+ln.dataset.k?+ln.dataset.k:-1;markSel()}
     return}
@@ -757,6 +819,10 @@ function onClick(e){
     case 'fclear':U.ref='';U.tag='';U.nos=0;saveU();render();break;
     case 'lv':U.lv=b.dataset.v;saveU();render();break;
     case 'back':goBack();break;
+    case 'exend':exEnd();break;
+    case 'exclr':V.ex.set.clear();V.ex.a=-1;exMark();break;
+    case 'exmode':V.ex.range=!!b.dataset.v;V.ex.a=-1;exMark();break;
+    case 'exmake':exMake();break;
     case 'memox':V.mx=!V.mx;drawSeries(true);break;
     case 'srord':U.srdesc=!!b.dataset.v;saveU();drawSeries(true);break;
     case 'srimg':{const x=bySr(V.sid);if(!x)break;if(x.img){sheet(`<h2>표지 사진</h2><div class="sh-l"><button data-c="ch">사진 바꾸기</button><button data-c="rm" class="warn">사진 빼고 색으로</button></div>`,e2=>{const c=(e2.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;closeSheet();if(c==='ch')srPick(x);if(c==='rm'){x.img='';touchSr(x);drawSeries(true)}});break}srPick(x);break}
