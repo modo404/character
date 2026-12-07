@@ -294,6 +294,7 @@ button.srcov{cursor:pointer}.srcp{position:absolute;inset:auto 0 6px;text-align:
 .lxb .lgbtn{margin-left:auto;height:34px;padding:0 14px}.lxb .lgbtn:disabled{opacity:.4}
 .lxopts{margin-top:10px}.lxrow{display:flex;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:13px}.lxrow:last-child{border-bottom:0}.lxrow>span{flex:none;width:52px;color:var(--mute);font-size:12px}.lxrow>div{display:flex;flex-wrap:wrap;gap:4px 12px}.lxrow button{border:0;background:none;padding:2px 0;font-size:13px;color:var(--mute)}.lxrow button.on{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:4px}
 .lxopt{display:flex;justify-content:center;gap:18px;margin-top:12px}.lxopt button{border:0;background:none;padding:2px 0;font-size:13px;color:var(--mute)}.lxopt button.on{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.lxtx{display:flex;gap:6px;margin-top:8px}.lxtx .in{height:36px;font-size:13px;flex:1;min-width:0}
 .lxpv{width:100%;border-radius:10px;border:1px solid var(--line);display:block}
 .lav.lpic{cursor:zoom-in}
 .srtx{flex:1;min-width:0}
@@ -630,15 +631,16 @@ async function embedFonts(text,fams){const cps=[...new Set([...text].map(c=>c.co
     if(!inRange((f.match(/unicode-range\s*:\s*([^;]+)/i)||[])[1],cps))return;
     const u=(f.match(/url\("([^"]+)"\)/)||f.match(/url\(([^)]+)\)/)||[])[1];if(!u)return;const d=u.startsWith('data:')?u:await toData(u);if(!d)return;
     out.push(f.replace(/src\s*:[^;}]+;?/i,`src:url("${d}");`))}));return out.join('\n')}
-const EXO_D={th:'lt',dt:'',sz:'m',ft:1};
+const EXO_D={th:'lt',dt:'',sz:'m',ft:1,lh:''};
 function exOpt(){return Object.assign({},EXO_D,U.exo||{})}
-async function exCard(o,src){const m=src?null:byLog(V.id),ks=src?[]:[...V.ex.set].sort((a,b)=>a-b).slice(0,80);
+async function exCard(o,src,meta){const m=src?null:byLog(V.id),ks=src?[]:[...V.ex.set].sort((a,b)=>a-b).slice(0,80);
   const W=({s:440,m:380,l:330})[o.sz]||380,SC=1080/W,dark=o.th==='dk';
   const oLK=LK;if(o.dt)LK=Object.assign({},LK,{dt:o.dt});const attr=lookAttr();LK=oLK;
   const x=!src&&(V.sid&&bySr(V.sid)||SR.find(s=>s.logs.includes(m.id))),foot=src?esc(src.foot||''):x?`${esc(x.title||'제목 없는 시리즈')} · ${srLogs(x).indexOf(m.id)+1}화`:esc(m.title||'');
   const th=dark?'--bg:#161616;--ink:#efefef;--mute:#9a9a9a;--line:#2c2c2c;--soft:#222;--nar:#a6a6a6;color-scheme:dark':'--bg:#faf9f5;--ink:#1b1b1b;--mute:#707070;--line:#e2e0d8;--soft:#efede6;--nar:#5e5e5e;color-scheme:light';
   const host=document.createElement('div');host.style.cssText=`position:fixed;left:-20000px;top:0;width:${W}px;pointer-events:none`;
-  host.innerHTML=`<div ${attr.replace('style="',`style="${th};background:var(--bg);color:var(--ink);width:${W}px;min-height:0;max-width:none;margin:0;padding:30px 26px ${o.ft?18:30}px;box-sizing:border-box;font-family:${getComputedStyle(document.body).fontFamily.replace(/"/g,"'")};`)}><div class="lgbody" style="padding:0">${src?src.lines:ks.map(k=>{const el=$(`#lgbody .ln[data-k="${k}"]`);if(!el)return '';const c=el.cloneNode(true);c.classList.remove('sel','xs','xs-t','xs-b','xa','q','qs','qe');c.removeAttribute('style');if(el.style.getPropertyValue('--wc'))c.style.setProperty('--wc',el.style.getPropertyValue('--wc'));return c.outerHTML}).join('')}</div>${o.ft?`<div style="display:flex;gap:10px;margin-top:22px;padding-top:9px;border-top:1px solid var(--line);font-size:10.5px;color:var(--mute);font-family:inherit"><span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${foot}</span><span>캐릭터 서랍</span></div>`:''}</div>`;
+  const LHX={s:'--llh:1.5;--lgap:2px;--lsw:8px;',l:'--llh:2.1;--lgap:14px;--lsw:28px;'}[o.lh]||'';
+  host.innerHTML=`<div ${attr.replace(/style="([^"]*)"/,(_,a)=>`style="${a};${LHX}"`).replace('style="',`style="${th};background:var(--bg);color:var(--ink);width:${W}px;min-height:0;max-width:none;margin:0;padding:30px 26px ${o.ft?18:30}px;box-sizing:border-box;font-family:${getComputedStyle(document.body).fontFamily.replace(/"/g,"'")};`)}><div class="lgbody" style="padding:0">${src?src.lines:ks.map(k=>{const el=$(`#lgbody .ln[data-k="${k}"]`);if(!el)return '';const c=el.cloneNode(true);c.classList.remove('sel','xs','xs-t','xs-b','xa','q','qs','qe');c.removeAttribute('style');if(el.style.getPropertyValue('--wc'))c.style.setProperty('--wc',el.style.getPropertyValue('--wc'));return c.outerHTML}).join('')}</div>${o.ft?`<div style="display:flex;gap:10px;margin-top:22px;padding-top:9px;border-top:1px solid var(--line);font-size:10.5px;color:var(--mute);font-family:inherit"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${meta?esc(meta.l):foot}</span><span style="flex:none;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${meta&&meta.r?esc(meta.r):'캐릭터 서랍'}</span></div>`:''}</div>`;
   document.body.appendChild(host);const root=host.firstElementChild;const f0=root.querySelector('.lgbody .ln');if(f0)f0.classList.remove('lsw');
   root.querySelectorAll('.lpic').forEach(b=>{b.classList.remove('lpic');b.removeAttribute('data-pic');b.removeAttribute('role')});
   try{await document.fonts.ready}catch(e){}
@@ -650,16 +652,22 @@ async function exCard(o,src){const m=src?null:byLog(V.id),ks=src?[]:[...V.ex.set
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject x="0" y="0" width="${W}" height="${H}"><div xmlns="http://www.w3.org/1999/xhtml" style="width:${W}px"><style><![CDATA[${css.replace(/]]>/g,'')}]]></style><style><![CDATA[${fonts.replace(/]]>/g,'')}]]></style>${xml}</div></foreignObject></svg>`;
   const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();
   const cv=document.createElement('canvas');cv.width=Math.round(W*SC);cv.height=Math.round(H*SC);const c=cv.getContext('2d');c.scale(SC,SC);c.drawImage(img,0,0,W,H);cv.toDataURL();return cv}
+function exWho(m,B){const its=m?m.refs.map(byId).filter(Boolean):[];const pr=its.find(i=>i.kind==='pair');
+  if(pr)return pr.name||pr.members.map(x=>{const c=x.ref&&byId(x.ref);return c?c.name:x.name}).filter(Boolean).join(' × ');
+  const cs=its.filter(i=>i.kind==='char').map(i=>i.name);if(cs.length)return cs.join(' × ');
+  return [...new Set((B||[]).filter(b=>b.t==='d').map(b=>b.who))].slice(0,3).join(' × ')}
 async function exMake(src,back){let o=exOpt(),cv=null;
+  const meta=src?{l:src.foot||'',r:src.who||''}:(()=>{const m=byLog(V.id),x=V.sid&&bySr(V.sid)||SR.find(s=>s.logs.includes(m.id));return {l:x?`${x.title||'제목 없는 시리즈'} · ${srLogs(x).indexOf(m.id)+1}화`:(m.title||''),r:exWho(m,[...V.ex.set].map(k=>V.B[k]))}})();
   const opt=(k,l,vs)=>`<div class="lxrow"><span>${l}</span><div>${vs.map(([v,t])=>`<button class="${String(o[k])===String(v)?'on':''}" data-xo="${k}" data-v="${v}">${t}</button>`).join('')}</div></div>`;
-  const show=async()=>{let url='';try{cv=await exCard(o,src)}catch(e){console.error(e);if(src){toast('이미지를 만들지 못했어요 ('+(e&&e.message||e)+')');return}cv=await exCardText(o.th==='dk');toast('이 기기에서는 간단한 모양으로만 만들 수 있어요 ('+String(e&&e.message||e).slice(0,40)+')')}url=cv.toDataURL('image/png');
-    sheet(`<h2>발췌 이미지</h2><img class="lxpv" src="${url}" alt="발췌 미리보기"><div class="lxopts">${opt('dt','대사',[['','로그와 같게'],['sep','이름 따로'],['one','한 줄'],['script','대본'],['bub','말풍선']])}${opt('th','배경',[['lt','밝게'],['dk','어둡게']])}${opt('sz','글자',[['s','작게'],['m','보통'],['l','크게']])}${opt('ft','출처 줄',[[1,'넣기'],[0,'빼기']])}</div><div class="btns">${back?'<button class="btn" data-c="back">글 고치기</button>':''}${navigator.canShare?'<button class="btn" data-c="share">공유</button>':''}<button class="btn pri" data-c="save">저장</button></div>`,async e=>{
+  const show=async()=>{let url='';try{cv=await exCard(o,src,meta)}catch(e){console.error(e);if(src){toast('이미지를 만들지 못했어요 ('+(e&&e.message||e)+')');return}cv=await exCardText(o.th==='dk');toast('이 기기에서는 간단한 모양으로만 만들 수 있어요 ('+String(e&&e.message||e).slice(0,40)+')')}url=cv.toDataURL('image/png');
+    sheet(`<h2>발췌 이미지</h2><img class="lxpv" src="${url}" alt="발췌 미리보기"><div class="lxopts">${opt('dt','대사',[['','로그와 같게'],['sep','이름 따로'],['one','한 줄'],['script','대본'],['bub','말풍선']])}${opt('th','배경',[['lt','밝게'],['dk','어둡게']])}${opt('sz','글자',[['s','작게'],['m','보통'],['l','크게']])}${opt('lh','줄 간격',[['s','좁게'],['','보통'],['l','넓게']])}${opt('ft','아래 줄',[[1,'넣기'],[0,'빼기']])}${o.ft?`<div class="lxtx"><input class="in" id="xL" value="${esc(meta.l)}" placeholder="왼쪽 · 출처" maxlength="80"><input class="in" id="xR" value="${esc(meta.r)}" placeholder="오른쪽 · 캐릭터·페어" maxlength="60"></div>`:''}</div><div class="btns">${back?'<button class="btn" data-c="back">글 고치기</button>':''}${navigator.canShare?'<button class="btn" data-c="share">공유</button>':''}<button class="btn pri" data-c="save">저장</button></div>`,async e=>{
       const xo=e.target.closest('[data-xo]');if(xo){const k=xo.dataset.xo,v=xo.dataset.v;o[k]=k==='ft'?+v:v;U.exo=o;saveU();const sh=$('#sheet'),y=sh.scrollTop;await show();$('#sheet').scrollTop=y;return}
       const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;if(c==='back'){back();return}
       const name=((src?(src.foot||'발췌'):(byLog(V.id).title||'로그'))+' 발췌').replace(/[\\/:*?"<>|#&']/g,' ').trim().slice(0,60)+'.png';
       const blob=await new Promise(r=>cv.toBlob(r,'image/png'));
       if(c==='share'){try{const f=new File([blob],name,{type:'image/png'});if(navigator.canShare({files:[f]})){await navigator.share({files:[f]});return}}catch(err){if(err&&err.name==='AbortError')return}toast('이 화면에서는 공유가 안 돼요. 저장을 눌러 주세요');return}
-      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);toast('저장했어요')})};
+      const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);toast('저장했어요')});
+    ['xL','xR'].forEach(id=>{const el=$('#'+id);if(el)el.onchange=async()=>{meta[id==='xL'?'l':'r']=el.value.trim();if(src&&id==='xL'&&U.mini){U.mini.f=meta.l;saveU()}const sh=$('#sheet'),y=sh.scrollTop;await show();$('#sheet').scrollTop=y}})};
   toast('이미지 만드는 중…');show()}
 function srLine(m){const xs=SR.filter(x=>x.logs.includes(m.id));if(!xs.length)return '';
   return `<div class="lsrl">${xs.map(x=>{const ls=srLogs(x),n=ls.indexOf(m.id)+1;return `<button class="lnk" data-la="opensr" data-v="${esc(x.id)}"><i style="background:${srCol(x)}"></i>${esc(x.title||'제목 없는 시리즈')}<span> · ${n}화</span></button>`}).join('')}</div>`}
@@ -978,7 +986,7 @@ function miniEx(){ensureUI();const D=U.mini||{t:'',f:''};
       const names=new Set(B.filter(b=>b.t==='d').map(b=>b.who));const refs=store.items.filter(i=>i.kind==='char'&&names.has(i.name)).map(i=>i.id);
       const m=normM({id:'_mini',refs}),oV=V,oLK=LK;LK=U.look;V={id:'_mini',B,tab:'body',edit:false,sample:false,raw:false,sid:''};let lines='';
       try{lines=bodyHtml(m)}finally{V=oV;LK=oLK}
-      exMake({lines,foot:f},miniEx)}});
+      exMake({lines,foot:f,who:exWho(m,B)},miniEx)}});
   setTimeout(()=>{const ta=$('#mxT');if(ta&&!ta.value)ta.focus()},80)}
 window.LOGS={miniEx,rowMenu,srMenu,listFor,openLg:id=>{ensureUI();openLog(id)},openSr:sid=>{ensureUI();openSeries(sid)},render,newLog:()=>st.kind==='log'&&U.lv==='series'?newSeries():newLog(),newSeries,filterSheet,filterBy,countFor,count:()=>L.length,pop,auth,open:openLog};
 if(CUR)auth(CUR);
