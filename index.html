@@ -649,6 +649,7 @@ function renderDrawer(){const n=k=>store.items.filter(i=>kindOf(i)===k).length;
   <button class="dit" data-a="folders" style="color:var(--mute)">폴더 관리</button>`}
   <button class="dit" data-a="tpls" style="color:var(--mute)">템플릿<em>${store.templates.length||''}</em></button>
   <div class="dsep"></div>
+  <button class="dit" data-a="miniex" style="color:var(--mute)">발췌기</button>
   <button class="dit" data-a="backup" style="color:var(--mute)">공유 · 백업</button>
   <button class="dit acct" data-a="acct">${CUR?`<span class="adot ${SY.state}"></span><span class="aname">${esc(CUR.email||'로그인됨')}</span>`:'구글로 로그인'}<em>${CUR?({ok:'동기화됨',busy:'동기화 중',err:'오류',off:''})[SY.state]||'':'동기화'}</em></button>`}
 
@@ -1192,6 +1193,7 @@ document.addEventListener('click',e=>{
     case 'folder':st.folder=b.dataset.v;saveUI();render();$('#drawer').classList.remove('open');break;
     case 'folders':foldersManage();break;
     case 'backup':backupSheet();break;
+    case 'miniex':$('#drawer').classList.remove('open');loadLogs().then(L=>L.miniEx()).catch(()=>toast('불러오지 못했어요'));break;
     case 'acct':acctSheet();break;
     case 'fold':folderSheet();break;
     case 'hideimg':st.hideimg=!st.hideimg;saveUI();applyHide();toast(st.hideimg?'사진을 가렸어요':'사진을 다시 보여요');break;
@@ -1381,7 +1383,7 @@ window.addEventListener('online',()=>syncSoon());
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=54';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=55';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
