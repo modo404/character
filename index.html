@@ -149,6 +149,11 @@ body.selon .drow::after{left:auto!important;right:4px;top:50%!important;transfor
   #grid .cur{background:var(--soft);border-radius:10px;box-shadow:0 0 0 6px var(--soft)}
 }
 .pclose{display:none}
+.addt{border:0;background:none;color:var(--mute);cursor:pointer;font:inherit}
+.adda{display:flex;flex-direction:column;align-items:stretch;text-align:left;padding:0}.adda .addi{aspect-ratio:3/4;border:1.5px dashed var(--line);border-radius:10px;display:grid;place-items:center;font-size:28px;font-weight:300}.adda .addl{font-size:13px;margin-top:8px}.adda:hover .addi{border-color:var(--mute);color:var(--ink)}
+.addc .av{border:0!important;background:var(--soft)!important;display:grid;place-items:center;font-size:22px;color:var(--mute)}
+.addr .dini{color:var(--mute)}.addr b{color:var(--mute)!important;font-weight:500!important}
+.addk{display:block;width:100%;border:1.5px dashed var(--line);border-radius:10px;padding:18px 0;text-align:center;margin-top:10px}
 #hp{display:none}
 #hp h3{font-size:13px;font-weight:600;margin:0 0 10px}
 #hp .hps{font-size:11px;color:var(--mute);margin:22px 0 4px}
@@ -885,7 +890,7 @@ $('#hp').addEventListener('click',e=>{const b=e.target.closest('[data-hplog]');i
   const a=e.target.closest('[data-a]');if(!a)return;const t=$('#hpT').value;
   if(a.dataset.a==='hplog'){loadLogs().then(L=>{L.newLogText(t);$('#hpT').value='';hpDraft=''})}
   if(a.dataset.a==='hpex'){loadLogs().then(L=>L.miniEx(t))}},true);
-{const r0=render;render=function(){r0.apply(this,arguments);markCur();colsMark();homePane()}}
+{const r0=render;render=function(){r0.apply(this,arguments);addTiles();markCur();colsMark();homePane()}}
 window.addEventListener('resize',()=>colsMark());
 new ResizeObserver(()=>colsMark()).observe(document.body);
 window.addEventListener('popstate',()=>{if($('#veil').classList.contains('open')){closeSheet();history.pushState({pg:1},'');return}if(pg)closePage(true);else if(window.LOGS)LOGS.pop()});
@@ -1162,6 +1167,15 @@ function npcEdit(i){
 function detachRefs(i){store.items.forEach(o=>{o.members.forEach(m=>{if(m.ref===i.id){m.ref='';m.name=i.name}});o.vers.forEach(v=>v.tabs.forEach(t=>t.blocks.forEach(b=>{if(b.t==='rel')b.rows.forEach(r=>{if(r.ref===i.id){r.ref='';r.name=i.name}})})))})}
 function npcPromote(i){i.npc=false;const rows=i.np.filter(r=>r.k.trim()||r.v.trim());if(rows.length){const b=mkBlock('prof');b.rows=rows;i.vers[0].tabs[0].blocks.unshift(b)}i.np=[];i.updated=Date.now();save(true);closeSheet();toast('정식 캐릭터가 됐어요');if(pg&&pg.edit)finishEdit(true);openPage(i.id)}
 
+function startNew(k){const inF=st.folder,go=tp=>{closeSheet();newFrom(k,tp);if(inF&&pg){const i=byId(pg.id);if(i&&!i.folders.includes(inF)){i.folders.push(inF);save()}}};
+  const tps=store.templates.filter(t=>t.kind===k);if(!tps.length){go(null);return}
+  sheet(`<h2>무엇으로 시작할까요?</h2><div class="sh-l"><button data-t="">빈 페이지</button>${tps.map(t=>`<button data-t="${esc(t.id)}">${esc(t.name)}<small>템플릿 · ${t.tabs.reduce((a,x)=>a+x.blocks.length,0)}블록</small></button>`).join('')}</div>`,e3=>{const b3=e3.target.closest('[data-t]');if(!b3)return;go(store.templates.find(t=>t.id===b3.dataset.t)||null)})}
+function addTiles(){if(selOn||st.q||!['char','pair','npc'].includes(st.kind))return;const g=$('#grid');if(!g||g.querySelector('.addt'))return;
+  const lab={char:'새 캐릭터',pair:'새 페어',npc:'새 NPC'}[st.kind];
+  const ncg=[...g.querySelectorAll('.ncg')].pop();if(ncg){ncg.insertAdjacentHTML('beforeend',`<button class="addt addc" data-a="newk"><div class="av"><span>+</span></div><span>${lab}</span></button>`);return}
+  const alb=g.classList.contains('v-album')?g:[...g.querySelectorAll('.v-album')].pop();if(alb){alb.insertAdjacentHTML('beforeend',`<button class="addt adda" data-a="newk"><span class="addi">+</span><span class="addl">${lab}</span></button>`);return}
+  const rows=[...g.querySelectorAll('.drow')].pop();if(rows){rows.insertAdjacentHTML('afterend',`<button class="addt drow addr" data-a="newk"><span class="dini">+</span><span class="dtx"><b>${lab}</b></span></button>`);return}
+  const cols=[...g.querySelectorAll('.mcol')];if(cols.length){const c=cols.reduce((a,b)=>b.offsetHeight<a.offsetHeight?b:a);c.insertAdjacentHTML('beforeend',`<button class="addt addk" data-a="newk">+ ${lab}</button>`)}}
 /* ---------- 목록에서 길게 눌러 메뉴 ---------- */
 const LPSEL='#grid [data-open],#grid [data-log],#grid [data-sr]';
 let lp=null,lpFired=false;
@@ -1283,8 +1297,8 @@ document.addEventListener('click',e=>{
       if(st.kind==='log'){$('#drawer').classList.remove('open');loadLogs().then(L=>L.newLog()).catch(()=>toast('로그를 불러오지 못했어요'));break}
       sheet(`<h2>새로 만들기</h2><div class="bgrid"><button data-k="char"><b>캐릭터</b><small>한 사람의 페이지</small></button><button data-k="pair"><b>페어</b><small>두 사람의 페이지</small></button><button data-k="log"><b>로그</b><small>채팅 로그 한 편</small></button></div>`,e2=>{const k=(e2.target.closest('[data-k]')||{}).dataset?.k;if(!k)return;
       if(k==='log'){closeSheet();loadLogs().then(L=>L.newLog()).catch(()=>toast('로그를 불러오지 못했어요'));return}
-      const tps=store.templates.filter(t=>t.kind===k);if(!tps.length){closeSheet();newFrom(k,null);return}
-      sheet(`<h2>무엇으로 시작할까요?</h2><div class="sh-l"><button data-t="">빈 페이지</button>${tps.map(t=>`<button data-t="${esc(t.id)}">${esc(t.name)}<small>템플릿 · ${t.tabs.reduce((a,x)=>a+x.blocks.length,0)}블록</small></button>`).join('')}</div>`,e3=>{const b3=e3.target.closest('[data-t]');if(!b3)return;closeSheet();newFrom(k,store.templates.find(t=>t.id===b3.dataset.t)||null)})});break;
+      startNew(k)});break;
+    case 'newk':if(st.kind==='npc'){prompt2('새 NPC 이름','',n=>{const it=mkNpc(n);if(st.folder)it.folders.push(st.folder);save();render();npcSheet(it.id,true)})}else startNew(st.kind);break;
     case 'tpls':tplManage();break;
     case 'close':closePage();break;
     case 'edit':startEdit();break;
@@ -1455,7 +1469,7 @@ window.addEventListener('online',()=>syncSoon());
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=80';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=81';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
