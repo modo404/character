@@ -64,7 +64,7 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .drow{display:flex;align-items:center;gap:14px;width:100%;border:0;background:none;padding:7px 26px 7px 0;text-align:left;border-bottom:1px solid var(--line)}
 .dini{width:22px;flex:none;color:var(--mute);font-size:15px;text-align:center}
 .dtx{display:flex;flex-direction:column;gap:0;flex:1;min-width:0}.dtx small{line-height:1.35}
-.dtx b{font-size:15px;display:flex;align-items:center;gap:6px}
+.dtx b{font-size:14px;display:flex;align-items:center;gap:6px}
 .dtx em{font-style:normal;font-size:10.5px;font-weight:500;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:0 5px}
 .dtx small{font-size:12.5px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .jump{position:fixed;right:4px;top:50%;transform:translateY(-50%);z-index:5;display:flex;flex-direction:column}
@@ -393,7 +393,7 @@ body.selon .ncg [data-open]::after{left:auto;right:calc(50% - 32px);top:0}
 .npr{display:flex;gap:6px;margin-bottom:6px}.npr .in{height:38px;font-size:14px}.npr .in:first-child{flex:0 0 32%}
 .npr .x{flex:none}
 .nrow .av{width:30px;height:30px;font-size:12px}
-.nrow .dtx b{font-size:15px}
+.nrow .dtx b{font-size:14px}
 .nrow>small{font-size:12px;color:var(--mute);flex:none}
 body.selon .nrow>small{margin-right:10px}
 .in{width:100%;height:42px;border:1px solid var(--line);border-radius:10px;background:none;padding:0 12px;font-size:15px}
@@ -1382,7 +1382,7 @@ window.addEventListener('online',()=>syncSoon());
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=44';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=45';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();

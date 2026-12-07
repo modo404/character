@@ -226,7 +226,7 @@ const CSS=`
 .lav img{width:100%;height:100%;object-fit:cover}
 .hideimg .lav img{visibility:hidden}
 .ltx{flex:1;display:flex;flex-direction:column;gap:1px}
-.ltx b{font-size:15px;line-height:1.4}
+.ltx b{font-size:14px;line-height:1.4}
 .ltx small{font-size:12px;color:var(--mute);line-height:1.4}
 .ltx .lmemo{color:var(--ink);opacity:.8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
 .lpv{align-items:center;gap:12px;padding:6px 0;border-bottom:0}
