@@ -230,7 +230,11 @@ const CSS=`
 .srow .srt{flex:1;min-width:0;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .srx{width:26px;height:26px;border:0;border-radius:50%;background:var(--soft);color:var(--mute);font-size:15px;padding:0;flex:none}
 .hdl{display:grid;place-items:center;width:36px;height:36px;color:var(--mute);touch-action:none;cursor:grab;flex:none}
-.lsrl{display:flex;flex-wrap:wrap;gap:2px 12px;margin-bottom:4px}
+.lsrl{display:flex;flex-wrap:wrap;gap:2px 12px;flex:1;min-width:0}
+.lsrrow{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.ltr{display:flex;align-items:flex-start;gap:10px}.ltr .lgt{flex:1;min-width:0}.ltr .lfc{padding-top:5px}
+.lfc{display:flex;flex:none}.lfc button{border:0;background:none;padding:0;display:flex}.lfc button+button{margin-left:-6px}.lfc button+button .lav{box-shadow:0 0 0 1.5px var(--bg)}
+.lgsub{margin:3px 0 0;font-size:14px;line-height:1.55;color:var(--mute);white-space:pre-wrap;overflow-wrap:anywhere}
 .lsrl .lnk{font-size:12px;display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
 .lsrl i{width:8px;height:12px;border-radius:1px;display:inline-block}.lsrl span{color:var(--mute)}
 .lsrnav{display:flex;gap:10px;margin:30px 0 0}
@@ -251,13 +255,13 @@ const CSS=`
 .lgbtn{height:36px;padding:0 15px;border-radius:18px;border:1px solid var(--line);background:none;font-size:13px;font-weight:600}
 .lgbtn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .lsv{font-size:11px;color:var(--mute);white-space:nowrap}
-.lghd{padding:4px 24px 18px;border-bottom:1px solid var(--line)}
+.lghd{padding:22px 24px 22px;border-bottom:1px solid var(--line)}
 .lgt{margin:0;font-size:19px;line-height:1.4;font-weight:700;letter-spacing:-.01em;overflow-wrap:anywhere}
 .lgm{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;margin-top:6px;font-size:12px;color:var(--mute)}
 .lgm .lnk{font-size:12px;color:var(--ink)}
 .lgtags{margin:4px 0 0;font-size:12px;color:var(--mute)}
 .lgmemo{margin:12px 0 0;font-size:13px;line-height:1.7;white-space:pre-wrap;background:var(--soft);border-radius:10px;padding:10px 12px}
-.lgbody{padding:16px 24px 0;font-size:calc(var(--lfs,14px) * var(--lfz,1));line-height:var(--llh,1.8);font-family:var(--lff,inherit)}
+.lgbody{padding:22px 24px 0;font-size:calc(var(--lfs,14px) * var(--lfz,1));line-height:var(--llh,1.8);font-family:var(--lff,inherit)}
 .lgbody .ln.n p{font-family:var(--lnf,inherit);font-size:calc(var(--lfs,14px) * var(--lnz,1))}.lgbody .ln .ni{font-family:var(--lnf,inherit)}
 .lkfr{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;margin-left:auto;max-width:72%;scrollbar-width:none}
 .lkfr::-webkit-scrollbar{display:none}
@@ -313,6 +317,7 @@ const CSS=`
 .lsug:empty{display:none}
 .ladd{border:0;background:none;padding:0;font-size:12px;color:var(--ink);text-decoration:underline;text-underline-offset:3px}
 .lged textarea.lgmemo{background:var(--soft);margin-top:12px;padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.7}
+.lged textarea.lgsub{font-size:14px;line-height:1.55;color:var(--mute);margin-top:3px}
 .lged .lgmemo:placeholder-shown{background:none;padding-left:0;padding-right:0}
 .lgtool{display:flex;align-items:center;gap:14px;font-size:12px;color:var(--mute);margin:0 0 8px}
 .lgtool .sp{flex:1}
@@ -422,10 +427,11 @@ async function drawLog(keep){if(!V||V.kind==='s')return;const m=byLog(V.id);if(!
   if(!V.B){V.loading=true;const t=await getBody(m);if(!V||V.id!==id||V.edit)return;V.loading=false;V.text=t;V.B=t==null?null:parse(t);V.missing=t==null;paintLog(m);box.scrollTop=y}
   else V.text=cached.t}
 function paintLog(m){const box=$('#lg'),its=m.refs.map(byId).filter(Boolean);
-  const names=its.map(i=>`<button class="lnk" data-open="${esc(i.id)}">${esc(titleOf(i)||'이름 없음')}</button>`).join('<span>·</span>');
+  const ps=people(its),faces=ps.length?`<span class="lfc">${ps.slice(0,4).map(i=>`<button data-open="${esc(i.id)}" aria-label="${esc(titleOf(i)||'이름 없음')}">${av(i,20)}</button>`).join('')}</span>`:'';
+  const sl=srLine(m);
   const qn=m.quotes.length;if(V.tab==='quote'&&!qn)V.tab='body';
   box.innerHTML=`<div ${lookAttr()}><div class="lgbar"><button class="ib" data-la="back" aria-label="뒤로">${IC.back}</button><span class="sp"></span><button class="lgbtn" data-la="edit">편집</button><button class="ib" data-la="more" aria-label="더 보기">${IC.more}</button></div>
-  <header class="lghd">${srLine(m)}<h1 class="lgt">${esc(m.title||'제목 없는 로그')}</h1>${names?`<div class="lgm">${names}</div>`:''}${m.memo?`<p class="lgmemo">${esc(m.memo)}</p>`:''}</header>
+  <header class="lghd">${sl?`<div class="lsrrow">${sl}${faces}</div><h1 class="lgt">${esc(m.title||'제목 없는 로그')}</h1>`:`<div class="ltr"><h1 class="lgt">${esc(m.title||'제목 없는 로그')}</h1>${faces}</div>`}${m.memo?`<p class="lgsub">${esc(m.memo)}</p>`:''}</header>
   <div class="lgbody" id="lgbody">${bodyHtml(m)}${m.tags.length&&V.tab==='body'?`<p class="lgtail">${esc(m.tags.map(t=>'#'+t).join(' '))}</p>`:''}${V.tab==='body'?srNav(m):''}</div></div>
   ${qn?`<nav class="tabs" id="ltabs" role="tablist"><button role="tab" class="${V.tab==='body'?'on':''}" data-la="tab" data-v="body">본문</button><button role="tab" class="${V.tab==='quote'?'on':''}" data-la="tab" data-v="quote">구절 ${qn}</button></nav>`:''}
   <nav class="tabs" id="lsel" hidden></nav>`;
@@ -505,8 +511,8 @@ async function drawEdit(){const m=byLog(V.id),box=$('#lg'),id=V.id;
   box.innerHTML=`<div class="lgin lged"><div class="lgbar"><button class="ib" data-la="done" aria-label="편집 끝내기">${IC.back}</button><span class="sp"></span><span class="lsv" id="lsv">자동 저장 켜짐</span><button class="lgbtn" data-la="look">모양</button><button class="lgbtn pri" data-la="done">완료</button></div>
   <header class="lghd">
     <textarea class="lgt" data-lf="title" rows="1" maxlength="200" placeholder="제목">${esc(m.title)}</textarea>
-    <div class="lgm" id="lrefs">${refsHtml(m)}</div><div class="lsug" id="lsugw"></div>
-    <textarea class="lgmemo" data-lf="memo" rows="1" placeholder="메모 (선택)">${esc(m.memo)}</textarea>
+    <textarea class="lgsub" data-lf="memo" rows="1" placeholder="부제목 (선택)">${esc(m.memo)}</textarea>
+    <div class="lgm" id="lrefs" style="margin-top:12px">${refsHtml(m)}</div><div class="lsug" id="lsugw"></div>
   </header>
   <div class="lgbody">
     <div class="lgtool"><span id="lcnt">본문을 불러오는 중…</span><span class="sp"></span><button class="ladd" data-la="paste">붙여넣기</button><button class="ladd" data-la="clearraw">비우기</button></div>
