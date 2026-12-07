@@ -540,21 +540,8 @@ function paintLog(m){useLook(m);const box=$('#lg'),its=m.refs.map(byId).filter(B
   box.classList.toggle('exm',!!V.ex);if(V.ex){const t=$('#ltabs');if(t)t.hidden=true;exMark()}else markSel()}
 /* ---------- 이미지로 발췌 ---------- */
 function exStart(ks,quiet){const m=byLog(V.id);if(!V.B||!V.B.length){toast('발췌할 본문이 없어요');return}const y=$('#lg').scrollTop;V.sel=-1;V.tab='body';V.raw=false;V.ex={set:new Set(ks||[]),range:false,a:-1};paintLog(m);$('#lg').scrollTop=y;if(!quiet)toast('발췌할 줄을 눌러 고르세요')}
-/* 길게 눌러 고르고 끌어서 넓히기, 글자를 끌어 고른 뒤 '발췌' */
-let lpx=null;
+/* 글자를 끌어 고른 뒤 '발췌' */
 function exReady(){return V&&V.kind!=='s'&&!V.edit&&V.tab!=='quote'&&!V.raw&&V.B&&V.B.length}
-document.addEventListener('pointerdown',e=>{const ln=e.target.closest('#lgbody .ln');if(!ln||!exReady()||e.button>0||e.target.closest('button,a'))return;
-  const k=+ln.dataset.k;lpx={x:e.clientX,y:e.clientY,k,t:setTimeout(()=>{if(!lpx)return;try{getSelection().removeAllRanges()}catch(_){}navigator.vibrate&&navigator.vibrate(10);
-    if(!V.ex)exStart([k],true);else V.ex.set.add(k);V.ex.drag={a:k,base:new Set(V.ex.set)};V.ex.skip=true;exMark();lpx.on=1},480)}},true);
-document.addEventListener('pointermove',e=>{if(!lpx)return;
-  if(!lpx.on){if(Math.hypot(e.clientX-lpx.x,e.clientY-lpx.y)>9){clearTimeout(lpx.t);lpx=null}return}
-  const d=V&&V.ex&&V.ex.drag;if(!d)return;const el=document.elementFromPoint(e.clientX,e.clientY),ln=el&&el.closest('#lgbody .ln');
-  const box=$('#lg'),r=box.getBoundingClientRect();if(e.clientY<r.top+70)box.scrollTop-=10;if(e.clientY>r.bottom-150)box.scrollTop+=10;
-  if(!ln)return;const k=+ln.dataset.k,[a,b]=d.a<k?[d.a,k]:[k,d.a];const S=new Set(d.base);for(let i=a;i<=b;i++)if(V.B[i]&&V.B[i].t!=='hr')S.add(i);V.ex.set=S;exMark()},true);
-const lpEnd=()=>{if(!lpx)return;clearTimeout(lpx.t);if(lpx.on&&V&&V.ex)V.ex.drag=null;lpx=null};
-document.addEventListener('pointerup',lpEnd,true);document.addEventListener('pointercancel',lpEnd,true);
-document.addEventListener('touchmove',e=>{if(lpx&&lpx.on)e.preventDefault()},{passive:false});
-document.addEventListener('contextmenu',e=>{if(e.target.closest('#lgbody .ln')&&exReady())e.preventDefault()});
 document.addEventListener('selectionchange',()=>{let f=$('#lxfab');const sel=getSelection();
   const ok=exReady()&&!V.ex&&sel&&!sel.isCollapsed&&sel.rangeCount&&$('#lgbody')&&$('#lgbody').contains(sel.getRangeAt(0).commonAncestorContainer);
   if(!ok){if(f)f.hidden=true;return}
@@ -636,7 +623,7 @@ function markSel(){if(!V)return;document.querySelectorAll('#lg .ln.sel').forEach
   if(V.sel<0||!V.B||!V.B[V.sel]){bar.hidden=true;if(tabs)tabs.hidden=false;return}
   const el=$(`#lg .ln[data-k="${V.sel}"]`);el&&el.classList.add('sel');
   const on=m.quotes.some(q=>q.k===V.sel);
-  bar.innerHTML=`<button data-la="qtog" class="on">${on?'구절 해제':'구절로 표시'}</button><button data-la="qcopy">복사</button><button data-la="qclose" aria-label="닫기">×</button>`;
+  bar.innerHTML=`<button data-la="qtog" class="on">${on?'구절 해제':'구절로 표시'}</button><button data-la="qcopy">복사</button><button data-la="qex">발췌</button><button data-la="qclose" aria-label="닫기">×</button>`;
   bar.hidden=false;if(tabs)tabs.hidden=true}
 const SAMPLE=[{t:'n',txt:'창밖으로 빗소리가 낮게 깔렸다. 서윤은 식은 커피잔을 두 손으로 감싼 채 문 쪽을 바라봤다.'},{t:'d',who:'도현',txt:'"아직 안 갔네. 기다린 거야?"',tr:'You\'re still here. Were you waiting?'},{t:'d',who:'서윤',txt:'"응. 우산 없잖아, 너."',tr:'Yeah. You don\'t have an umbrella.'},{t:'p',txt:'*도현은 젖은 머리를 털며 웃었다.* "그럼 같이 쓰고 가자."'},{t:'n',txt:'둘은 한동안 말없이 빗소리만 들었다.'}];
 const SAMPLE_P={'도현':{id:'_s1',kind:'char',name:'도현',color:'#4f6688'},'서윤':{id:'_s2',kind:'char',name:'서윤',color:'#8a5a44'}};
@@ -843,7 +830,7 @@ function onClick(e){
   const lg=e.target.closest('[data-log]');if(lg){openLog(lg.dataset.log,lg.dataset.k!=null?+lg.dataset.k:null,false,lg.dataset.sid||'');return}
   const b=e.target.closest('[data-la]');
   if(!b){if(V&&V.kind!=='s'&&!V.edit&&e.target.closest('#lg')&&!e.target.closest('button,a,input,textarea,select')){const ln=e.target.closest('.ln');
-      if(V.ex){if(V.ex.skip){V.ex.skip=false;return}if(ln)exTap(+ln.dataset.k);return}
+      if(V.ex){if(ln)exTap(+ln.dataset.k);return}
       if(ln&&window.getSelection&&String(getSelection()).length)return; // 글자를 고르는 중이면 그대로
       V.sel=ln&&V.sel!==+ln.dataset.k?+ln.dataset.k:-1;markSel()}
     return}
@@ -852,6 +839,7 @@ function onClick(e){
     case 'fclear':U.ref='';U.tag='';U.nos=0;saveU();render();break;
     case 'lv':U.lv=b.dataset.v;saveU();render();break;
     case 'back':goBack();break;
+    case 'qex':exStart([V.sel],true);toast('더 넣을 줄을 눌러 고르세요');break;
     case 'exend':exEnd();break;
     case 'exclr':V.ex.set.clear();V.ex.a=-1;exMark();break;
     case 'exmode':V.ex.range=!!b.dataset.v;V.ex.a=-1;exMark();break;
