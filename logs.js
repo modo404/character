@@ -24,8 +24,18 @@ function normM(m){m=m||{};return {id:str(m.id)||uid(),title:str(m.title).slice(0
 let L=[];try{L=arr(JSON.parse(localStorage.getItem(LKEY)||'[]')).map(normM)}catch(e){}
 let U={sort:'date',ls:'pre',lv:'list',ref:'',tag:'',notr:false};try{Object.assign(U,JSON.parse(localStorage.getItem(LUI)||'{}'))}catch(e){}
 /* 보기 설정 (이 기기에 저장) */
-const LOOK0={fs:'m',lh:'m',gap:'m',sw:'m',nar:'mute',dlg:'face',wc:'off',trs:'s',q:'keep',trp:'none',sep:'colon'};
-const LOOKS=[['#','모양'],
+const LOOK0={ff:'base',nf:'same',fs:'m',lh:'m',gap:'m',sw:'m',nar:'mute',dlg:'face',wc:'off',trs:'s',q:'keep',trp:'none',sep:'colon'};
+/* 서체: [키, 이름, font-family, 불러올 곳(구글 글꼴 이름·굵기 또는 'pret'), 크기 배율] */
+const FONTS=[['base','기본','inherit',''],['pret','프리텐다드',"'Pretendard Variable',Pretendard,sans-serif",'pret'],
+  ['noto','본고딕',"'Noto Sans KR',sans-serif",'Noto+Sans+KR:wght@400;700'],['plex','IBM 플렉스',"'IBM Plex Sans KR',sans-serif",'IBM+Plex+Sans+KR:wght@400;700'],
+  ['gdd','고운돋움',"'Gowun Dodum',sans-serif",'Gowun+Dodum'],['gbt','고운바탕',"'Gowun Batang',serif",'Gowun+Batang:wght@400;700'],
+  ['nmj','나눔명조',"'Nanum Myeongjo',serif",'Nanum+Myeongjo:wght@400;700'],['nsf','본명조',"'Noto Serif KR',serif",'Noto+Serif+KR:wght@400;700'],
+  ['hah','함렛',"Hahmlet,serif",'Hahmlet:wght@400;700'],['gaegu','개구',"Gaegu,cursive",'Gaegu:wght@400;700',1.12],['pen','나눔펜',"'Nanum Pen Script',cursive",'Nanum+Pen+Script',1.32]];
+const fontOf=k=>FONTS.find(f=>f[0]===k)||FONTS[0];
+const FLOAD=new Set();
+function fontLink(href){if(FLOAD.has(href))return;FLOAD.add(href);const l=document.createElement('link');l.rel='stylesheet';l.href=href;document.head.appendChild(l)}
+function ensureFont(k){const f=fontOf(k)[3];if(!f)return;fontLink(f==='pret'?'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css':'https://fonts.googleapis.com/css2?family='+f+'&display=swap')}
+const LOOKS=[['#','서체'],['ff','본문',FONTS.map(f=>[f[0],f[1]])],['nf','나레이션',[['same','본문과 같게'],...FONTS.map(f=>[f[0],f[1]])]],['#','모양'],
   ['fs','글자 크기',[['s','작게'],['m','보통'],['l','크게']]],
   ['lh','줄 간격',[['s','좁게'],['m','보통'],['l','넓게']]],
   ['gap','문단 사이',[['s','좁게'],['m','보통'],['l','넓게']]],
@@ -43,7 +53,7 @@ const FS={s:13,m:14,l:15.5},LH={s:1.6,m:1.8,l:2.05},GAP={s:0,m:6,l:14},SW={s:6,m
 const QW={none:['',''],curly:['“','”'],kagi:['「','」'],dkagi:['『','』']};
 const qx=t=>{const w=QW[U.look.q];return w?str(t).replace(/["“”]([^"“”\n]*)["“”]/g,(_,x)=>w[0]+x+w[1]):str(t)};
 const trx=t=>U.look.trp==='paren'?'('+t+')':t;
-function lookAttr(){const k=U.look;return `class="lgin lk-nar-${k.nar} lk-dlg-${k.dlg} lk-wc-${k.wc} lk-tr-${k.trs} lk-sep-${k.sep}" style="--lfs:${FS[k.fs]||14}px;--llh:${LH[k.lh]||1.8};--lgap:${GAP[k.gap]??6}px;--lsw:${SW[k.sw]??18}px"`}
+function lookAttr(){const k=U.look,bf=fontOf(k.ff),nf=k.nf==='same'?bf:fontOf(k.nf);ensureFont(bf[0]);ensureFont(nf[0]);return `class="lgin lk-nar-${k.nar} lk-dlg-${k.dlg} lk-wc-${k.wc} lk-tr-${k.trs} lk-sep-${k.sep}" style="--lfs:${FS[k.fs]||14}px;--llh:${LH[k.lh]||1.8};--lgap:${GAP[k.gap]??6}px;--lsw:${SW[k.sw]??18}px;--lff:${bf[2].replace(/"/g,"'")};--lfz:${bf[4]||1};--lnf:${nf[2]};--lnz:${nf[4]||1}"`}
 let S={uid:'',dirty:{},bdirty:{},gone:{},parts:{},up:{}};try{Object.assign(S,JSON.parse(localStorage.getItem(LSK)||'{}'))}catch(e){}
 const saveU=()=>{try{localStorage.setItem(LUI,JSON.stringify(U))}catch(e){}};
 const saveS=()=>{try{localStorage.setItem(LSK,JSON.stringify(S))}catch(e){}};
@@ -241,7 +251,12 @@ const CSS=`
 .lgm .lnk{font-size:12px;color:var(--ink)}
 .lgtags{margin:4px 0 0;font-size:12px;color:var(--mute)}
 .lgmemo{margin:12px 0 0;font-size:13px;line-height:1.7;white-space:pre-wrap;background:var(--soft);border-radius:10px;padding:10px 12px}
-.lgbody{padding:16px 24px 0;font-size:var(--lfs,14px);line-height:var(--llh,1.8)}
+.lgbody{padding:16px 24px 0;font-size:calc(var(--lfs,14px) * var(--lfz,1));line-height:var(--llh,1.8);font-family:var(--lff,inherit)}
+.lgbody .ln.n p{font-family:var(--lnf,inherit);font-size:calc(var(--lfs,14px) * var(--lnz,1))}.lgbody .ln .ni{font-family:var(--lnf,inherit)}
+.lkfr{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;margin-left:auto;max-width:72%;scrollbar-width:none}
+.lkfr::-webkit-scrollbar{display:none}
+.lkfr button{flex:none;height:32px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:none;font-size:14px;color:var(--ink);white-space:nowrap}
+.lkfr button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .lgbody .none{padding:40px 0;text-align:center;color:var(--mute);font-size:13px}
 .ln{position:relative;margin:0 -10px;padding:5px 10px;border-radius:10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .ln+.ln{margin-top:var(--lgap,6px)}
@@ -433,11 +448,14 @@ const SAMPLE=[{t:'n',txt:'피트 레인에 엔진 소리가 길게 깔렸다.'},
 function lookSheet(){const m=V&&byLog(V.id);
   const pv=()=>{const src=V.edit&&V.text?parse(V.text):V.B,B=src&&src.length?src.slice(0,8):SAMPLE,save=V.B;if(V)V.B=B;const keep={tab:V.tab,raw:V.raw};V.tab='body';V.raw=false;
     const h=`<div ${lookAttr()}><div class="lgbody">${bodyHtml(m||normM({}))}</div></div>`;V.B=save;V.tab=keep.tab;V.raw=keep.raw;return h};
-  const rows=()=>LOOKS.map(([k,l,opts])=>k==='#'?`<div class="lkh">${l}</div>`:`<div class="lkrow"><span>${l}</span><div class="seg">${opts.map(([v,t])=>`<button class="${U.look[k]===v?'on':''}" data-ls="${k}" data-v="${v}">${t}</button>`).join('')}</div></div>`).join('');
+  FONTS.forEach(f=>ensureFont(f[0]));
+  const fam=v=>v==='same'?'inherit':fontOf(v)[2];
+  const rows=()=>LOOKS.map(([k,l,opts])=>k==='#'?`<div class="lkh">${l}</div>`:(k==='ff'||k==='nf')?`<div class="lkrow"><span>${l}</span><div class="lkfr">${opts.map(([v,t])=>`<button class="${U.look[k]===v?'on':''}" data-ls="${k}" data-v="${v}" style="font-family:${fam(v)}">${t}</button>`).join('')}</div></div>`:`<div class="lkrow"><span>${l}</span><div class="seg">${opts.map(([v,t])=>`<button class="${U.look[k]===v?'on':''}" data-ls="${k}" data-v="${v}">${t}</button>`).join('')}</div></div>`).join('');
   const upd=()=>{const box=$('#lkpv');if(box){const y=box.scrollTop;box.innerHTML=pv();box.scrollTop=y}
     document.querySelectorAll('#sheet [data-ls]').forEach(b=>b.classList.toggle('on',U.look[b.dataset.ls]===b.dataset.v))};
   sheet(`<div class="lktop"><h2>보기 설정</h2><div class="lkpv" id="lkpv">${pv()}</div></div>${rows()}<p class="hint">이 기기의 모든 로그에 똑같이 적용돼요. 원문은 그대로 두고 보이는 모양만 바뀌어요.</p><div class="btns"><button class="btn" data-c="reset">처음대로</button><button class="btn pri" data-c="no">닫기</button></div>`,
     e=>{const b=e.target.closest('[data-ls]');if(b){U.look[b.dataset.ls]=b.dataset.v;saveU();apply();upd();return}const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no')closeSheet();if(c==='reset'){U.look=Object.assign({},LOOK0);saveU();apply();upd()}});
+  document.querySelectorAll('#sheet .lkfr').forEach(r=>{const b=r.querySelector('.on');if(b)r.scrollLeft=b.offsetLeft-r.offsetLeft-12});
   const apply=()=>{const g=$('#lg .lgin');if(!g||!V||V.edit)return;const y=$('#lg').scrollTop;paintLog(m);$('#lg').scrollTop=y};
 }
 function moreSheet(){const m=byLog(V.id);
