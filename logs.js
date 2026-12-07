@@ -19,7 +19,7 @@ const normQ=q=>({id:str(q.id)||uid(),k:Number.isFinite(+q.k)?+q.k:-1,n:Math.max(
 function normM(m){m=m||{};return {id:str(m.id)||uid(),title:str(m.title).slice(0,200),date:okDate(str(m.date)),
   tags:[...new Set(arr(m.tags).map(str).filter(Boolean))].slice(0,30),memo:str(m.memo).slice(0,4000),
   refs:[...new Set(arr(m.refs).map(str).filter(Boolean))],quotes:arr(m.quotes).filter(q=>q&&q.t).map(normQ),
-  pre:m.pre==null?undefined:str(m.pre).slice(0,200),right:str(m.right).slice(0,60),preset:str(m.preset).slice(0,40),alias:Object.fromEntries(Object.entries(m.alias&&typeof m.alias==='object'?m.alias:{}).filter(([a,b])=>a&&b).slice(0,60).map(([a,b])=>[str(a).slice(0,60),str(b).slice(0,60)])),len:+m.len||0,parts:+m.parts||0,bupd:+m.bupd||0,created:+m.created||Date.now(),updated:+m.updated||Date.now()}}
+  pre:m.pre==null?undefined:str(m.pre).slice(0,200),right:str(m.right).slice(0,60),preset:str(m.preset).slice(0,40),alias:Object.fromEntries(Object.entries(m.alias&&typeof m.alias==='object'?m.alias:{}).filter(([a,b])=>a&&b).slice(0,60).map(([a,b])=>[str(a).slice(0,60),str(b).slice(0,60)])),len:+m.len||0,parts:+m.parts||0,star:!!m.star,starAt:+m.starAt||0,bupd:+m.bupd||0,created:+m.created||Date.now(),updated:+m.updated||Date.now()}}
 
 let L=[];try{L=arr(JSON.parse(localStorage.getItem(LKEY)||'[]')).map(normM)}catch(e){}
 let U={sort:'date',ls:'pre',lv:'list',ref:'',tag:'',notr:false};try{Object.assign(U,JSON.parse(localStorage.getItem(LUI)||'{}'))}catch(e){}
@@ -306,6 +306,9 @@ button.srcov{cursor:pointer}.srcp{position:absolute;inset:auto 0 6px;text-align:
 .lxtx{display:flex;gap:6px;margin-top:8px}.lxtx .in{height:36px;font-size:13px;flex:1;min-width:0}
 .lxpv{width:100%;border-radius:10px;border:1px solid var(--line);display:block}
 .lav.lpic{cursor:zoom-in}
+.bmsw{display:flex;gap:16px;margin:2px 0 8px;border-bottom:1px solid var(--line);column-span:all}.bmsw button{border:0;background:none;padding:8px 0;font-size:13px;color:var(--mute);border-bottom:1.5px solid transparent;margin-bottom:-1px}.bmsw button.on{color:var(--ink);font-weight:600;border-bottom-color:var(--ink)}.bmsw em{font-style:normal;font-size:11px;color:var(--mute);font-weight:400}
+.bmrow .ltx b{font-size:14px}.bmst{flex:none;color:var(--ink);font-size:13px}
+.lstar{font-size:18px;color:var(--mute)}.lstar.act{color:var(--ink)}
 .srtx{flex:1;min-width:0}
 .srmemo{margin:8px 0 0;font-size:13px;line-height:1.6;opacity:.8;white-space:pre-wrap}
 .sract{display:flex;gap:8px;padding:12px 24px calc(14px + var(--sb));position:sticky;bottom:0;background:color-mix(in srgb,var(--bg) 94%,transparent)}.sract .lgbtn{flex:1;height:42px;border-radius:21px;font-size:14px}
@@ -479,7 +482,7 @@ const gkey=m=>pairInfo(m.refs).key;
 function bigAv(its){its=people(its);if(!its.length)return `<span class="lbig"><i class="lav" style="width:38px;height:38px;${paint('')}"></i></span>`;
   if(its.length===1)return `<span class="lbig">${av(its[0],38)}</span>`;
   return `<span class="lbig two">${av(its[0],28)}${av(its[1],28)}</span>`}
-function rowHtml(m,no){const vp=viaPair(m.refs),its=m.refs.filter(r=>!vp.has(r)).map(byId).filter(Boolean),tit=esc(m.title||'제목 없는 로그'),q=m.quotes.length?`북마크 ${m.quotes.length}`:'';
+function rowHtml(m,no){const vp=viaPair(m.refs),its=m.refs.filter(r=>!vp.has(r)).map(byId).filter(Boolean),tit=esc(m.title||'제목 없는 로그'),q=m.quotes.length?`밑줄 ${m.quotes.length}`:'';
   const line=m.pre?esc(qx(m.pre)):m.memo?esc(m.memo):m.tags.length?esc(m.tags.map(t=>'#'+t).join(' ')):'';
   if(false){const meta=[its.map(i=>titleOf(i)||'이름 없음').join(' · '),m.tags.map(t=>'#'+t).join(' '),q].filter(Boolean).join(' · ');
     return `<button class="lrow lnum" data-log="${esc(m.id)}"><span class="lno">${String(no).padStart(2,'0')}</span><span class="ltx"><b>${tit}</b>${m.pre||m.memo?`<small class="lpre2">${esc(qx(m.pre||m.memo))}</small>`:''}${meta?`<small>${esc(meta)}</small>`:''}</span></button>`}
@@ -505,7 +508,10 @@ function render(){ensureUI();LK=U.look;
   const qs=qv?list.flatMap(m=>m.quotes.slice().sort((a,b)=>a.k-b.k).map(q=>({m,q}))):[];
   $('#r2').innerHTML=`<select id="lsort" aria-label="정렬">${[['date','등록순'],['upd','최근 수정순'],['name','제목순'],['group','페어별']].map(([k,l])=>`<option value="${k}" ${U.sort===k?'selected':''}>${l}</option>`).join('')}</select><span class="sp2"></span>${seg}`;
   const g=$('#grid');g.className='grid lgrid';$('#jump').hidden=true;
-  if(qv)g.innerHTML=qs.length?qs.map(({m,q})=>`<button class="qcard" data-log="${esc(m.id)}" data-k="${q.k}"><p>${esc(q.t)}</p><small>${esc(m.title||'제목 없는 로그')}</small></button>`).join(''):`<div class="empty">${L.some(m=>m.quotes.length)?'찾는 북마크가 없어요.':'아직 북마크가 없어요.<br>로그를 읽다가 문단을 누르면 북마크할 수 있어요.'}</div>`;
+  if(qv){const hl=U.bm==='hl',st=list.filter(m=>m.star).sort((a,b)=>(b.starAt||b.updated)-(a.starAt||a.updated));
+    const sw=`<div class="bmsw"><button class="${hl?'':'on'}" data-la="bm" data-v="">북마크한 로그 <em>${L.filter(m=>m.star).length}</em></button><button class="${hl?'on':''}" data-la="bm" data-v="hl">밑줄 <em>${L.reduce((a,m)=>a+m.quotes.length,0)}</em></button></div>`;
+    if(hl)g.innerHTML=sw+(qs.length?qs.map(({m,q})=>`<button class="qcard" data-log="${esc(m.id)}" data-k="${q.k}"><p>${esc(q.t)}</p><small>${esc(m.title||'제목 없는 로그')}</small></button>`).join(''):`<div class="empty">${L.some(m=>m.quotes.length)?'찾는 밑줄이 없어요.':'아직 밑줄이 없어요.<br>로그를 읽다가 문단을 누르면 밑줄을 그을 수 있어요.'}</div>`);
+    else g.innerHTML=sw+(st.length?st.map(m=>{const P=pairInfo(m.refs),x=SR.find(z=>z.logs.includes(m.id));return `<button class="lrow bmrow" data-log="${esc(m.id)}"><span class="ltx"><b>${esc(m.title||'제목 없는 로그')}</b><small>${esc([m.refs.length?P.lab:'',x?`${x.title||'제목 없는 시리즈'} · ${srLogs(x).indexOf(m.id)+1}화`:''].filter(Boolean).join(' · '))}</small></span><span class="bmst" aria-hidden="true">★</span></button>`}).join(''):`<div class="empty">${L.some(m=>m.star)?'찾는 로그가 없어요.':'아직 북마크한 로그가 없어요.<br>로그 위쪽 ☆나 ⋯ 메뉴에서 북마크할 수 있어요.'}</div>`)}
   else g.innerHTML=list.length?listHtml(list):`<div class="empty">${L.length?'찾는 로그가 없어요.':'아직 로그가 없어요.<br>+ 버튼으로 채팅 로그를 붙여 넣어 보세요.'}</div>`;
   renderDrawer();backfillPre()}
 function shelfHtml(xs){
@@ -568,10 +574,10 @@ function paintLog(m){useLook(m);const box=$('#lg'),its=m.refs.map(byId).filter(B
   const ps=people(its),faces=ps.length?`<span class="lfc">${ps.slice(0,4).map(i=>`<button data-open="${esc(i.id)}" aria-label="${esc(titleOf(i)||'이름 없음')}">${av(i,20)}</button>`).join('')}</span>`:'';
   const sl=srLine(m);
   const qn=m.quotes.length;if(V.tab==='quote'&&!qn)V.tab='body';
-  box.innerHTML=`<div ${lookAttr()}><div class="lgbar vb"><button class="ib" data-la="back" aria-label="뒤로">${IC.back}</button><span class="sp lbt">${barTitle(m)}</span><button class="ib" data-la="more" aria-label="더 보기">${IC.more}</button></div>
+  box.innerHTML=`<div ${lookAttr()}><div class="lgbar vb"><button class="ib" data-la="back" aria-label="뒤로">${IC.back}</button><span class="sp lbt">${barTitle(m)}</span><button class="ib lstar ${m.star?'act':''}" data-la="star" aria-label="${m.star?'북마크 빼기':'북마크'}" aria-pressed="${!!m.star}">${m.star?'★':'☆'}</button><button class="ib" data-la="more" aria-label="더 보기">${IC.more}</button></div>
   <header class="lghd">${sl?`<div class="lsrrow">${sl}${faces}</div><h1 class="lgt">${esc(m.title||'제목 없는 로그')}</h1>`:`<div class="ltr"><h1 class="lgt">${esc(m.title||'제목 없는 로그')}</h1>${faces}</div>`}${m.memo?`<p class="lgsub">${esc(m.memo)}</p>`:''}</header>
   <div class="lgbody" id="lgbody">${bodyHtml(m)}${m.tags.length&&V.tab==='body'?`<p class="lgtail">${esc(m.tags.map(t=>'#'+t).join(' '))}</p>`:''}${V.tab==='body'?srNav(m):''}</div></div>
-  ${qn?`<nav class="tabs" id="ltabs" role="tablist"><button role="tab" class="${V.tab==='body'?'on':''}" data-la="tab" data-v="body">본문</button><button role="tab" class="${V.tab==='quote'?'on':''}" data-la="tab" data-v="quote">북마크 ${qn}</button></nav>`:''}
+  ${qn?`<nav class="tabs" id="ltabs" role="tablist"><button role="tab" class="${V.tab==='body'?'on':''}" data-la="tab" data-v="body">본문</button><button role="tab" class="${V.tab==='quote'?'on':''}" data-la="tab" data-v="quote">밑줄 ${qn}</button></nav>`:''}
   <nav class="tabs" id="lsel" hidden></nav>${V.ex?'<nav class="lxbar" id="lxbar"></nav>':''}`;
   box.classList.toggle('exm',!!V.ex);qMark();requestAnimationFrame(barMark);window.markCur&&markCur();if(V.ex){const t=$('#ltabs');if(t)t.hidden=true;exMark()}else markSel()}
 function qMark(){document.querySelectorAll('#lg .ln.q').forEach(el=>{const pv=el.previousElementSibling,nx=el.nextElementSibling,pOn=pv&&pv.classList.contains('q'),nOn=nx&&nx.classList.contains('q'),r=el.getBoundingClientRect();
@@ -692,7 +698,7 @@ function srNav(m){const x=V.sid&&bySr(V.sid);if(!x)return '';const ls=srLogs(x),
   const pv=byLog(ls[i-1]),nx=byLog(ls[i+1]);if(!pv&&!nx)return '';
   return `<div class="lsrnav">${pv?`<button data-la="sgo" data-v="${esc(pv.id)}"><small>← ${i}화</small><b>${esc(pv.title||'제목 없는 로그')}</b></button>`:'<span></span>'}${nx?`<button class="nx" data-la="sgo" data-v="${esc(nx.id)}"><small>${i+2}화 →</small><b>${esc(nx.title||'제목 없는 로그')}</b></button>`:`<button class="nx end" data-la="opensr" data-v="${esc(x.id)}"><small>마지막 화</small><b>목차로</b></button>`}</div>`}
 function bodyHtml(m){
-  if(V.tab==='quote')return m.quotes.slice().sort((a,b)=>a.k-b.k).map(q=>`<button class="qcard" data-la="lq" data-v="${q.k}"><p>${esc(q.t)}</p>${q.k<0?'<small>본문을 고치면서 자리를 잃은 북마크예요</small>':''}</button>`).join('');
+  if(V.tab==='quote')return m.quotes.slice().sort((a,b)=>a.k-b.k).map(q=>`<button class="qcard" data-la="lq" data-v="${q.k}"><p>${esc(q.t)}</p>${q.k<0?'<small>본문을 고치면서 자리를 잃은 밑줄이에요</small>':''}</button>`).join('');
   if(!V.B)return `<div class="none">${V.missing?'이 기기에 본문이 없어요. 로그인하고 인터넷에 연결되면 불러와요.':'본문을 불러오는 중…'}</div>`;
   if(!V.B.length)return `<div class="none">본문이 비어 있어요. ⋯ 메뉴의 편집으로 로그를 붙여 넣어 보세요.</div>`;
   if(V.raw)return `<pre class="lgpre">${esc(V.text||'')}</pre>`;
@@ -713,7 +719,7 @@ function markSel(){if(!V)return;
   if(V.sel<0||!V.B||!V.ss||!V.ss.size){V.sel=-1;V.ss=null;V.sr=false;runMark(new Set(),'sel');bar.hidden=true;if(tabs)tabs.hidden=false;return}
   runMark(V.ss,'sel');
   const qs=new Set(m.quotes.flatMap(q=>q.k<0?[]:Array.from({length:q.n||1},(_,i)=>q.k+i))),on=[...V.ss].every(k=>qs.has(k));
-  bar.innerHTML=`<button data-la="qtog" class="on">${on?'북마크 해제':'북마크'}</button><button data-la="qcopy">복사</button><button data-la="qex">발췌</button><button data-la="qclose" aria-label="닫기">×</button>`;
+  bar.innerHTML=`<button data-la="qtog" class="on">${on?'밑줄 지우기':'밑줄'}</button><button data-la="qcopy">복사</button><button data-la="qex">발췌</button><button data-la="qclose" aria-label="닫기">×</button>`;
   bar.hidden=false;if(tabs)tabs.hidden=true}
 function rangeTap(set,k,anc){const ks=[...set].sort((a,b)=>a-b);if(!ks.length)return new Set([k]);let lo=ks[0],hi=ks[ks.length-1];
   if(k<lo)lo=k;else if(k>hi)hi=k;else if(lo===hi)return new Set();else if(k===lo)lo++;else if(k===hi)hi--;else{if(anc!=null&&anc<=lo)hi=k;else lo=k}
@@ -778,7 +784,7 @@ function moreSheet(){const m=byLog(V.id);
     if(c==='right'){rightSheet(m);return}
     if(c==='series'){srPickSheet(m);return}
     if(c==='raw'){V.raw=!V.raw;V.tab='body';paintLog(m);return}
-    if(c==='del'){ask(`‘${esc(m.title||'제목 없는 로그')}’를 지울까요?`,'지우기',()=>{const id=m.id;closeAll();delLog(id);if(st.kind==='log')render();if(pg&&!pg.edit)drawPage(true);toast('지웠어요')},'본문과 북마크도 함께 지워지고, 되돌릴 수 없어요.');return}
+    if(c==='del'){ask(`‘${esc(m.title||'제목 없는 로그')}’를 지울까요?`,'지우기',()=>{const id=m.id;closeAll();delLog(id);if(st.kind==='log')render();if(pg&&!pg.edit)drawPage(true);toast('지웠어요')},'본문과 밑줄도 함께 지워지고, 되돌릴 수 없어요.');return}
     const t=V.text!=null?V.text:await getBody(m);if(t==null){toast('본문을 아직 불러오지 못했어요');return}
     if(c==='cpraw')copy(t);
     if(c==='cpclean')copy(cleanText(parse(t)));
@@ -868,7 +874,7 @@ function drawSeries(keep){const x=bySr(V.sid),box=$('#lg');if(!x){closeAll(true)
   const long=x.memo&&(x.memo.length>110||x.memo.split('\n').length>3);
   const order=ls.map((id,i)=>[id,i]);if(desc)order.reverse();
   box.innerHTML=`<div class="lgin srv"><div class="lgbar vb"><button class="ib" data-la="back" aria-label="뒤로">${IC.back}</button><span class="sp lbt"><b>${esc(x.title||'제목 없는 시리즈')}</b></span><button class="ib" data-la="more" aria-label="더 보기">${IC.more}</button></div>
-  <header class="lghd srhd nob">${srCov(x)}<div class="srtx">${srKind(x)?`<div class="srkind">${esc(srKind(x))}</div>`:''}<h1 class="lgt">${esc(x.title||'제목 없는 시리즈')}</h1><div class="lgm">${nm}${nm?'<span>·</span>':''}<span>${ls.length}화${q?' · 북마크 '+q:''}</span></div></div></header>
+  <header class="lghd srhd nob">${srCov(x)}<div class="srtx">${srKind(x)?`<div class="srkind">${esc(srKind(x))}</div>`:''}<h1 class="lgt">${esc(x.title||'제목 없는 시리즈')}</h1><div class="lgm">${nm}${nm?'<span>·</span>':''}<span>${ls.length}화${q?' · 밑줄 '+q:''}</span></div></div></header>
   ${x.memo?`<div class="srintro"><p class="srmemo ${long&&!V.mx?'cl':''}">${esc(x.memo)}</p>${long?`<button class="srmore" data-la="memox">${V.mx?'접기':'더 보기'}</button>`:''}</div>`:''}
   ${ls.length?`<div class="srsort"><span>총 ${ls.length}화</span><span class="sp"></span><button class="${desc?'':'on'}" data-la="srord" data-v="">1화부터</button><span>·</span><button class="${desc?'on':''}" data-la="srord" data-v="1">최신화부터</button></div>`:''}
   <div class="lgbody srls">${ls.length?order.map(([id,i])=>{const m=byLog(id);return `<button class="lrow lnum" data-log="${esc(id)}" data-sid="${esc(x.id)}"><span class="lno">${String(i+1).padStart(2,'0')}</span><span class="ltx"><b>${esc(m.title||'제목 없는 로그')}</b>${m.pre||m.memo?`<small class="lpre1">${esc(qx(m.pre||m.memo))}</small>`:''}</span>${id===x.last?'<span class="rdot" aria-label="마지막으로 읽은 화"></span>':''}</button>`}).join(''):`<div class="none">아직 꽂힌 로그가 없어요.<br><button class="ladd" data-la="sradd" style="margin-top:10px">+ 로그 넣기</button></div>`}</div>
@@ -941,6 +947,8 @@ function onClick(e){
     case 'exclr':V.ex.set.clear();V.ex.a=-1;exMark();break;
     case 'exmode':V.ex.range=!!b.dataset.v;V.ex.a=-1;exMark();break;
     case 'exmake':exMake();break;
+    case 'bm':U.bm=b.dataset.v;saveU();render();break;
+    case 'star':{const m=byLog(V.id);m.star=!m.star;m.starAt=Date.now();touch(m);paintLog(m);toast(m.star?'북마크했어요':'북마크를 뺐어요');break}
     case 'memox':V.mx=!V.mx;drawSeries(true);break;
     case 'srord':U.srdesc=!!b.dataset.v;saveU();drawSeries(true);break;
     case 'srimg':{const x=bySr(V.sid);if(!x)break;if(x.img){sheet(`<h2>표지 사진</h2><div class="sh-l"><button data-c="ch">사진 바꾸기</button><button data-c="rm" class="warn">사진 빼고 색으로</button></div>`,e2=>{const c=(e2.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;closeSheet();if(c==='ch')srPick(x);if(c==='rm'){x.img='';touchSr(x);drawSeries(true)}});break}srPick(x);break}
@@ -960,11 +968,11 @@ function onClick(e){
     case 'ev':setEv(b.dataset.v);break;
     case 'ren':renameSheet(b.dataset.v);break;
     case 'tab':V.tab=b.dataset.v;V.sel=-1;paintLog(m);$('#lg').scrollTop=0;break;
-    case 'lq':{const k=+b.dataset.v;if(k<0){toast('본문에서 이 북마크를 찾지 못했어요');break}V.tab='body';V.sel=-1;paintLog(m);scrollK(k);break}
+    case 'lq':{const k=+b.dataset.v;if(k<0){toast('본문에서 이 밑줄을 찾지 못했어요');break}V.tab='body';V.sel=-1;paintLog(m);scrollK(k);break}
     case 'qtog':{const ks=selKeys(),inQ=q=>q.k>=0&&ks.some(k=>k>=q.k&&k<q.k+(q.n||1));
       const qs=new Set(m.quotes.flatMap(q=>q.k<0?[]:Array.from({length:q.n||1},(_,i)=>q.k+i)));
-      if(ks.every(k=>qs.has(k))){m.quotes=m.quotes.filter(q=>!inQ(q));toast('북마크를 풀었어요')}
-      else{m.quotes=m.quotes.filter(q=>!inQ(q));selRuns().forEach(r=>m.quotes.push(normQ({k:r[0],n:r.length,h:plain(V.B[r[0]]),t:r.map(i=>plain(V.B[i])).join('\n')})));toast('북마크했어요')}
+      if(ks.every(k=>qs.has(k))){m.quotes=m.quotes.filter(q=>!inQ(q));toast('밑줄을 지웠어요')}
+      else{m.quotes=m.quotes.filter(q=>!inQ(q));selRuns().forEach(r=>m.quotes.push(normQ({k:r[0],n:r.length,h:plain(V.B[r[0]]),t:r.map(i=>plain(V.B[i])).join('\n')})));toast('밑줄을 그었어요')}
       touch(m);V.sel=-1;const y=$('#lg').scrollTop;paintLog(m);$('#lg').scrollTop=y;break}
     case 'qcopy':copy(selKeys().map(i=>plain(V.B[i])).join('\n'));break;
     case 'qrange':V.sr=!V.sr;markSel();if(V.sr)toast('끝 줄을 누르세요');break;
@@ -985,9 +993,9 @@ function listFor(id){const rel=related(id),dd=t=>{const d=new Date(t);return Str
   return {logs:L.filter(m=>linked(m,id)).sort((a,b)=>b.created-a.created).map(m=>({id:m.id,title:m.title,d:m.created?dd(m.created):''})),
     series:SR.filter(x=>x.refs.some(r=>rel.has(r))).map(x=>({id:x.id,title:x.title,n:x.logs.length}))}}
 function rowMenu(id){const m=byLog(id);if(!m)return;
-  sheet(`<h2>${esc(m.title||'제목 없는 로그')}</h2><div class="sh-l"><button data-c="open">열기</button><button data-c="series">시리즈에 넣기</button><button data-c="del" class="warn">로그 지우기</button></div>`,e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;
+  sheet(`<h2>${esc(m.title||'제목 없는 로그')}</h2><div class="sh-l"><button data-c="open">열기</button><button data-c="star">${m.star?'북마크 빼기':'북마크'}</button><button data-c="series">시리즈에 넣기</button><button data-c="del" class="warn">로그 지우기</button></div>`,e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;if(c==='star'){m.star=!m.star;m.starAt=Date.now();touch(m);closeSheet();render();toast(m.star?'북마크했어요':'북마크를 뺐어요');return}
     if(c==='open'){closeSheet();openLog(id);return}if(c==='series'){srPickSheet(m);return}
-    if(c==='del'){closeSheet();ask(`‘${esc(m.title||'제목 없는 로그')}’를 지울까요?`,'지우기',()=>{delLog(id);render();toast('지웠어요')},'본문과 북마크도 함께 지워지고, 되돌릴 수 없어요.')}})}
+    if(c==='del'){closeSheet();ask(`‘${esc(m.title||'제목 없는 로그')}’를 지울까요?`,'지우기',()=>{delLog(id);render();toast('지웠어요')},'본문과 밑줄도 함께 지워지고, 되돌릴 수 없어요.')}})}
 function srMenu(sid){const x=bySr(sid);if(!x)return;
   sheet(`<h2>${esc(x.title||'제목 없는 시리즈')}</h2><div class="sh-l"><button data-c="open">열기</button><button data-c="edit">편집</button><button data-c="del" class="warn">시리즈 지우기<small>안에 든 로그는 지워지지 않아요</small></button></div>`,e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;closeSheet();
     if(c==='open')openSeries(sid);if(c==='edit')openSeries(sid,true);
