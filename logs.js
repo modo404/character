@@ -213,7 +213,7 @@ function speakerFn(m){const mine=[];m.refs.forEach(r=>{const it=byId(r);if(!it)r
     let c=mine.find(x=>nz(x.name)===w)||all.find(x=>nz(x.name)===w)||(w.length>1&&mine.find(x=>{const n=nz(x.name);return n.length>1&&(n.includes(w)||w.includes(n))}))||null;
     cache.set(w,c);return c}}
 const people=its=>[...new Map(its.flatMap(i=>i.kind==='pair'&&!face(i)?i.members.map(m=>m.ref&&byId(m.ref)).filter(Boolean):[i]).map(i=>[i.id,i])).values()];
-function av(i,s){const f=face(i);return `<i class="lav" style="width:${s}px;height:${s}px;${f?'':paint(cardCol(i))}">${f?`<img src="${esc(f)}" alt="" loading="lazy">`:''}</i>`}
+function av(i,s){const f=face(i);return `<i class="lav" style="width:${s}px;height:${s}px;${f?'':paint(cardCol(i))}">${f?`<img src="${esc(f)}" alt="" loading="lazy"${window.fpAttr?fpAttr(i):''}>`:''}</i>`}
 
 /* ---------- 화면 준비 ---------- */
 let ready=false,V=null,VS=[],bT=0;
@@ -221,7 +221,7 @@ const CSS=`
 .lgrid{display:block!important;padding:0 16px 120px}
 .lrow{display:flex;gap:12px;align-items:flex-start;width:100%;border:0;background:none;text-align:left;padding:8px 0;border-bottom:1px solid var(--line)}
 .lavs{display:flex;flex:none;min-width:34px;padding-top:2px}
-.lav{display:grid;place-items:center;flex:none;border-radius:50%;overflow:hidden;font-style:normal;font-size:11px;font-weight:600;line-height:1}
+.lav{display:grid;place-items:center;flex:none;position:relative;border-radius:50%;overflow:hidden;font-style:normal;font-size:11px;font-weight:600;line-height:1}
 .lavs .lav{border:2px solid var(--bg)}.lavs .lav+.lav{margin-left:-11px}
 .lav img{width:100%;height:100%;object-fit:cover}
 .hideimg .lav img{visibility:hidden}
@@ -919,7 +919,7 @@ function srMore(){const x=bySr(V.sid);
     e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;closeSheet();if(c==='edit'){V.edit=true;drawSeries();return}if(c==='del')ask(`‘${esc(x.title||'제목 없는 시리즈')}’ 시리즈를 지울까요?`,'지우기',()=>{goBack();delSr(x.id);toast('지웠어요')},'로그는 그대로 남아요.')})}
 let srIn=null;
 function srPick(x){if(!srIn){srIn=document.createElement('input');srIn.type='file';srIn.accept='image/*';srIn.hidden=true;document.body.appendChild(srIn)}
-  srIn.value='';srIn.onchange=async()=>{const f=srIn.files[0];if(!f)return;try{const u=URL.createObjectURL(f),im=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=u});
+  srIn.value='';srIn.onchange=async()=>{const f=srIn.files[0];if(!f)return;if(window.pickCrop){pickCrop(f,{fa:3/4,w:360,q:.8,title:'표지 위치'},d=>{x.img=d;touchSr(x);drawSeries(true)});return}try{const u=URL.createObjectURL(f),im=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=u});
     const W=360,H=480,cv=document.createElement('canvas');cv.width=W;cv.height=H;let sw=im.width,sh=im.width*4/3;if(sh>im.height){sh=im.height;sw=im.height*3/4}
     cv.getContext('2d').drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,0,0,W,H);URL.revokeObjectURL(u);x.img=cv.toDataURL('image/jpeg',.8);touchSr(x);drawSeries(true)}catch(e){toast('이미지를 읽지 못했어요')}};srIn.click()}
 function newSeries(){ensureUI();const x=normSr({refs:U.ref?[U.ref]:[]});SR.unshift(x);saveSR();openSeries(x.id,true)}
