@@ -119,7 +119,7 @@ body.selon .drow::after{left:auto!important;right:4px;top:50%!important;transfor
 @media(min-width:1000px){
   .drawer{display:block;position:fixed;inset:0 auto 0 0;width:240px;z-index:4}.drawer .bk{display:none}.dpan{width:240px;border-right:1px solid var(--line)}
   #list{margin-left:240px}#menuBtn{display:none}.tabbar{display:none}
-  #list>.top,#list>.grid{max-width:1100px;margin-left:auto;margin-right:auto}
+  #list>.top,#list>.grid{max-width:none}
   .grid{grid-template-columns:repeat(auto-fill,minmax(var(--cw,170px),1fr));padding:0 24px 120px}
   .top{padding:10px 18px 0}
 }
@@ -631,7 +631,7 @@ function render(){
   if(st.view==='list')st.view='doc';if(!['album','doc','card'].includes(st.view))st.view='album';
   $('#r2').innerHTML=`${st.view==='doc'?'':`<select id="sort" aria-label="정렬"><option value="upd" ${st.sort==='upd'?'selected':''}>최근 수정순</option><option value="name" ${st.sort==='name'?'selected':''}>이름순</option><option value="new" ${st.sort==='new'?'selected':''}>등록순</option></select>`}
     ${!st.folder&&store.folders.length?`<button class="grpb ${st.group?'on':''}" data-a="group" aria-pressed="${!!st.group}">폴더별</button>`:''}<span class="sp2"></span>
-    <div class="seg">${[['album','갤러리'],['doc','문서'],['card','카드']].map(([k,l])=>`<button class="${st.view===k?'on':''}" data-a="view" data-v="${k}" ${k==='album'&&st.view==='album'?'aria-label="갤러리, 누르면 열 수 바꾸기"':''}>${l}${k==='album'&&st.view==='album'?` <small class="colsn">${st.cols}</small>`:''}</button>`).join('')}</div>`;
+    <div class="seg">${[['album','갤러리'],['doc','문서'],['card','카드']].map(([k,l])=>`<button class="${st.view===k?'on':''}" data-a="view" data-v="${k}" ${k==='album'&&st.view==='album'?'aria-label="갤러리, 누르면 열 수 바꾸기"':''}>${l}${k==='album'&&st.view==='album'?` <small class="colsn" id="colsN">${st.cols}</small>`:''}</button>`).join('')}</div>`;
   const g=$('#grid');g.className='grid v-'+st.view;g.style.setProperty('--cols',st.cols);g.style.setProperty('--cw',({2:'220px',3:'157px',4:'120px'})[st.cols]);
   const grouped=st.group&&!st.folder&&store.folders.length&&list.length;
   $('#jump').hidden=!(st.view==='doc'&&list.length>6&&!grouped);
@@ -843,7 +843,10 @@ window.closePageForPane=()=>{if(pg)closePage(true)};
 window.markCur=function(){document.querySelectorAll('#grid .cur').forEach(e=>e.classList.remove('cur'));if(!matchMedia('(min-width:1100px)').matches)return;
   const lg=document.querySelector('#lg.open')&&window.LOGS&&LOGS.curId?LOGS.curId():'';
   const sel=pg?`#grid [data-open="${CSS.escape(pg.id)}"]`:lg?(lg.startsWith('s:')?`#grid [data-sr="${CSS.escape(lg.slice(2))}"]`:`#grid [data-log="${CSS.escape(lg)}"]`):'';if(sel)document.querySelectorAll(sel).forEach(e=>e.classList.add('cur'))};
-{const r0=render;render=function(){r0.apply(this,arguments);markCur()}}
+function colsMark(){const n=$('#colsN'),g=$('#grid');if(!n||!g)return;const tg=g.classList.contains('v-album')?g:g.querySelector('.v-album');if(!tg)return;const c=getComputedStyle(tg).gridTemplateColumns.split(' ').filter(Boolean).length;if(c)n.textContent=c}
+{const r0=render;render=function(){r0.apply(this,arguments);markCur();colsMark()}}
+window.addEventListener('resize',()=>colsMark());
+new ResizeObserver(()=>colsMark()).observe(document.body);
 window.addEventListener('popstate',()=>{if($('#veil').classList.contains('open')){closeSheet();history.pushState({pg:1},'');return}if(pg)closePage(true);else if(window.LOGS)LOGS.pop()});
 function startEdit(){pg.edit=true;pg.sel=null;pg.snap=JSON.stringify(curI());drawPage(true)}
 function cleanBlock(b){if(b.t==='mu')b.rows.forEach(r=>{if(Array.isArray(r.msgs)){r.msgs=r.msgs.filter(m=>str(m.t).trim());muSync(r)}});
@@ -1226,7 +1229,7 @@ document.addEventListener('click',e=>{
     case 'selNpc':{const its=[...SEL].map(byId).filter(i=>i&&i.kind==='char'&&!i.npc);if(!its.length){toast('캐릭터를 골라 주세요');break}its.forEach(i=>{i.npc=true;i.updated=Date.now()});save(true);selMode(false);render();toast(`${its.length}명을 NPC로 옮겼어요`);break}
     case 'selDel':{if(!SEL.size){toast('먼저 골라 주세요');break}const n=SEL.size;ask(`${n}개를 지울까요?`,'지우기',()=>{store.items=store.items.filter(i=>!SEL.has(i.id));save(true);selMode(false);toast(`${n}개를 지웠어요`)},'되돌릴 수 없어요.');break}
     case 'search':{const s=$('#srch');s.hidden=!s.hidden;if(!s.hidden)$('#q').focus();else{st.q='';$('#q').value='';render()}break}
-    case 'view':if(b.dataset.v==='album'&&st.view==='album'){st.cols=st.cols>=4?2:st.cols+1;toast(st.cols+'열로 볼게요')}st.view=b.dataset.v;saveUI();render();break;
+    case 'view':if(b.dataset.v==='album'&&st.view==='album'){st.cols=st.cols>=4?2:st.cols+1;setTimeout(()=>{const n=$('#colsN');toast((n?n.textContent:st.cols)+'열로 볼게요')},30)}st.view=b.dataset.v;saveUI();render();break;
     case 'nview':st.nview=b.dataset.v;saveUI();render();break;
     case 'jump':{const el=document.getElementById('g-'+encodeURIComponent(b.dataset.v));el&&el.scrollIntoView({block:'start',behavior:'smooth'});break}
     case 'new':if(st.kind==='npc'){$('#drawer').classList.remove('open');prompt2('새 NPC 이름','',n=>{const it=mkNpc(n);render();npcSheet(it.id,true)});break}
@@ -1405,7 +1408,7 @@ window.addEventListener('online',()=>syncSoon());
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=71';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=72';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
