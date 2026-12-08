@@ -433,7 +433,7 @@ mark{background:light-dark(#fff1a8,#5a4d00);color:inherit}
 .pkr .ph{width:26px;height:26px;border-radius:50%;border:1px dashed var(--mute);display:grid;place-items:center;font-size:13px;color:var(--mute);flex:none}
 .av.npc{border:1px dashed var(--mute);background:none!important;color:var(--mute)!important}
 .nph{display:flex;align-items:center;gap:12px;margin:2px 0 4px}
-.nph .av{width:52px;height:52px;font-size:18px}
+.nph .av{width:52px;height:52px;font-size:18px}.nph .btns{flex-wrap:nowrap;justify-content:flex-start}.nph .btn{white-space:nowrap;flex:0 0 auto;padding-left:14px;padding-right:14px}
 .nph b{font-size:17px;display:block}.nph small{font-size:13px;color:var(--mute)}
 .npp{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px;margin-top:12px;padding:10px 12px;background:var(--soft);border-radius:10px}
 .npp dt{color:var(--mute)}.npp dd{margin:0}
@@ -1214,7 +1214,7 @@ function npcEdit(i){
   const prow=(r,n)=>`<div class="npr"><input class="in" data-np="${n}.k" value="${esc(r.k)}" placeholder="항목"><input class="in" data-np="${n}.v" value="${esc(r.v)}" placeholder="내용"><button class="x" data-c="rdel" data-v="${n}" aria-label="줄 삭제">×</button></div>`;
   const again=()=>npcEdit(i);
   sheet(`<h2>상대 고치기</h2><div class="npe">
-    <div class="nph">${avOf(i)}<div class="btns" style="margin:0;flex:1"><button class="btn" data-c="img">${i.img?'사진 바꾸기':'사진 고르기'}</button>${i.img?'<button class="btn" data-c="fpos">위치</button><button class="btn warn" data-c="noimg">빼기</button>':''}</div></div>
+    <div class="nph">${avOf(i)}<div class="btns" style="margin:0;flex:1"><button class="btn" data-c="img">${i.img?'바꾸기':'사진 고르기'}</button>${i.img?'<button class="btn" data-c="fpos">위치</button><button class="btn warn" data-c="noimg">빼기</button>':''}</div></div>
     <label>사진 더 넣기 <span style="font-weight:400">· 로그에서 얼굴을 누르면 넘겨 볼 수 있어요</span></label><div class="nstrip">${arr(i.pics).map((x,n)=>`<button data-c="pv" data-v="${n}"><img src="${esc(x.img)}" alt=""><span class="rm" data-c="prm" data-v="${n}" aria-label="사진 빼기">×</span></button>`).join('')}<button class="mo" data-c="padd" aria-label="사진 넣기">+</button></div>
     <label>이름</label><input class="in" data-f="name" value="${esc(i.name)}" placeholder="이름">
     <label>작품 · 소속</label><div style="display:flex;gap:6px"><input class="in" data-f="wk" id="nWk" value="${esc(i.wk)}" placeholder="작품 (선택)" autocomplete="off"><input class="in" data-f="org" id="nOrg" value="${esc(i.org)}" placeholder="소속 (선택)" autocomplete="off"></div><div class="nsug" id="nSug" hidden></div>
@@ -1570,7 +1570,7 @@ window.addEventListener('online',()=>syncSoon());
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=89';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=90';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
