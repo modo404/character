@@ -520,7 +520,7 @@ function shelfHtml(xs){
   const mode=U.shelf||'pair',G=new Map(),add=(k,lab,its,x,sub)=>{if(!G.has(k))G.set(k,{lab,its,xs:[],sub:sub||''});G.get(k).xs.push(x)};
   xs.forEach(x=>{const its=x.refs.map(byId).filter(Boolean);
     if(mode==='one')add('*','모든 시리즈',[],x);
-    else if(mode==='folder'){const fs=[...new Set([...x.folders,...its.flatMap(i=>window.itemFolds?itemFolds(i):arr(i.folders))])].map(f=>store.folders.find(y=>y.id===f)).filter(Boolean);
+    else if(mode==='folder'){const fs=[...new Set([...x.folders,...(window.refsFolds?refsFolds(x.refs):[])])].map(f=>store.folders.find(y=>y.id===f)).filter(Boolean);
       if(fs.length)fs.forEach(f=>add('f:'+f.id,f.name,[],x));else add('f:','폴더 없음',[],x)}
     else{const vp=viaPair(x.refs),pr=its.find(i=>i.kind==='pair'),cs=its.filter(i=>i.kind!=='pair'&&!vp.has(i.id)),nm=i=>i.name||'이름 없음';
       const k=[...(pr?[pr.id]:[]),...cs.map(i=>i.id).sort()].join('+');
@@ -558,7 +558,7 @@ function filterSheet(){const used=[...new Set(L.flatMap(m=>m.refs))].map(byId).f
       saveU();render();draw()});
     [...document.querySelectorAll('#sheet .fstr,#sheet .ftg')].forEach((x,i)=>{if(sc[i])x.scrollLeft=sc[i]})};
   draw()}
-function inFold(refs,f){return refs.some(r=>{const i=byId(r);if(!i)return false;const fs=window.itemFolds?itemFolds(i):i.folders;return fs.includes(f)||(i.kind==='pair'&&i.members.some(mm=>{const c=mm.ref&&byId(mm.ref);return c&&(window.itemFolds?itemFolds(c):c.folders).includes(f)}))})}
+function inFold(refs,f){return (window.refsFolds?refsFolds(refs):[]).includes(f)}
 function filterBy(id){if(V)closeAll(true);U.ref=id;U.tag='';U.fold='';U.lv='list';saveU();render()}
 
 /* ---------- 로그 한 편 ---------- */
@@ -1050,7 +1050,7 @@ function rowMenu(id){const m=byLog(id);if(!m)return;
     if(c==='pair'){srPairSheet(m,1);return}if(c==='series'){srPickSheet(m);return}
     if(c==='del'){closeSheet();ask(`‘${esc(m.title||'제목 없는 로그')}’를 지울까요?`,'지우기',()=>{delLog(id);render();toast('지웠어요')},'본문과 밑줄도 함께 지워지고, 되돌릴 수 없어요.')}})}
 function srFoldSheet(x){
-  const auto=[...new Set(x.refs.map(byId).filter(Boolean).flatMap(i=>window.itemFolds?itemFolds(i):i.folders))];
+  const auto=window.refsFolds?refsFolds(x.refs):[];
   sheet(`<h2>‘${esc(x.title||'제목 없는 시리즈')}’ 폴더</h2>${store.folders.map(f=>`<label class="ck"><input type="checkbox" data-f="${esc(f.id)}" ${x.folders.includes(f.id)?'checked':''}>${esc(f.name)}${auto.includes(f.id)?'<small style="color:var(--mute);margin-left:6px">연결된 인물로 이미 들어 있음</small>':''}</label>`).join('')||'<p class="hint">아직 폴더가 없어요.</p>'}<p class="hint">연결된 페어·캐릭터의 폴더에는 저절로 들어가요. 여기서 고른 폴더는 거기에 더해져요.</p><div class="btns"><button class="btn pri" data-c="ok">완료</button></div>`,e=>{if((e.target.closest('[data-c]')||{}).dataset?.c==='ok'){closeSheet();render()}});
   $('#sheet').onchange=e=>{const c=e.target.closest('[data-f]');if(!c)return;const id=c.dataset.f;x.folders=c.checked?[...new Set([...x.folders,id])]:x.folders.filter(y=>y!==id);touchSr(x)}}
 function srPairLab(x){const pr=x.refs.map(byId).find(i=>i&&i.kind==='pair');if(!pr)return '';return pr.name||pr.members.map(mm=>{const c=mm.ref&&byId(mm.ref);return c?c.name:mm.name}).filter(Boolean).join(' × ')}

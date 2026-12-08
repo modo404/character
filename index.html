@@ -639,7 +639,10 @@ const opened=new Set(); // 보기에서 펼친 접는 제목
 
 /* ---------- 목록 ---------- */
 function allText(i){return [i.name,i.sub,...i.members.map(memName),...i.vers.flatMap(v=>[v.label,...v.tabs.flatMap(t=>[t.name,...t.blocks.flatMap(b=>[b.txt,b.who,b.to,b.ctx,...arr(b.rows).flatMap(r=>Object.values(r))])])])].filter(Boolean).join(' ').toLowerCase()}
-const itemFolds=i=>[...new Set([...(i.folders||[]),...(i.vers||[]).flatMap(v=>v.folders||[])])];window.itemFolds=itemFolds;
+const commonF=sets=>{sets=sets.filter(s=>s.length);if(!sets.length)return [];const c=sets[0].filter(f=>sets.every(s=>s.includes(f)));return c.length?c:[...new Set(sets.flat())]};
+const pairAuto=i=>commonF((i.members||[]).map(m=>{const c=m.ref&&byId(m.ref);return c?(c.folders||[]):[]}));
+const itemFolds=i=>i.kind==='pair'?[...new Set([...(i.folders||[]),...pairAuto(i)])]:[...new Set([...(i.folders||[]),...(i.vers||[]).flatMap(v=>v.folders||[])])];window.itemFolds=itemFolds;
+const refsFolds=refs=>{const its=refs.map(byId).filter(Boolean);return commonF(its.map(i=>i.kind==='pair'?itemFolds(i):(i.folders||[])))};window.refsFolds=refsFolds;
 const vInF=i=>{if(!st.folder||i.folders.includes(st.folder))return '';return i.vers.filter(v=>(v.folders||[]).includes(st.folder)).map(v=>v.label).join(', ')};
 const face=i=>i&&i.tmode!=='color'&&(i.thumb||i.img)||'';
 function okFp(f){if(!f||typeof f!=='object')return null;const n=v=>+v,x=n(f.x),y=n(f.y),z=n(f.z),a=n(f.a);if(![x,y,z,a].every(isFinite)||a<=0)return null;return {x:Math.min(1,Math.max(0,x)),y:Math.min(1,Math.max(0,y)),z:Math.min(5,Math.max(1,z)),a}}
@@ -755,7 +758,7 @@ function drawPage(keep){
   const box=$('#pg'),y=keep?box.scrollTop:0,i=curI();if(!i)return;
   const V=curV(),T=curT(),E=pg.edit,isP=i.kind==='pair';
   if(E&&!T.blocks.length)T.blocks.push(mkBlock('text'));
-  const fold=store.folders.filter(f=>i.folders.includes(f.id)||((i.vers[pg.ver]||{}).folders||[]).includes(f.id)).map(f=>esc(f.name)).join(' · ');
+  const fold=store.folders.filter(f=>(i.kind==='pair'?itemFolds(i):i.folders).includes(f.id)||((i.vers[pg.ver]||{}).folders||[]).includes(f.id)).map(f=>esc(f.name)).join(' · ');
   const mem=isP?(E?`<span class="mems">${i.members.map((m,n)=>{const nm=memName(m);return `<button class="slot ${nm?'':'nil'}" data-a="mempick" data-n="${n}">${nm?esc(nm):'인물 '+(n+1)}${!m.ref&&nm?'<small>이름만</small>':''}</button>`}).join(' × ')}</span>`
     :i.members.map(m=>m.ref&&byId(m.ref)?`<button class="lnk" data-open="${esc(m.ref)}">${esc(memName(m))}</button>`:esc(memName(m)||'?')).join(' × ')):'';
   const showV=i.vers.length>1||E;
@@ -1042,7 +1045,7 @@ function coverSheet(){const i=curI();
   cfBind($('#sheet'),i.color,c=>{i.color=c;save()},()=>drawPage(true));
   const th=$('#tcHex');if(th)th.oninput=e=>{const v=e.target.value.replace(/[^0-9a-f]/gi,'').slice(0,6);e.target.value=v;let h=v;if(h.length===3)h=[...h].map(c=>c+c).join('');if(h.length===6||!v){i.tcol=v?'#'+h.toLowerCase():'';$('#tcDot').style.background=i.tcol||i.color||'transparent';save()}}}
 function folderSheet(){const i=curI();
-  sheet(`<h2>폴더</h2>${store.folders.map(f=>`<label class="ck"><input type="checkbox" data-f="${esc(f.id)}" ${i.folders.includes(f.id)?'checked':''}>${esc(f.name)}</label>`).join('')||'<p class="hint">아직 폴더가 없어요.</p>'}<div class="btns"><button class="btn" data-c="new">+ 새 폴더</button><button class="btn pri" data-c="no">완료</button></div>`,e=>{
+  sheet(`<h2>폴더</h2>${store.folders.map(f=>`<label class="ck"><input type="checkbox" data-f="${esc(f.id)}" ${i.folders.includes(f.id)?'checked':''}>${esc(f.name)}${i.kind==='pair'&&pairAuto(i).includes(f.id)?'<small style="color:var(--mute);margin-left:6px">캐릭터 폴더로 이미 들어 있음</small>':''}</label>`).join('')||'<p class="hint">아직 폴더가 없어요.</p>'}${i.kind==='pair'?'<p class="hint">페어는 두 인물의 공통 폴더에 저절로 들어가요(공통이 없으면 둘 다). 여기서 고른 폴더는 거기에 더해져요.</p>':''}<div class="btns"><button class="btn" data-c="new">+ 새 폴더</button><button class="btn pri" data-c="no">완료</button></div>`,e=>{
     const f=e.target.closest('[data-f]');if(f){const id=f.dataset.f;i.folders=f.checked?[...new Set([...i.folders,id])]:i.folders.filter(x=>x!==id);save();return}
     const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no'){closeSheet();drawPage(true)}if(c==='new')prompt2('새 폴더 이름','',n=>{const nf={id:uid(),name:n};store.folders.push(nf);i.folders.push(nf.id);save();folderSheet()})})}
 function moreSheet(){const i=curI();
@@ -1301,7 +1304,7 @@ function itemMenu(el){
     if(c==='tonpc'){i.npc=true;i.updated=Date.now();save(true);closeSheet();render();toast('상대로 옮겼어요');return}
     if(c==='del'){closeSheet();ask(`‘${esc(titleOf(i)||'이름 없음')}’을 지울까요?`,'지우기',()=>{detachRefs(i);store.items=store.items.filter(x=>x!==i);save(true);render();toast('지웠어요')},'되돌릴 수 없어요.')}})}
 function itemFolders(i){
-  sheet(`<h2>폴더 지정</h2>${store.folders.map(f=>`<label class="ck"><input type="checkbox" data-f="${esc(f.id)}" ${i.folders.includes(f.id)?'checked':''}>${esc(f.name)}</label>`).join('')||'<p class="hint">아직 폴더가 없어요.</p>'}<div class="btns"><button class="btn" data-c="new">+ 새 폴더</button><button class="btn pri" data-c="no">완료</button></div>`,e=>{
+  sheet(`<h2>폴더 지정</h2>${store.folders.map(f=>`<label class="ck"><input type="checkbox" data-f="${esc(f.id)}" ${i.folders.includes(f.id)?'checked':''}>${esc(f.name)}${i.kind==='pair'&&pairAuto(i).includes(f.id)?'<small style="color:var(--mute);margin-left:6px">캐릭터 폴더로 이미 들어 있음</small>':''}</label>`).join('')||'<p class="hint">아직 폴더가 없어요.</p>'}${i.kind==='pair'?'<p class="hint">페어는 두 인물의 공통 폴더에 저절로 들어가요(공통이 없으면 둘 다). 여기서 고른 폴더는 거기에 더해져요.</p>':''}<div class="btns"><button class="btn" data-c="new">+ 새 폴더</button><button class="btn pri" data-c="no">완료</button></div>`,e=>{
     const f=e.target.closest('[data-f]');if(f){const id=f.dataset.f;i.folders=f.checked?[...new Set([...i.folders,id])]:i.folders.filter(x=>x!==id);i.updated=Date.now();save();return}
     const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no'){closeSheet();render()}if(c==='new')prompt2('새 폴더 이름','',n=>{const nf={id:uid(),name:n};store.folders.push(nf);i.folders.push(nf.id);save();itemFolders(i)})})}
 document.addEventListener('pointerdown',e=>{const el=e.target.closest(LPSEL);if(!el||e.button>0||selOn)return;lpFired=false;
@@ -1590,7 +1593,7 @@ window.addEventListener('online',()=>syncSoon());
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=133';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=135';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
