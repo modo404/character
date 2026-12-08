@@ -953,8 +953,8 @@ function srPickSheet(m){const draw=()=>sheet(`<h2>시리즈에 넣기</h2><div c
       if(c==='new'){if(V&&V.edit){prompt2('새 시리즈 이름','',v=>{const x=normSr({refs:m.refs.slice(),logs:[m.id],title:(v||'').trim().slice(0,80)});SR.unshift(x);touchSr(x);const el=$('#lgsr');if(el)el.innerHTML=srEdLine(m);srPickSheet(m)});return}const x=normSr({refs:m.refs.slice(),logs:[m.id],title:''});SR.unshift(x);touchSr(x);closeSheet();openSeries(x.id,true)}});
   draw();$('#sheet').onchange=e=>{const c=e.target.closest('[data-insr]');if(!c)return;const x=bySr(c.dataset.insr);x.logs=x.logs.filter(y=>y!==m.id);if(c.checked)x.logs.push(m.id);touchSr(x)}}
 function srMore(){const x=bySr(V.sid);
-  sheet(`<h2>${esc(x.title||'제목 없는 시리즈')}</h2><div class="sh-l"><button data-c="edit">편집</button><button data-c="del" class="warn">시리즈 지우기<small>안에 든 로그는 지워지지 않아요</small></button></div><div class="btns"><button class="btn" data-c="no">닫기</button></div>`,
-    e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;closeSheet();if(c==='edit'){V.edit=true;drawSeries();return}if(c==='del')ask(`‘${esc(x.title||'제목 없는 시리즈')}’ 시리즈를 지울까요?`,'지우기',()=>{goBack();delSr(x.id);toast('지웠어요')},'로그는 그대로 남아요.')})}
+  sheet(`<h2>${esc(x.title||'제목 없는 시리즈')}</h2><div class="sh-l"><button data-c="edit">편집</button><button data-c="del" class="warn">시리즈 지우기</button></div><div class="btns"><button class="btn" data-c="no">닫기</button></div>`,
+    e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;closeSheet();if(c==='edit'){V.edit=true;drawSeries();return}if(c==='del')ask(`‘${esc(x.title||'제목 없는 시리즈')}’ 시리즈를 지울까요?`,'지우기',()=>{goBack();delSr(x.id);toast('지웠어요')},'안에 든 로그는 지워지지 않고 그대로 남아요.')})}
 let srIn=null;
 function srPick(x){if(!srIn){srIn=document.createElement('input');srIn.type='file';srIn.accept='image/*';srIn.hidden=true;document.body.appendChild(srIn)}
   srIn.value='';srIn.onchange=async()=>{const f=srIn.files[0];if(!f)return;if(window.pickCrop){pickCrop(f,{fa:3/4,w:360,q:.8,title:'표지 위치'},d=>{x.img=d;touchSr(x);drawSeries(true)});return}try{const u=URL.createObjectURL(f),im=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=u});
@@ -1050,9 +1050,9 @@ function srPairSheet(x,isLog){const prs=store.items.filter(i=>i.kind==='pair').s
     if(isLog)touch(x);else touchSr(x);closeSheet();if(!isLog&&V&&V.kind==='s'&&V.sid===x.id&&!V.edit)drawSeries(true);else render();toast(p?`‘${lab(p)}’에 연결했어요`:'연결을 뺐어요')});
   const q=$('#sprq');if(q)q.oninput=()=>{const k=q.value.trim().toLowerCase();$('#sprl').innerHTML=prs.filter(p=>!k||(lab(p)+' '+allText(p)).toLowerCase().includes(k)).map(row).join('')}}
 function srMenu(sid){const x=bySr(sid);if(!x)return;
-  sheet(`<h2>${esc(x.title||'제목 없는 시리즈')}</h2><div class="sh-l"><button data-c="pair">페어 연결<small>${esc((x.refs.map(byId).find(i=>i&&i.kind==='pair')||{}).name||srPairLab(x)||'없음')}</small></button><button data-c="edit">편집</button><button data-c="del" class="warn">시리즈 지우기<small>안에 든 로그는 지워지지 않아요</small></button></div>`,e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;closeSheet();
+  sheet(`<h2>${esc(x.title||'제목 없는 시리즈')}</h2><div class="sh-l"><button data-c="pair">페어 연결<small>${esc((x.refs.map(byId).find(i=>i&&i.kind==='pair')||{}).name||srPairLab(x)||'없음')}</small></button><button data-c="edit">편집</button><button data-c="del" class="warn">시리즈 지우기</button></div>`,e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;closeSheet();
     if(c==='open')openSeries(sid);if(c==='edit')openSeries(sid,true);if(c==='pair'){srPairSheet(x);return}
-    if(c==='del')ask(`‘${esc(x.title||'제목 없는 시리즈')}’ 시리즈를 지울까요?`,'지우기',()=>{delSr(sid);render();toast('지웠어요')},'로그는 그대로 남아요.')})}
+    if(c==='del')ask(`‘${esc(x.title||'제목 없는 시리즈')}’ 시리즈를 지울까요?`,'지우기',()=>{delSr(sid);render();toast('지웠어요')},'안에 든 로그는 지워지지 않고 그대로 남아요.')})}
 function miniEx(pre){ensureUI();if(typeof pre==='string'&&pre.trim()){U.mini={t:pre,f:''};saveU()}const D=U.mini||{t:'',f:''};
   sheet(`<h2>발췌기</h2><p class="hint" style="margin-top:-4px">로그에 저장하지 않고, 붙여 넣은 글로 바로 발췌 이미지를 만들어요. 로그처럼 <b>*나레이션*</b>, <b>이름 | 대사</b>, &lt;br&gt;, &lt;sub&gt;번역&lt;/sub&gt;을 알아서 나눠 그려요.</p>
     <textarea class="ta" id="mxT" style="min-height:220px;font-size:14px;line-height:1.7" placeholder="1992년 12월 28일 오후 두 시, 런던 캠든 타운.&#10;조 | &quot;애인이세요?&quot;&#10;에드리언은 대답 대신 웃었다.">${esc(D.t)}</textarea>
