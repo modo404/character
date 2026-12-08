@@ -824,9 +824,9 @@ function blockHtml(b,E,under){
     case 'rel':{const rows=E?b.rows:b.rows.filter(r=>r.ref||r.name.trim()||r.d.trim());
       if(!E&&b.s==='map'){c=relMap(i,rows,b.noIni);break}
       c=rows.map((r,n)=>{const lk=r.ref&&byId(r.ref);
-        if(E)return `<div class="rl">${relAv(r,b.noIni,{id:b.id,n})}<div style="flex:1">${lk?`<div class="nm" style="font-weight:700">${esc(lk.name)}</div>`:`<input class="nm" ${P('rows.'+n+'.name')} value="${esc(r.name)}" placeholder="이름">`}<input class="d" ${P('rows.'+n+'.d')} value="${esc(r.d)}" placeholder="한 줄 설명"><textarea class="b" ${P('rows.'+n+'.b')} rows="1" placeholder="자세히">${esc(r.b)}</textarea>
+        if(E)return `<div class="rl">${relAv(r,b.noIni,{id:b.id,n})}<div style="flex:1"><input class="nm" ${P('rows.'+n+'.name')} value="${esc(r.name)}" placeholder="${lk?esc(lk.name):'이름'}"${lk?' style="font-weight:700" title="여기서만 쓸 이름 (비우면 원래 이름)"':''}><input class="d" ${P('rows.'+n+'.d')} value="${esc(r.d)}" placeholder="한 줄 설명"><textarea class="b" ${P('rows.'+n+'.b')} rows="1" placeholder="자세히">${esc(r.b)}</textarea>
           <button class="slot ${lk?'':'nil'}" style="font-size:11px;margin-top:4px" data-a="relpick" data-id="${b.id}" data-n="${n}">${lk?(isNpc(lk)?'상대 연결됨':'캐릭터 연결됨')+' · 바꾸기':'캐릭터 · 상대 연결'}</button></div><span class="rbtn"><button class="x" data-a="rowup" data-id="${b.id}" data-n="${n}" aria-label="위로" ${n?'':'disabled'}>↑</button><button class="x" data-a="rowdel" data-id="${b.id}" data-n="${n}" aria-label="줄 삭제">×</button></span></div>`;
-        return `<div class="rl">${relAv(r,b.noIni)}<div style="flex:1"><div class="nm">${lk?`<button class="lnk" style="font-weight:700;text-decoration:none" data-open="${esc(r.ref)}">${esc(lk.name)}</button>`:esc(r.name)}</div>${r.d?`<div class="d">${esc(r.d)}</div>`:''}${r.b?`<div class="b">${md(r.b)}</div>`:''}</div></div>`}).join('')+(E?`<button class="addin" data-a="row" data-id="${b.id}">+ 인물</button>`:'');break}
+        return `<div class="rl">${relAv(r,b.noIni)}<div style="flex:1"><div class="nm">${lk?`<button class="lnk" style="font-weight:700;text-decoration:none" data-open="${esc(r.ref)}">${esc(r.name.trim()||lk.name)}</button>`:esc(r.name)}</div>${r.d?`<div class="d">${esc(r.d)}</div>`:''}${r.b?`<div class="b">${md(r.b)}</div>`:''}</div></div>`}).join('')+(E?`<button class="addin" data-a="row" data-id="${b.id}">+ 인물</button>`:'');break}
     case 'tl':{const rows=E?b.rows:b.rows.filter(r=>r.w.trim()||r.t.trim()||r.b.trim());
       c=`<div class="tl">${rows.map((r,n)=>E?`<input class="w" ${P('rows.'+n+'.w')} value="${esc(r.w)}" placeholder="언제"><div style="display:flex;gap:4px"><div style="flex:1"><input class="t" ${P('rows.'+n+'.t')} value="${esc(r.t)}" placeholder="무슨 일"><textarea class="b" ${P('rows.'+n+'.b')} rows="1" placeholder="자세히">${esc(r.b)}</textarea></div><span class="rbtn"><button class="x" data-a="rowup" data-id="${b.id}" data-n="${n}" aria-label="위로" ${n?'':'disabled'}>↑</button><button class="x" data-a="rowdel" data-id="${b.id}" data-n="${n}" aria-label="줄 삭제">×</button></span></div>`
         :`<div class="w">${esc(r.w)}</div><div><div class="t">${md(r.t)}</div>${r.b?`<div class="b">${md(r.b)}</div>`:''}</div>`).join('')}</div>${E?`<button class="addin" data-a="row" data-id="${b.id}">+ 항목</button>`:''}`;break}
@@ -889,7 +889,7 @@ function relMap(i,rows,noIni){const n=rows.length,R=38;
   const pts=rows.map((r,k)=>{const a=-Math.PI/2+k*2*Math.PI/Math.max(n,1);return {r,x:50+R*Math.cos(a)*(n>1?1:0),y:50+R*Math.sin(a)*(n>1?.95:1)-(n===1?38:0)}});
   return `<div class="rmap"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${pts.map(p=>`<line x1="50" y1="50" x2="${p.x}" y2="${p.y}" stroke="currentColor" stroke-opacity=".25" stroke-width=".4" vector-effect="non-scaling-stroke"/>`).join('')}</svg>
     <div class="node me" style="left:50%;top:50%">${itemAv(i)}<b>${esc(titleOf(i))}</b></div>
-    ${pts.map(p=>{const lk=p.r.ref&&byId(p.r.ref);return `<div class="node" style="left:${p.x}%;top:${p.y}%">${lk?`<button class="lnk" style="text-decoration:none" data-open="${esc(p.r.ref)}">${relAv(p.r,noIni)}</button>`:relAv(p.r)}<b>${esc(lk?lk.name:p.r.name)}</b>${p.r.d?`<small>${esc(p.r.d)}</small>`:''}</div>`}).join('')}</div>`}
+    ${pts.map(p=>{const lk=p.r.ref&&byId(p.r.ref);return `<div class="node" style="left:${p.x}%;top:${p.y}%">${lk?`<button class="lnk" style="text-decoration:none" data-open="${esc(p.r.ref)}">${relAv(p.r,noIni)}</button>`:relAv(p.r)}<b>${esc(lk?(p.r.name.trim()||lk.name):p.r.name)}</b>${p.r.d?`<small>${esc(p.r.d)}</small>`:''}</div>`}).join('')}</div>`}
 function placeGrips(){document.querySelectorAll('#pg .ed .blk[data-id]').forEach(bl=>{const g=bl.querySelector(':scope>.grip');if(!g)return;
   const c=[...bl.children].find(x=>x!==g&&!x.classList.contains('btool'));if(!c)return;
   const el=c.matches('textarea,input,img,hr')?c:(c.querySelector('textarea,input,img,hr,.vn')||c),r=el.getBoundingClientRect(),br=bl.getBoundingClientRect(),cs=getComputedStyle(el);
@@ -1047,7 +1047,7 @@ function moreSheet(){const i=curI();
     else if(c==='tpl')tplSave();
     else if(c==='share'){const code=await encode(pack([i.id]));sheet(`<h2>공유 코드</h2><textarea class="ta" readonly>${esc(code)}</textarea><p class="hint">받는 사람은 ‘공유 · 백업 → 코드로 가져오기’에 붙여 넣으면 돼요. 직접 넣은 이미지는 빠져요.</p><div class="btns"><button class="btn" data-c="no">닫기</button><button class="btn pri" data-c="cp">복사</button></div>`,e2=>{const d=(e2.target.closest('[data-c]')||{}).dataset?.c;if(d==='cp')copy(code);if(d==='no')closeSheet()})}
     else if(c==='dup'){const x=JSON.parse(JSON.stringify(i));x.id=uid();x.name=(i.name||'')+' 복사본';x.created=x.updated=Date.now();store.items.push(x);save();closeSheet();pg.id=x.id;pg.ver=0;pg.tab=0;drawPage();toast('복제했어요')}
-    else if(c==='del'){closeSheet();ask(`‘${esc(titleOf(i)||'이름 없음')}’을 지울까요?`,'지우기',()=>{store.items=store.items.filter(x=>x!==i);store.items.forEach(o=>{o.members.forEach(m=>{if(m.ref===i.id){m.ref='';m.name=i.name}});o.vers.forEach(v=>v.tabs.forEach(t=>t.blocks.forEach(b=>{if(b.t==='rel')b.rows.forEach(r=>{if(r.ref===i.id){r.ref='';r.name=i.name}})})))});save(true);pg.edit=false;closePage();toast('지웠어요')},'되돌릴 수 없어요.')}
+    else if(c==='del'){closeSheet();ask(`‘${esc(titleOf(i)||'이름 없음')}’을 지울까요?`,'지우기',()=>{store.items=store.items.filter(x=>x!==i);store.items.forEach(o=>{o.members.forEach(m=>{if(m.ref===i.id){m.ref='';m.name=i.name}});o.vers.forEach(v=>v.tabs.forEach(t=>t.blocks.forEach(b=>{if(b.t==='rel')b.rows.forEach(r=>{if(r.ref===i.id){r.ref='';r.name=r.name.trim()||i.name}})})))});save(true);pg.edit=false;closePage();toast('지웠어요')},'되돌릴 수 없어요.')}
   })}
 function foldersManage(){
   sheet(`<h2>폴더 관리</h2><div class="sh-l">${store.folders.map(f=>`<button data-f="${esc(f.id)}">${esc(f.name)}<small>바꾸기 · 지우기</small></button>`).join('')||'<p class="hint">아직 폴더가 없어요.</p>'}</div><div class="btns"><button class="btn" data-c="new">+ 새 폴더</button><button class="btn pri" data-c="no">닫기</button></div>`,e=>{
@@ -1253,7 +1253,7 @@ function npcEdit(i){
   $('#sheet').querySelectorAll('[data-fo]').forEach(x=>x.onchange=()=>{const id=x.dataset.fo;i.folders=x.checked?[...new Set([...i.folders,id])]:i.folders.filter(y=>y!==id);touch()});
   $('#sheet').querySelectorAll('[data-np]').forEach(x=>x.oninput=()=>{const [n,k]=x.dataset.np.split('.');i.np[+n][k]=x.value;touch()});
   cfBind($('#sheet'),i.color,c=>{i.color=c;touch()},()=>{})}
-function detachRefs(i){store.items.forEach(o=>{o.members.forEach(m=>{if(m.ref===i.id){m.ref='';m.name=i.name}});o.vers.forEach(v=>v.tabs.forEach(t=>t.blocks.forEach(b=>{if(b.t==='rel')b.rows.forEach(r=>{if(r.ref===i.id){r.ref='';r.name=i.name}})})))})}
+function detachRefs(i){store.items.forEach(o=>{o.members.forEach(m=>{if(m.ref===i.id){m.ref='';m.name=i.name}});o.vers.forEach(v=>v.tabs.forEach(t=>t.blocks.forEach(b=>{if(b.t==='rel')b.rows.forEach(r=>{if(r.ref===i.id){r.ref='';r.name=r.name.trim()||i.name}})})))})}
 function npcPromote(i){i.npc=false;const rows=i.np.filter(r=>r.k.trim()||r.v.trim());if(rows.length){const b=mkBlock('prof');b.rows=rows;i.vers[0].tabs[0].blocks.unshift(b)}i.np=[];i.updated=Date.now();save(true);closeSheet();toast('정식 캐릭터가 됐어요');if(pg&&pg.edit)finishEdit(true);openPage(i.id)}
 
 function startNew(k){const inF=st.folder,go=tp=>{closeSheet();newFrom(k,tp);if(inF&&pg){const i=byId(pg.id);if(i&&!i.folders.includes(inF)){i.folders.push(inF);save();drawPage(true)}}};
@@ -1366,7 +1366,7 @@ document.addEventListener('click',e=>{
   const a=b.dataset.a;
   switch(a){
     case 'mempick':{const n=+b.dataset.n,i=curI(),m=i.members[n];pickWho({title:'인물 '+(n+1),fold:i.folders,ex:i.members.filter((x,j)=>j!==n).map(x=>x.ref).find(Boolean),cur:m.ref,name:m.ref?'':m.name},r=>{if(r.clear){m.ref='';m.name=''}else if(r.ref){m.ref=r.ref;m.name=''}else{m.ref='';m.name=r.name}save();drawPage(true)});break}
-    case 'relpick':{const [rb]=findB(b.dataset.id),r=rb.rows[+b.dataset.n],me=curI();pickWho({title:'관계 인물',cur:r.ref,name:r.ref?'':r.name,ex:me.id},x=>{if(x.clear){if(r.ref){const c=byId(r.ref);r.name=c?c.name:r.name}r.ref=''}else if(x.ref){r.ref=x.ref;r.name=''}else{r.ref='';r.name=x.name}save();drawPage(true)});break}
+    case 'relpick':{const [rb]=findB(b.dataset.id),r=rb.rows[+b.dataset.n],me=curI();pickWho({title:'관계 인물',cur:r.ref,name:r.ref?'':r.name,ex:me.id},x=>{if(x.clear){if(r.ref&&!r.name.trim()){const c=byId(r.ref);r.name=c?c.name:r.name}r.ref=''}else if(x.ref){r.ref=x.ref;r.name=''}else{r.ref='';r.name=x.name}save();drawPage(true)});break}
     case 'npcopen':npcSheet(b.dataset.v);break;
     case 'openDrawer':$('#drawer').classList.add('open');break;
     case 'closeDrawer':$('#drawer').classList.remove('open');break;
@@ -1577,7 +1577,7 @@ window.addEventListener('online',()=>syncSoon());
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=120';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=121';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
