@@ -946,7 +946,7 @@ const fname=id=>(store.folders.find(f=>f.id===id)||{}).name||'';
 {const r0=render;render=function(){if(st.kind!=='log')window._ret=null;wkMigrate();r0.apply(this,arguments);rosterStrip();addTiles();markCur();colsMark();homePane()}}
 window.addEventListener('resize',()=>colsMark());
 new ResizeObserver(()=>colsMark()).observe(document.body);
-window.addEventListener('popstate',()=>{if($('#veil').classList.contains('open')){closeSheet();history.pushState({pg:1},'');return}if(pg)closePage(true);else if(window._ret&&st.kind==='log'&&!document.querySelector('#lg.open')&&byId(window._ret.id)){const r=window._ret;window._ret=null;st.kind=r.kind;saveUI();render();window._noPush=true;openPage(r.id)}else if(window.LOGS)LOGS.pop()});
+window.addEventListener('popstate',()=>{if($('#veil').classList.contains('open')){closeSheet();history.pushState({pg:1},'');return}if(pg)closePage(true);else if(window._fret&&st.folder&&!document.querySelector('#lg.open')){window._fret=null;st.folder='';saveUI();render();scrollTo(0,0)}else if(window._ret&&st.kind==='log'&&!document.querySelector('#lg.open')&&byId(window._ret.id)){const r=window._ret;window._ret=null;st.kind=r.kind;saveUI();render();window._noPush=true;openPage(r.id)}else if(window.LOGS)LOGS.pop()});
 function startEdit(){pg.edit=true;pg.sel=null;pg.snap=JSON.stringify(curI());drawPage(true)}
 function cleanBlock(b){if(b.t==='mu')b.rows.forEach(r=>{if(Array.isArray(r.msgs)){r.msgs=r.msgs.filter(m=>str(m.t).trim());muSync(r)}});
   if(b.rows)b.rows=b.rows.filter(r=>Object.entries(r).some(([k,v])=>(b.t==='prof'||k!=='k')&&k!=='s'&&k!=='c'&&str(v).trim()));return b}
@@ -1397,7 +1397,7 @@ document.addEventListener('click',e=>{
     case 'openDrawer':$('#drawer').classList.add('open');break;
     case 'closeDrawer':$('#drawer').classList.remove('open');break;
     case 'kind':if(selOn)selMode(false);SEL.clear();if(b.dataset.v!=='pair')st.rival='';st.kind=b.dataset.v;saveUI();render();$('#drawer').classList.remove('open');break;
-    case 'folder':st.folder=b.dataset.v;if(st.kind!=='char'&&st.kind!=='pair')st.kind=st.kind==='npc'?'pair':'char';saveUI();render();$('#drawer').classList.remove('open');break;
+    case 'folder':window._fret=null;if(b.closest('.ggh')&&!st.folder){window._fret=1;history.pushState({fret:1},'')}st.folder=b.dataset.v;if(st.kind!=='char'&&st.kind!=='pair')st.kind=st.kind==='npc'?'pair':'char';saveUI();render();$('#drawer').classList.remove('open');break;
     case 'folders':foldersManage();break;
     case 'backup':backupSheet();break;
     case 'miniex':$('#drawer').classList.remove('open');loadLogs().then(L=>L.miniEx()).catch(()=>toast('불러오지 못했어요'));break;
