@@ -510,7 +510,7 @@ body.selon .nrow>small{margin-right:10px}
 .page .tl{font-size:13.5px}.page .mu .mr{font-size:13.5px}
 .ed .ptab dd input{font-size:14px}.ed .ptab dt input{font-size:10.5px}.ed .bub textarea{font-size:13.5px}
 .page .blk.sp{height:24px}
-*{-webkit-tap-highlight-color:transparent}#grid [data-open],#grid [data-log],#grid [data-sr],#rost button,.spine,.shl{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}</style>
+*{-webkit-tap-highlight-color:transparent}#grid [data-open],#grid [data-log],#grid [data-sr],#rost button,.spine,.shl{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.nfs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px}.nfs::-webkit-scrollbar{display:none}.nfs button{flex:none;border:1px solid var(--line);background:none;border-radius:14px;padding:5px 11px;font-family:inherit;font-size:13px;color:var(--ink)}.nfs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.nfs .nfa{color:var(--mute);border-style:dashed}</style>
 </head>
 <body>
 <aside class="drawer" id="drawer"><button class="bk" data-a="closeDrawer" aria-label="닫기"></button><div class="dpan" id="dpan"></div></aside>
@@ -1232,7 +1232,7 @@ function npcEdit(i){
     <div class="nph">${avOf(i)}<div class="btns" style="margin:0;flex:1"><button class="btn" data-c="img">${i.img?'바꾸기':'사진 고르기'}</button>${i.img?'<button class="btn" data-c="fpos">위치</button><button class="btn warn" data-c="noimg">빼기</button>':''}</div></div>
     <label>사진 더 넣기 <span style="font-weight:400">· 로그에서 얼굴을 누르면 넘겨 볼 수 있어요</span></label><div class="nstrip">${arr(i.pics).map((x,n)=>`<button data-c="pv" data-v="${n}"><img src="${esc(x.img)}" alt=""><span class="rm" data-c="prm" data-v="${n}" aria-label="사진 빼기">×</span></button>`).join('')}<button class="mo" data-c="padd" aria-label="사진 넣기">+</button></div>
     <label>이름</label><input class="in" data-f="name" value="${esc(i.name)}" placeholder="이름">
-    <label>폴더 · 소속</label>${store.folders.length?`<div class="npf">${store.folders.map(f=>`<label class="ck"><input type="checkbox" data-fo="${esc(f.id)}" ${i.folders.includes(f.id)?'checked':''}>${esc(f.name)}</label>`).join('')}</div>`:''}<button class="addin" data-c="nfold">+ 새 폴더</button>
+    <label>폴더 · 소속</label><div class="nfs"><button class="nfa" data-c="nfold">+ 새 폴더</button>${[...store.folders].sort((a,b)=>(i.folders.includes(b.id)?1:0)-(i.folders.includes(a.id)?1:0)).map(f=>`<button class="${i.folders.includes(f.id)?'on':''}" data-c="ftog" data-v="${esc(f.id)}">${esc(f.name)}</button>`).join('')}</div>
     <input class="in" data-f="org" id="nOrg" value="${esc(i.org)}" placeholder="소속 (선택)" autocomplete="off" style="margin-top:8px"><div class="nsug" id="nSug" hidden></div>
     <label>한 줄 소개</label><input class="in" data-f="sub" value="${esc(i.sub)}" placeholder="예: 기사단장, 무뚝뚝함">
     <label>짧은 정보</label>${i.np.map(prow).join('')}<button class="addin" data-c="radd">+ 항목</button>
@@ -1248,6 +1248,7 @@ function npcEdit(i){
     if(c==='img'){imgTarget={k:'npc',id:i.id};$('#imgIn').click();return}
     if(c==='noimg'){i.img='';i.thumb='';i.fp=null;touch();again();return}
     if(c==='fpos'){posEdit(face(i),{fa:1,round:true,init:i.fp,title:'동그라미 위치'},(s,im,a)=>{i.fp={x:s.x,y:s.y,z:s.z,a};touch();render();npcEdit(i)});return}
+    if(c==='ftog'){const id=b.dataset.v,sc=b.parentElement.scrollLeft;i.folders=i.folders.includes(id)?i.folders.filter(x=>x!==id):[...i.folders,id];b.classList.toggle('on');touch();return}
     if(c==='radd'){i.np.push({k:'',v:''});touch();again();const ins=$('#sheet').querySelectorAll('[data-np$=".k"]');ins.length&&ins[ins.length-1].focus();return}
     if(c==='rdel'){i.np.splice(+b.dataset.v,1);touch();again();return}
     if(c==='del'){ask(`‘${esc(i.name||'이름 없음')}’ 상대를 지울까요?`,'지우기',()=>{detachRefs(i);store.items=store.items.filter(x=>x!==i);save(true);if(pg)drawPage(true);render();toast('지웠어요')},'들어 있던 페어에는 이름만 남아요.');return}
@@ -1593,7 +1594,7 @@ window.addEventListener('online',()=>syncSoon());
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=137';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=138';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
