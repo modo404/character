@@ -639,8 +639,8 @@ const opened=new Set(); // 보기에서 펼친 접는 제목
 
 /* ---------- 목록 ---------- */
 function allText(i){return [i.name,i.sub,...i.members.map(memName),...i.vers.flatMap(v=>[v.label,...v.tabs.flatMap(t=>[t.name,...t.blocks.flatMap(b=>[b.txt,b.who,b.to,b.ctx,...arr(b.rows).flatMap(r=>Object.values(r))])])])].filter(Boolean).join(' ').toLowerCase()}
-const commonF=sets=>{sets=sets.filter(s=>s.length);if(!sets.length)return [];return sets[0].filter(f=>sets.every(s=>s.includes(f)))};
-const pairAuto=i=>commonF((i.members||[]).map(m=>{const c=m.ref&&byId(m.ref);return c?(c.folders||[]):[]}));
+const commonF=sets=>{if(!sets.length||sets.some(s=>!s.length))return [];return sets[0].filter(f=>sets.every(s=>s.includes(f)))};
+const pairAuto=i=>commonF((i.members||[]).map(m=>m.ref&&byId(m.ref)).filter(Boolean).map(c=>c.folders||[]));
 const itemFolds=i=>i.kind==='pair'?[...new Set([...(i.folders||[]),...pairAuto(i)])]:[...new Set([...(i.folders||[]),...(i.vers||[]).flatMap(v=>v.folders||[])])];window.itemFolds=itemFolds;
 const refsFolds=refs=>{const its=refs.map(byId).filter(Boolean);return commonF(its.map(i=>i.kind==='pair'?itemFolds(i):(i.folders||[])))};window.refsFolds=refsFolds;
 const vInF=i=>{if(!st.folder||i.folders.includes(st.folder))return '';return i.vers.filter(v=>(v.folders||[]).includes(st.folder)).map(v=>v.label).join(', ')};
@@ -1594,7 +1594,7 @@ window.addEventListener('online',()=>syncSoon());
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=139';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=140';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
