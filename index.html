@@ -413,7 +413,7 @@ mark{background:light-dark(#fff1a8,#5a4d00);color:inherit}
 .pop h2{font-size:12px;font-weight:500;color:var(--mute);margin:6px 8px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sheet.pop .sh-l button{padding:8px;font-size:13.5px;border-bottom:0;border-radius:0}.sheet.pop .sh-l button:hover{background:var(--soft)}
 .sheet.pop .sh-l button{white-space:nowrap}.sheet.pop .sh-l button small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48%;min-width:0}
-.sheet.pop .btns{display:none}.sheet.pop:has(.sh-l.sm){width:auto;min-width:118px;padding:4px}.sheet.pop .sh-l.sm button{padding:8px 14px}
+.sheet.pop .btns{display:none}.sheet.pop:has(.sh-l.sm){width:auto;min-width:104px;padding:4px;scrollbar-gutter:auto}.sheet.pop .sh-l{margin:0;padding:0;width:100%;align-self:stretch}.sheet.pop .sh-l button{width:100%}.sheet.pop .sh-l.sm button{padding:8px 12px;justify-content:center;text-align:center}
 .sheet.pop .hint,.sheet.pop>p{display:none}
 .sh-l button{display:flex;align-items:center;gap:10px;border:0;background:none;text-align:left;padding:12px 4px;font-size:15px;border-bottom:1px solid var(--line)}
 .sh-l button:last-child{border-bottom:0}
@@ -1577,7 +1577,7 @@ window.addEventListener('online',()=>syncSoon());
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=116';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=118';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
