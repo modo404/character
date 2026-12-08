@@ -953,7 +953,7 @@ function srPickSheet(m){const draw=()=>sheet(`<h2>시리즈에 넣기</h2><div c
       if(c==='new'){if(V&&V.edit){prompt2('새 시리즈 이름','',v=>{const x=normSr({refs:m.refs.slice(),logs:[m.id],title:(v||'').trim().slice(0,80)});SR.unshift(x);touchSr(x);const el=$('#lgsr');if(el)el.innerHTML=srEdLine(m);srPickSheet(m)});return}const x=normSr({refs:m.refs.slice(),logs:[m.id],title:''});SR.unshift(x);touchSr(x);closeSheet();openSeries(x.id,true)}});
   draw();$('#sheet').onchange=e=>{const c=e.target.closest('[data-insr]');if(!c)return;const x=bySr(c.dataset.insr);x.logs=x.logs.filter(y=>y!==m.id);if(c.checked)x.logs.push(m.id);touchSr(x)}}
 function srMore(){const x=bySr(V.sid);
-  sheet(`<h2>${esc(x.title||'제목 없는 시리즈')}</h2><div class="sh-l"><button data-c="edit">편집</button><button data-c="del" class="warn">시리즈 지우기</button></div><div class="btns"><button class="btn" data-c="no">닫기</button></div>`,
+  sheet(`<div class="sh-l sm"><button data-c="edit">편집</button><button data-c="del" class="warn">지우기</button></div><div class="btns"><button class="btn" data-c="no">닫기</button></div>`,
     e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;closeSheet();if(c==='edit'){V.edit=true;drawSeries();return}if(c==='del')ask(`‘${esc(x.title||'제목 없는 시리즈')}’ 시리즈를 지울까요?`,'지우기',()=>{goBack();delSr(x.id);toast('지웠어요')},'안에 든 로그는 지워지지 않고 그대로 남아요.')})}
 let srIn=null;
 function srPick(x){if(!srIn){srIn=document.createElement('input');srIn.type='file';srIn.accept='image/*';srIn.hidden=true;document.body.appendChild(srIn)}
