@@ -319,7 +319,7 @@ button.srcov{cursor:pointer}.srcp{position:absolute;inset:auto 0 6px;text-align:
 .srcu input{position:absolute;inset:0;opacity:0;width:100%;height:100%;border:0;padding:0;cursor:pointer}
 .srhx{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:12px;color:var(--mute)}.lged .srhx input{width:96px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:13px;overflow:visible}
 .srkd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px}.srkd .seg{margin-left:0}.srkd .seg button{height:26px;padding:0 10px;font-size:12px}
-.lged input.srkt{width:120px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:13px}
+.lgsr{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;border:0;background:none;padding:6px 0 0;margin-top:6px;font:inherit;font-size:12px;color:var(--mute);text-align:left}.lgsr b{font-weight:500;color:var(--ink)}.lgsr b.no{font-weight:400;color:var(--mute);text-decoration:underline;text-underline-offset:3px}.lgsr i{font-style:normal}.lged input.srkt{width:120px;border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:13px}
 .srkind{font-size:12px;color:var(--mute);margin-bottom:3px}
 .spine .spk{font-size:9px;opacity:.85;padding-bottom:3px;margin-bottom:4px;border-bottom:1px solid currentColor;max-width:80%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .srpal button{width:24px;height:24px;border-radius:50%;border:0;padding:0}
@@ -836,7 +836,7 @@ async function drawEdit(){const m=byLog(V.id),box=$('#lg'),id=V.id;
   <header class="lghd">
     <textarea class="lgt" data-lf="title" rows="1" maxlength="200" placeholder="제목">${esc(m.title)}</textarea>
     <textarea class="lgsub" data-lf="memo" rows="1" placeholder="부제목 (선택)">${esc(m.memo)}</textarea>
-    <div class="lgm" id="lrefs" style="margin-top:12px">${refsHtml(m)}</div><div class="lsug" id="lsugw"></div>
+    <div class="lgm" id="lrefs" style="margin-top:12px">${refsHtml(m)}</div><div class="lsug" id="lsugw"></div><div id="lgsr">${srEdLine(m)}</div>
   </header>
   <div class="lgbody">
     <div class="lgtool"><span class="seg lev"><button class="on" data-la="ev" data-v="raw">원문</button><button data-la="ev" data-v="view">보기</button></span><span id="lcnt">본문을 불러오는 중…</span><span class="sp"></span><button class="ladd" data-la="paste">붙여넣기</button><button class="ladd" data-la="clearraw">비우기</button></div>
@@ -940,9 +940,10 @@ function srAddSheet(){const x=bySr(V.sid),rel=new Set(x.refs.flatMap(r=>[...rela
     e=>{if((e.target.closest('[data-c]')||{}).dataset?.c==='no'){closeSheet();drawSeries(true)}});
   const q=$('#lpq');if(q)q.oninput=()=>{const v=nz(q.value);document.querySelectorAll('#sheet .lpk .ck').forEach(l=>{l.style.display=!v||l.dataset.nm.includes(v)?'':'none'})};
   $('#sheet').onchange=e=>{const c=e.target.closest('[data-addlog]');if(!c)return;const id=c.dataset.addlog;x.logs=x.logs.filter(y=>y!==id);if(c.checked)x.logs.push(id);touchSr(x)}}
+function srEdLine(m){const xs=SR.filter(x=>x.logs.includes(m.id));return `<button class="lgsr" data-la="srpick"><span>시리즈</span>${xs.length?xs.map(x=>`<b>${esc(x.title||'제목 없는 시리즈')} ${srLogs(x).indexOf(m.id)+1}화</b>`).join('<i>·</i>'):'<b class="no">시리즈에 넣기</b>'}</button>`}
 function srPickSheet(m){const draw=()=>sheet(`<h2>시리즈에 넣기</h2><div class="lpk">${SR.length?SR.map(x=>`<label class="ck"><input type="checkbox" data-insr="${esc(x.id)}" ${x.logs.includes(m.id)?'checked':''}><i class="srsw" style="background:${srCol(x)}"></i><span>${esc(x.title||'제목 없는 시리즈')}</span><small>${srLogs(x).length}화</small></label>`).join(''):'<p class="hint">아직 시리즈가 없어요.</p>'}</div><p class="hint">한 로그를 여러 시리즈에 넣을 수 있어요. 새로 넣으면 맨 뒤 화로 붙어요.</p><div class="btns"><button class="btn" data-c="new">새 시리즈</button><button class="btn pri" data-c="no">확인</button></div>`,
-    e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no'){closeSheet();if(V&&V.id===m.id)paintLog(m)}
-      if(c==='new'){const x=normSr({refs:m.refs.slice(),logs:[m.id],title:''});SR.unshift(x);touchSr(x);closeSheet();openSeries(x.id,true)}});
+    e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no'){closeSheet();if(V&&V.id===m.id){if(V.edit){const el=$('#lgsr');if(el)el.innerHTML=srEdLine(m)}else paintLog(m)}}
+      if(c==='new'){if(V&&V.edit){prompt2('새 시리즈 이름','',v=>{const x=normSr({refs:m.refs.slice(),logs:[m.id],title:(v||'').trim().slice(0,80)});SR.unshift(x);touchSr(x);const el=$('#lgsr');if(el)el.innerHTML=srEdLine(m);srPickSheet(m)});return}const x=normSr({refs:m.refs.slice(),logs:[m.id],title:''});SR.unshift(x);touchSr(x);closeSheet();openSeries(x.id,true)}});
   draw();$('#sheet').onchange=e=>{const c=e.target.closest('[data-insr]');if(!c)return;const x=bySr(c.dataset.insr);x.logs=x.logs.filter(y=>y!==m.id);if(c.checked)x.logs.push(m.id);touchSr(x)}}
 function srMore(){const x=bySr(V.sid);
   sheet(`<h2>${esc(x.title||'제목 없는 시리즈')}</h2><div class="sh-l"><button data-c="edit">편집</button><button data-c="del" class="warn">시리즈 지우기<small>안에 든 로그는 지워지지 않아요</small></button></div><div class="btns"><button class="btn" data-c="no">닫기</button></div>`,
