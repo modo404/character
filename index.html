@@ -415,6 +415,9 @@ mark{background:light-dark(#fff1a8,#5a4d00);color:inherit}
 .sheet.pop .sh-l button{white-space:nowrap}.sheet.pop .sh-l button small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48%;min-width:0}
 .sheet.pop .btns{display:none}.vlist{min-width:200px}.vrow{display:flex;align-items:center}.vrow>button:first-child{flex:1;display:flex;align-items:center;gap:6px;min-width:0}.vck{width:14px;flex:none;font-size:12px}.vlb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vrow.on .vlb{font-weight:700}.vrow small{margin-left:auto;padding-left:8px;color:var(--mute)}.sheet.pop .sh-l .vmore{width:34px;flex:none;justify-content:center;color:var(--mute)}.sheet.pop .sh-l .vadd{border-top:1px solid var(--line)!important;margin-top:4px;color:var(--mute)}.sheet.pop:has(.sh-l.sm){width:auto;min-width:104px;padding:4px;scrollbar-gutter:auto}.sheet.pop .sh-l{margin:0;padding:0;width:100%;align-self:stretch}.sheet.pop .sh-l button{width:100%}.sheet.pop .sh-l.sm button{padding:8px 12px;justify-content:center;text-align:center}
 .sheet.pop .hint,.sheet.pop>p{display:none}
+#subw{position:fixed;inset:0;z-index:60}.subpop{position:fixed;background:var(--bg,#fff);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.16);border-radius:2px;padding:4px;display:flex;flex-direction:column;min-width:104px;animation:popin .12s ease-out}.subpop button{border:0;background:none;font:inherit;font-size:13.5px;padding:8px 12px;text-align:center;color:var(--ink);white-space:nowrap}.subpop button:hover{background:var(--soft)}.subpop .warn{color:#c62828}
+.sheet .vrow{border-bottom:1px solid var(--line)}.sheet .vrow>button{border-bottom:0!important}.sheet .sh-l .vmore{width:40px;flex:none;justify-content:center;color:var(--mute);padding:8px 0}.sheet .sh-l .vmore svg{width:18px;height:18px}.sheet .sh-l .vmore.subon{color:var(--ink);background:var(--soft)}.sheet .sh-l .vadd{color:var(--mute);gap:6px}
+
 .sh-l button{display:flex;align-items:center;gap:10px;border:0;background:none;text-align:left;padding:12px 4px;font-size:15px;border-bottom:1px solid var(--line)}
 .sh-l button:last-child{border-bottom:0}
 .sh-l button.warn{color:#c62828}
@@ -962,7 +965,7 @@ function sheet(html,onClick){const sh=$('#sheet'),vl=$('#veil'),AOK=ANC&&Date.no
   if(pop){const r=AR;sh.classList.add('pop');vl.classList.add('popm');const w=sh.offsetWidth,h=sh.offsetHeight;
     let x=Math.min(window.innerWidth-w-8,Math.max(8,(r.left+r.right)/2<window.innerWidth/2?r.left:r.right-w)),y=r.bottom+6;if(y+h>window.innerHeight-8)y=Math.max(8,r.top-h-6);sh.style.left=x+'px';sh.style.top=y+'px'}
   ANC=null;const f=sh.querySelector('[autofocus]');f&&setTimeout(()=>f.focus(),60)}
-function closeSheet(){$('#veil').classList.remove('open','popm');$('#sheet').classList.remove('pop')}
+function closeSheet(){subClose();$('#veil').classList.remove('open','popm');$('#sheet').classList.remove('pop')}
 $('#veil').addEventListener('click',e=>{if(e.target.id==='veil')closeSheet()});
 function ask(title,okLabel,fn,hint){sheet(`<h2>${title}</h2>${hint?`<p class="hint" style="margin-top:-4px">${hint}</p>`:''}<div class="btns"><button class="btn" data-c="no">취소</button><button class="btn pri" data-c="ok">${okLabel}</button></div>`,e=>{const c=e.target.closest('[data-c]');if(!c)return;closeSheet();if(c.dataset.c==='ok')fn()})}
 function prompt2(title,val,fn,ph){sheet(`<h2>${title}</h2><input class="in" id="pin" value="${esc(val||'')}" placeholder="${esc(ph||'')}" maxlength="40" autofocus><div class="btns"><button class="btn" data-c="no">취소</button><button class="btn pri" data-c="ok">확인</button></div>`,e=>{const c=e.target.closest('[data-c]');if(!c)return;if(c.dataset.c==='ok'){const v=$('#pin').value.trim();if(!v){toast('이름을 적어 주세요');return}closeSheet();fn(v)}else closeSheet()});
@@ -984,19 +987,24 @@ function focusBlock(id,gal){const el=$(`#pg .blk[data-id="${id}"]`);if(!el)retur
 function insertBlock(t){const T=curT(),b=mkBlock(t);let k=pg.sel?T.blocks.findIndex(x=>x.id===pg.sel):-1;if(k<0)k=T.blocks.length-1;const cur=T.blocks[k];
   if(cur&&cur.t==='text'&&!cur.txt)T.blocks.splice(k,1,b);else T.blocks.splice(k+1,0,b);pg.sel=b.id;save();drawPage(true);focusBlock(b.id,t==='gal');return b}
 
-function versMenu(){const i=curI(),E=pg.edit;
+function versMenu(){const i=curI();
   const fn=v=>(v.folders||[]).map(id=>(store.folders.find(f=>f.id===id)||{}).name).filter(Boolean).join(', ');
-  sheet(`<h2>버전</h2><div class="sh-l">${i.vers.map((v,n)=>`<button data-v="${n}">${n===pg.ver?'✓ ':''}${esc(v.label)}<small>${fn(v)?esc(fn(v))+' · ':''}${v.tabs.reduce((a,t)=>a+t.blocks.length,0)}블록</small></button>`).join('')}</div>
-    ${E?`<p class="bsub">지금 버전 ‘${esc(curV().label)}’</p><div class="sh-l"><button data-c="new">빈 버전 만들기</button><button data-c="dup">이 버전 복제하기</button><button data-c="ren">이름 바꾸기</button><button data-c="fold">폴더 지정</button>${i.vers.length>1?'<button data-c="del" class="warn">이 버전 삭제</button>':''}</div>`:''}`,e=>{
+  sheet(`<h2>버전</h2><div class="sh-l vlist">${i.vers.map((v,n)=>`<div class="vrow ${n===pg.ver?'on':''}"><button data-v="${n}"><span class="vck">${n===pg.ver?'✓':''}</span><span class="vlb">${esc(v.label)}</span>${fn(v)?`<small>${esc(fn(v))}</small>`:''}</button><button class="vmore" data-vm="${n}" aria-label="버전 메뉴">${IC.more}</button></div>`).join('')}<button class="vadd" data-c="new"><span class="vck">+</span>새 버전</button></div>`,e=>{
     const b=e.target.closest('button');if(!b)return;
+    if(b.dataset.vm!==undefined){verMore(+b.dataset.vm,b);return}
     if(b.dataset.v!==undefined){pg.ver=+b.dataset.v;pg.tab=0;pg.sel=null;closeSheet();drawPage();return}
-    const c=b.dataset.c,V=curV();
-    if(c==='new')prompt2('새 버전 이름','',n=>{i.vers.splice(pg.ver+1,0,newVer(n));pg.ver++;pg.tab=0;save();drawPage()},'현대AU');
-    else if(c==='dup')prompt2('복제한 버전 이름',V.label+' 복사본',n=>{const x=JSON.parse(JSON.stringify(V));x.id=uid();x.label=n;x.folders=[];x.tabs.forEach(t=>{t.id=uid();t.blocks.forEach(b=>b.id=uid())});i.vers.splice(pg.ver+1,0,x);pg.ver++;pg.tab=0;save();drawPage()});
-    else if(c==='ren')prompt2('버전 이름 바꾸기',V.label,n=>{V.label=n;save();drawPage(true)});
-    else if(c==='fold')verFolders(i,V);
-    else if(c==='del'){closeSheet();ask(`‘${esc(V.label)}’ 버전을 지울까요?`,'지우기',()=>{i.vers.splice(pg.ver,1);pg.ver=Math.max(0,pg.ver-1);pg.tab=0;save();drawPage()},'안의 블록도 함께 지워져요.')}
-  })}
+    if(b.dataset.c==='new')prompt2('새 버전 이름','',nm=>{i.vers.push(newVer(nm));pg.ver=i.vers.length-1;pg.tab=0;save();drawPage()},'현대AU')})}
+function subPop(anc,html,onClick){subClose();const w=document.createElement('div');w.id='subw';w.innerHTML=`<div class="subpop">${html}</div>`;document.body.appendChild(w);
+  const m=w.firstChild,r=anc.getBoundingClientRect(),mw=m.offsetWidth,mh=m.offsetHeight;
+  let y=r.bottom+4;if(y+mh>innerHeight-8)y=Math.max(8,r.top-mh-4);m.style.left=Math.max(8,Math.min(innerWidth-mw-8,r.right-mw))+'px';m.style.top=y+'px';anc.classList.add('subon');
+  w.onclick=e=>{if(!m.contains(e.target)){subClose();return}const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c){subClose();onClick(c)}}}
+function subClose(){const w=$('#subw');if(w)w.remove();document.querySelectorAll('.subon').forEach(x=>x.classList.remove('subon'))}
+function verMore(n,anc){const i=curI(),v=i.vers[n];
+  subPop(anc,`<button data-c="ren">이름 바꾸기</button><button data-c="fold">폴더 지정</button><button data-c="dup">복제</button>${i.vers.length>1?'<button data-c="del" class="warn">지우기</button>':''}`,c=>{
+    if(c==='ren')prompt2('버전 이름 바꾸기',v.label,nm=>{v.label=nm;save();drawPage(true)});
+    else if(c==='dup')prompt2('복제한 버전 이름',v.label+' 복사본',nm=>{const x=JSON.parse(JSON.stringify(v));x.id=uid();x.label=nm;x.folders=[];x.tabs.forEach(t=>{t.id=uid();t.blocks.forEach(b=>b.id=uid())});i.vers.splice(n+1,0,x);pg.ver=n+1;pg.tab=0;save();drawPage()});
+    else if(c==='fold')verFolders(i,v);
+    else if(c==='del'){closeSheet();ask(`‘${esc(v.label)}’ 버전을 지울까요?`,'지우기',()=>{i.vers.splice(n,1);if(pg.ver>=n&&pg.ver>0)pg.ver--;pg.tab=0;save();drawPage()},'안의 블록도 함께 지워져요.')}})}
 function verFolders(i,v){v.folders=v.folders||[];
   sheet(`<h2>‘${esc(v.label)}’ 버전 폴더</h2>${store.folders.map(f=>`<label class="ck"><input type="checkbox" data-f="${esc(f.id)}" ${v.folders.includes(f.id)?'checked':''}>${esc(f.name)}</label>`).join('')||'<p class="hint">아직 폴더가 없어요.</p>'}<p class="hint">이 버전만 들어갈 폴더예요. 그 폴더에서 캐릭터를 열면 이 버전이 바로 열려요.</p><div class="btns"><button class="btn pri" data-c="ok">완료</button></div>`,e=>{if((e.target.closest('[data-c]')||{}).dataset?.c==='ok'){closeSheet();drawPage(true);render()}});
   $('#sheet').onchange=e=>{const x=e.target.closest('[data-f]');if(!x)return;const id=x.dataset.f;v.folders=x.checked?[...new Set([...v.folders,id])]:v.folders.filter(y=>y!==id);i.updated=Date.now();save()}}
