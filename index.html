@@ -149,6 +149,7 @@ body.selon .drow::after{left:auto!important;right:4px;top:50%!important;transfor
   #grid .cur{background:var(--soft);border-radius:10px;box-shadow:0 0 0 6px var(--soft)}
 }
 .pclose{display:none}
+.dseg{display:none;background:var(--soft);border-radius:10px;padding:3px;margin:0 0 6px}.dseg button{flex:1;border:0;background:none;height:34px;border-radius:8px;font-size:13.5px;color:var(--mute)}.dseg button.on{background:var(--bg);color:var(--ink);font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,.08)}@media(min-width:1000px){.dseg{display:flex}}
 .dbox{background:var(--soft);border-radius:12px;padding:4px;margin:2px 0 6px}.dbox .dit.on{background:var(--bg)}
 .dit.dk{font-weight:600}
 .dlab.dlf{display:flex;align-items:center;margin:10px 10px 2px}.dlab.dlf span{margin-left:auto;display:flex;gap:2px}.dlab.dlf button{border:0;background:none;color:var(--mute);font-size:14px;width:24px;height:22px;border-radius:6px;padding:0;line-height:1}.dlab.dlf button:hover{background:var(--bg);color:var(--ink)}
@@ -731,14 +732,12 @@ function render(){
   else g.innerHTML=albumH(list);
   renderDrawer();if(selOn)selUpd();
 }
-function renderDrawer(){const n=k=>store.items.filter(i=>kindOf(i)===k).length,bk=st.kind==='char'||st.kind==='pair'?st.kind:null,fc=f=>store.items.filter(i=>(bk?kindOf(i)===bk:(i.kind==='pair'||kindOf(i)==='char'))&&itemFolds(i).includes(f.id)).length;
+function renderDrawer(){const bk=st.kind==='npc'?'pair':st.kind,fc=f=>store.items.filter(i=>(i.kind==='pair'||kindOf(i)==='char')&&itemFolds(i).includes(f.id)).length,all=store.items.filter(i=>i.kind==='pair'||kindOf(i)==='char').length;
   $('#dpan').innerHTML=`<h2>캐릭터 서랍</h2><button class="dnew" data-a="new"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>새로 만들기</button>
-  <div class="dbox"><button class="dit dk ${st.kind==='char'?'on':''}" data-a="kind" data-v="char">캐릭터<em>${n('char')}</em></button>
-  <button class="dit dk ${st.kind==='pair'||st.kind==='npc'?'on':''}" data-a="kind" data-v="pair">페어<em>${n('pair')}</em></button>
+  <div class="dseg">${[['char','캐릭터'],['pair','페어'],['log','로그']].map(([k,l])=>`<button class="${bk===k?'on':''}" data-a="kind" data-v="${k}">${l}</button>`).join('')}</div>
   <div class="dlab dlf">폴더<span><button data-a="newfolder" aria-label="폴더 추가">+</button><button data-a="folders" aria-label="폴더 관리">⋯</button></span></div>
-  <button class="dit dsub ${bk&&!st.folder?'on':''}" data-a="folder" data-v="">전체</button>
-  ${store.folders.map(f=>`<button class="dit dsub ${bk&&st.folder===f.id?'on':''}" data-a="folder" data-v="${esc(f.id)}">${esc(f.name)}<em>${fc(f)||''}</em></button>`).join('')}</div>
-  <button class="dit dk ${st.kind==='log'?'on':''}" data-a="kind" data-v="log">로그<em>${window.LOGS?LOGS.count():''}</em></button>
+  <button class="dit ${!st.folder?'on':''}" data-a="folder" data-v="">전체<em>${all||''}</em></button>
+  ${store.folders.map(f=>`<button class="dit ${st.folder===f.id?'on':''}" data-a="folder" data-v="${esc(f.id)}">${esc(f.name)}<em>${fc(f)||''}</em></button>`).join('')}
   <div class="dtool"><div class="dsep"></div>
   <button class="dit" data-a="tpls">템플릿<em>${store.templates.length||''}</em></button>
   <button class="dit" data-a="miniex">발췌기</button>
@@ -1399,7 +1398,7 @@ document.addEventListener('click',e=>{
     case 'openDrawer':$('#drawer').classList.add('open');break;
     case 'closeDrawer':$('#drawer').classList.remove('open');break;
     case 'kind':if(selOn)selMode(false);SEL.clear();if(b.dataset.v!=='pair')st.rival='';st.kind=b.dataset.v;saveUI();render();$('#drawer').classList.remove('open');break;
-    case 'folder':if(!b.dataset.v&&window._fret&&st.folder){$('#drawer').classList.remove('open');history.back();break}if(b.dataset.v&&!st.folder&&!window._fret){window._fret=1;history.pushState({fret:1},'')}st.folder=b.dataset.v;if(st.kind!=='char'&&st.kind!=='pair')st.kind=st.kind==='npc'?'pair':'char';saveUI();render();$('#drawer').classList.remove('open');break;
+    case 'folder':if(!b.dataset.v&&window._fret&&st.folder){$('#drawer').classList.remove('open');history.back();break}if(b.dataset.v&&!st.folder&&!window._fret){window._fret=1;history.pushState({fret:1},'')}st.folder=b.dataset.v;if(st.kind==='npc')st.kind='pair';saveUI();render();$('#drawer').classList.remove('open');break;
     case 'folders':foldersManage();break;
     case 'backup':backupSheet();break;
     case 'miniex':$('#drawer').classList.remove('open');loadLogs().then(L=>L.miniEx()).catch(()=>toast('불러오지 못했어요'));break;
@@ -1605,7 +1604,7 @@ window.addEventListener('online',()=>syncSoon());
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=142';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=143';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
