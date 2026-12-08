@@ -574,7 +574,7 @@ function paintLog(m){useLook(m);const box=$('#lg'),its=m.refs.map(byId).filter(B
   const ps=people(its),faces=ps.length?`<span class="lfc">${ps.slice(0,4).map(i=>`<button data-open="${esc(i.id)}" aria-label="${esc(titleOf(i)||'이름 없음')}">${av(i,20)}</button>`).join('')}</span>`:'';
   const sl=srLine(m);
   const qn=m.quotes.length;if(V.tab==='quote'&&!qn)V.tab='body';
-  box.innerHTML=`<div ${lookAttr()}><div class="lgbar vb"><button class="ib" data-la="back" aria-label="뒤로">${IC.back}</button><span class="sp lbt">${barTitle(m)}</span><button class="ib lstar ${m.star?'act':''}" data-la="star" aria-label="${m.star?'북마크 빼기':'북마크'}" aria-pressed="${!!m.star}">${m.star?'★':'☆'}</button><button class="ib" data-la="more" aria-label="더 보기">${IC.more}</button></div>
+  box.innerHTML=`<div ${lookAttr()}><div class="lgbar vb"><button class="ib" data-la="back" aria-label="뒤로">${IC.back}</button><span class="sp lbt">${barTitle(m)}</span><button class="ib lstar ${m.star?'act':''}" data-la="star" aria-label="${m.star?'북마크 빼기':'북마크'}" aria-pressed="${!!m.star}">${m.star?'★':'☆'}</button><button class="ib lkb" data-la="look" aria-label="보기 설정">가</button><button class="ib" data-la="more" aria-label="더 보기">${IC.more}</button></div>
   <header class="lghd">${sl?`<div class="lsrrow">${sl}${faces}</div><h1 class="lgt">${esc(m.title||'제목 없는 로그')}</h1>`:`<div class="ltr"><h1 class="lgt">${esc(m.title||'제목 없는 로그')}</h1>${faces}</div>`}${m.memo?`<p class="lgsub">${esc(m.memo)}</p>`:''}</header>
   <div class="lgbody" id="lgbody">${bodyHtml(m)}${m.tags.length&&V.tab==='body'?`<p class="lgtail">${esc(m.tags.map(t=>'#'+t).join(' '))}</p>`:''}${V.tab==='body'?srNav(m):''}</div></div>
   ${qn?`<nav class="tabs" id="ltabs" role="tablist"><button role="tab" class="${V.tab==='body'?'on':''}" data-la="tab" data-v="body">본문</button><button role="tab" class="${V.tab==='quote'?'on':''}" data-la="tab" data-v="quote">밑줄 ${qn}</button></nav>`:''}
@@ -582,6 +582,25 @@ function paintLog(m){useLook(m);const box=$('#lg'),its=m.refs.map(byId).filter(B
   box.classList.toggle('exm',!!V.ex);qMark();requestAnimationFrame(barMark);window.markCur&&markCur();if(V.ex){const t=$('#ltabs');if(t)t.hidden=true;exMark()}else markSel()}
 function qMark(){document.querySelectorAll('#lg .ln.q').forEach(el=>{const pv=el.previousElementSibling,nx=el.nextElementSibling,pOn=pv&&pv.classList.contains('q'),nOn=nx&&nx.classList.contains('q'),r=el.getBoundingClientRect();
   el.classList.toggle('qs',!pOn);el.classList.toggle('qe',!nOn);el.style.setProperty('--qt',pOn?Math.max(0,(r.top-pv.getBoundingClientRect().bottom)/2+.5)+'px':'0px');el.style.setProperty('--qb',nOn?Math.max(0,(nx.getBoundingClientRect().top-r.bottom)/2+.5)+'px':'0px')})}
+/* 끌어서 범위 고르기: 휴대폰은 길게 누른 채, PC는 마우스로 */
+(function(){let T=null;window._lgDrag=0;
+  const ok=()=>V&&V.kind!=='s'&&!V.edit&&V.tab!=='quote'&&!V.raw&&V.B&&V.B.length;
+  const lnAt=(x,y)=>{const el=document.elementFromPoint(x,y),ln=el&&el.closest&&el.closest('#lgbody .ln');return ln?+ln.dataset.k:null};
+  const put=(a,k)=>{const lo=Math.min(a,k),hi=Math.max(a,k),S=new Set();for(let i=lo;i<=hi;i++)if(V.B[i]&&V.B[i].t!=='hr')S.add(i);
+    if(V.ex){V.ex.set=S;V.ex.anc=a;exMark()}else if(S.size){V.ss=S;V.sel=k;V.sa=a;markSel()}};
+  let sc=0,sy=0;const roll=()=>{if(!T||!T.on||!sy){sc=0;return}const b=$('#lg');if(b)b.scrollTop+=sy;const k=lnAt(T.lx,T.ly);if(k!=null)put(T.a,k);sc=requestAnimationFrame(roll)};
+  document.addEventListener('pointerdown',e=>{T=null;if(!ok()||e.button)return;const ln=e.target.closest&&e.target.closest('#lgbody .ln');if(!ln||e.target.closest('button,a,.lpic,input,textarea,select'))return;
+    T={id:e.pointerId,a:+ln.dataset.k,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,on:false,touch:e.pointerType!=='mouse'};
+    if(T.touch){const t=T;t.tm=setTimeout(()=>{if(T===t){t.on=true;try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}put(t.a,t.a)}},380)}});
+  document.addEventListener('pointermove',e=>{if(!T||e.pointerId!==T.id)return;const d=Math.hypot(e.clientX-T.x,e.clientY-T.y);T.lx=e.clientX;T.ly=e.clientY;
+    if(!T.on){if(T.touch){if(d>8){clearTimeout(T.tm);T=null}return}if(d<6)return;const k=lnAt(e.clientX,e.clientY);if(k==null||k===T.a)return;T.on=true;getSelection&&getSelection().removeAllRanges()}
+    e.preventDefault();const k=lnAt(e.clientX,e.clientY);if(k!=null)put(T.a,k);
+    const b=$('#lg');if(b){const r=b.getBoundingClientRect();sy=e.clientY<r.top+70?-10:e.clientY>r.bottom-90?10:0;if(sy&&!sc)sc=requestAnimationFrame(roll)}});
+  const end=e=>{if(!T||(e&&e.pointerId!==T.id))return;clearTimeout(T.tm);if(T.on)window._lgDrag=Date.now();T=null;sy=0};
+  document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
+  document.addEventListener('touchmove',e=>{if(T&&T.on)e.preventDefault()},{passive:false});
+  document.addEventListener('contextmenu',e=>{if(ok()&&e.target.closest&&e.target.closest('#lgbody .ln'))e.preventDefault()});
+  document.addEventListener('selectstart',e=>{if(T&&T.on)e.preventDefault()})})();
 /* ---------- 이미지로 발췌 ---------- */
 function barTitle(m){const t=`<b>${esc(m.title||'제목 없는 로그')}</b>`;const x=V.sid&&bySr(V.sid);if(!x)return t;const ls=srLogs(x),i=ls.indexOf(m.id);if(i<0)return t;
   const pv=ls[i-1],nx=ls[i+1];
@@ -670,6 +689,13 @@ async function exCard(o,src,meta){const m=src?null:byLog(V.id),ks=src?[]:[...V.e
   const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject x="0" y="0" width="${W}" height="${H}"><div xmlns="http://www.w3.org/1999/xhtml" style="width:${W}px"><style><![CDATA[${css.replace(/]]>/g,'')}]]></style><style><![CDATA[${fonts.replace(/]]>/g,'')}]]></style>${xml}</div></foreignObject></svg>`;
   const img=new Image();img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);await img.decode();
   const cv=document.createElement('canvas');cv.width=Math.round(W*SC);cv.height=Math.round(H*SC);const c=cv.getContext('2d');c.fillStyle=dark?'#161616':'#faf9f5';c.fillRect(0,0,cv.width,cv.height);c.scale(SC,SC);c.drawImage(img,0,0,W,H);cv.toDataURL();return cv}
+async function exSave(cv,base){const dt=new Date(),p2=n=>String(n).padStart(2,'0'),stamp=`${dt.getFullYear()}${p2(dt.getMonth()+1)}${p2(dt.getDate())}_${p2(dt.getHours())}${p2(dt.getMinutes())}${p2(dt.getSeconds())}`;
+  const name=(base+' 발췌 '+stamp).replace(/×/g,'x').replace(/[\\/:*?"<>|#&'()]/g,' ').replace(/\s+/g,' ').trim().slice(0,80)+'.png';
+  const blob=await new Promise(r=>cv.toBlob(r,'image/png'));const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},800);toast('저장했어요')}
+async function quickEx(ks){const m=byLog(V.id);if(!m)return;toast('이미지 만드는 중…');const keep=V.ex;V.ex={set:new Set(ks)};let cv=null;
+  const o=Object.assign({},EXO_D),meta={a:exWho(m,ks.map(k=>V.B[k])),b:U.exb!=null?U.exb:'캐릭터 서랍'};
+  try{cv=await exCard(o,null,meta)}catch(e){console.error(e);try{cv=await exCardText(false)}catch(e2){}}finally{V.ex=keep}
+  if(!cv){toast('이미지를 만들지 못했어요');return}V.sel=-1;markSel();await exSave(cv,m.title||'로그')}
 function exWho(m,B){const its=m?m.refs.map(byId).filter(Boolean):[];const pr=its.find(i=>i.kind==='pair');
   if(pr)return pr.name||pr.members.map(x=>{const c=x.ref&&byId(x.ref);return c?c.name:x.name}).filter(Boolean).join(' × ');
   const cs=its.filter(i=>i.kind==='char').map(i=>i.name);if(cs.length)return cs.join(' × ');
@@ -692,8 +718,8 @@ async function exMake(src,back){let o=exOpt(),cv=null;
     {const fs=$('#xF');if(fs)fs.onchange=async()=>{o.ff=fs.value;U.exo=o;saveU();const sh=$('#sheet'),y=sh.scrollTop;await show();$('#sheet').scrollTop=y}}
     ['xA','xB'].forEach(id=>{const el=$('#'+id);if(el)el.onchange=async()=>{const k=id==='xA'?'a':'b';meta[k]=el.value.trim();if(k==='b'){U.exb=meta.b;saveU()}const sh=$('#sheet'),y=sh.scrollTop;await show();$('#sheet').scrollTop=y}})};
   toast('이미지 만드는 중…');show()}
-function srLine(m){const xs=SR.filter(x=>x.logs.includes(m.id));if(!xs.length)return '';
-  return `<div class="lsrl">${xs.map(x=>{const ls=srLogs(x),n=ls.indexOf(m.id)+1;return `<button class="lnk" data-la="opensr" data-v="${esc(x.id)}"><i style="background:${srCol(x)}"></i>${esc(x.title||'제목 없는 시리즈')}<span> · ${n}화</span></button>`}).join('')}</div>`}
+function srLine(m){const xs=SR.filter(x=>x.logs.includes(m.id));if(!xs.length)return V&&!V.edit?'<div class="lsrl"><button class="lnk lsra" data-la="srpick">시리즈에 넣기</button></div>':'';
+  return `<div class="lsrl">${xs.map(x=>{const ls=srLogs(x),n=ls.indexOf(m.id)+1;return `<button class="lnk" data-la="opensr" data-v="${esc(x.id)}"><i style="background:${srCol(x)}"></i>${esc(x.title||'제목 없는 시리즈')}<span> · ${n}화</span></button>`}).join('')}${V&&!V.edit?'<button class="lnk lsra" data-la="srpick" aria-label="시리즈 고르기">＋</button>':''}</div>`}
 function srNav(m){const x=V.sid&&bySr(V.sid);if(!x)return '';const ls=srLogs(x),i=ls.indexOf(m.id);if(i<0)return '';
   const pv=byLog(ls[i-1]),nx=byLog(ls[i+1]);if(!pv&&!nx)return '';
   return `<div class="lsrnav">${pv?`<button data-la="sgo" data-v="${esc(pv.id)}"><small>← ${i}화</small><b>${esc(pv.title||'제목 없는 로그')}</b></button>`:'<span></span>'}${nx?`<button class="nx" data-la="sgo" data-v="${esc(nx.id)}"><small>${i+2}화 →</small><b>${esc(nx.title||'제목 없는 로그')}</b></button>`:`<button class="nx end" data-la="opensr" data-v="${esc(x.id)}"><small>마지막 화</small><b>목차로</b></button>`}</div>`}
@@ -754,11 +780,12 @@ function lookSheet(){const m=V&&byLog(V.id);if(m)useLook(m);
   const upd=()=>{const box=$('#lkpv');if(box){const y=box.scrollTop;box.innerHTML=pv();box.scrollTop=y}
     document.querySelectorAll('#sheet [data-ls]').forEach(b=>b.classList.toggle('on',LK[b.dataset.ls]===b.dataset.v));
     document.querySelectorAll('#sheet [data-when]').forEach(r=>{r.hidden=LK.dt!==r.dataset.when})};
-  sheet(`<div class="lktop"><h2>보기 설정</h2><div class="lkpv" id="lkpv">${pv()}</div></div>${preHtml()}${rows()}<p class="hint">${LK===U.look?'기본 틀을 고치고 있어요. 다른 틀을 안 고른 로그에 모두 적용돼요.':'지금 고르신 틀을 고치고 있어요. 이 틀을 쓰는 로그에 모두 적용돼요.'} 원문은 그대로 두고 보이는 모양만 바뀌어요.</p><div class="btns"><button class="btn" data-c="reset">처음대로</button><button class="btn pri" data-c="no">닫기</button></div>`,
+  const rightRow=m&&V&&V.B&&LK.dt==='bub'&&LK.bpos==='lr'&&speakers(V.B).length>1?`<div class="lkh">말풍선</div><div class="lkgrp"><button class="lkrow lkright" data-c="right"><span>오른쪽 말풍선 인물</span><small>${esc(m.right||speakers(V.B)[1]||'')} ›</small></button></div>`:'';
+  sheet(`<div class="lktop"><h2>보기 설정</h2><div class="lkpv" id="lkpv">${pv()}</div></div>${rightRow}${preHtml()}${rows()}<p class="hint">${LK===U.look?'기본 틀을 고치고 있어요. 다른 틀을 안 고른 로그에 모두 적용돼요.':'지금 고르신 틀을 고치고 있어요. 이 틀을 쓰는 로그에 모두 적용돼요.'} 원문은 그대로 두고 보이는 모양만 바뀌어요.</p><div class="btns"><button class="btn" data-c="reset">처음대로</button><button class="btn pri" data-c="no">닫기</button></div>`,
     e=>{const b=e.target.closest('[data-ls]');if(b){LK[b.dataset.ls]=b.dataset.v;saveLK();apply();upd();return}
       const pm=e.target.closest('[data-pmo]');if(pm){preMenu(pm.dataset.pmo);return}
       const pr=e.target.closest('[data-pre]');if(pr&&m){m.preset=pr.dataset.pre==='-'?'':pr.dataset.pre;touch(m);apply();lookSheet();return}
-      const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='spec'){specSheet();return}if(c==='no')closeSheet();
+      const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='spec'){specSheet();return}if(c==='right'&&m){rightSheet(m);return}if(c==='no')closeSheet();
       if(c==='newpre'){prompt2('새 서식 틀 이름','',v=>{const p={id:'p_'+uid(),name:(v||'').trim().slice(0,40)||'새 틀',look:Object.assign({},LK)};PRE.list.push(p);touchPRE();if(m&&V.edit){m.preset=p.id;touch(m)}apply();lookSheet();$('#sheet').scrollTop=0;toast('새 틀을 만들었어요')});return}
       if(c==='reset'){for(const k of Object.keys(LK))delete LK[k];Object.assign(LK,LOOK0);saveLK();apply();upd()}});
   document.querySelectorAll('#sheet .lkfr').forEach(r=>{const b=r.querySelector('.on');if(b)r.scrollLeft=b.offsetLeft-r.offsetLeft-12});
@@ -776,7 +803,7 @@ function rightSheet(m){const ws=speakers(V.B||[]),cur=m.right||ws[1]||'';
     e=>{if((e.target.closest('[data-c]')||{}).dataset?.c==='no')closeSheet()});
   $('#sheet').onchange=e=>{const r=e.target.closest('[data-rw]');if(!r)return;m.right=r.dataset.rw;touch(m);applyLook()}}
 function moreSheet(){const m=byLog(V.id);
-  sheet(`<h2>${esc(m.title||'제목 없는 로그')}</h2><div class="sh-l"><button data-c="edit">편집</button><button data-c="series">시리즈에 넣기<small>${SR.filter(x=>x.logs.includes(m.id)).length?SR.filter(x=>x.logs.includes(m.id)).map(x=>x.title||'제목 없는 시리즈').join(', '):'서가에 꽂을 책 고르기'}</small></button><button data-c="look">보기 설정<small>글자 크기·나레이션·대사 모양</small></button>${LK.dt==='bub'&&LK.bpos==='lr'&&V.B&&speakers(V.B).length>1?`<button data-c="right">오른쪽 말풍선 인물<small>${esc(m.right||speakers(V.B)[1]||'')}</small></button>`:''}<button data-c="ex">이미지로 발췌<small>몇 줄 골라 그림 한 장</small></button><button data-c="txt">텍스트 파일로 저장</button><button data-c="del" class="warn">로그 지우기</button></div><div class="btns"><button class="btn" data-c="no">닫기</button></div>`,
+  sheet(`<h2>${esc(m.title||'제목 없는 로그')}</h2><div class="sh-l"><button data-c="edit">편집</button><button data-c="txt">텍스트로 저장</button><button data-c="del" class="warn">지우기</button></div><div class="btns"><button class="btn" data-c="no">닫기</button></div>`,
   async e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;closeSheet();if(!V)return;
     if(c==='edit'){V.edit=true;V.ev='raw';V.sel=-1;V.text0=V.text;drawLog();return}
     if(c==='ex'){exStart();return}
@@ -930,6 +957,7 @@ function onClick(e){
   const sp=e.target.closest('[data-sr]');if(sp){openSeries(sp.dataset.sr);return}
   const lg=e.target.closest('[data-log]');if(lg){openLog(lg.dataset.log,lg.dataset.k!=null?+lg.dataset.k:null,false,lg.dataset.sid||'');return}
   const b=e.target.closest('[data-la]');
+  if(!b&&Date.now()-(window._lgDrag||0)<450)return;
   if(!b){if(V&&V.kind!=='s'&&!V.edit&&e.target.closest('#lg')&&!e.target.closest('button,a,input,textarea,select')){const ln=e.target.closest('.ln');
       if(V.ex){if(ln)exTap(+ln.dataset.k);return}
       if(ln&&window.getSelection&&String(getSelection()).length)return; // 글자를 고르는 중이면 그대로
@@ -942,7 +970,9 @@ function onClick(e){
     case 'fclear':U.ref='';U.tag='';U.nos=0;saveU();render();break;
     case 'lv':U.lv=b.dataset.v;saveU();render();break;
     case 'back':goBack();break;
-    case 'qex':{const ks=selKeys();exStart(ks,true);V.ex.anc=ks[0];break}
+    case 'qex':{const ks=selKeys();if(!ks.length)break;
+      sheet(`<div class="sh-l"><button data-c="quick">바로 저장<small>보이는 그대로</small></button><button data-c="edit">꾸며서 저장<small>발췌 편집기</small></button></div>`,e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;closeSheet();if(!V)return;
+        if(c==='quick')quickEx(ks);else{exStart(ks,true);V.ex.anc=ks[0]}});break}
     case 'exend':exEnd();break;
     case 'exclr':V.ex.set.clear();V.ex.a=-1;exMark();break;
     case 'exmode':V.ex.range=!!b.dataset.v;V.ex.a=-1;exMark();break;
@@ -965,6 +995,7 @@ function onClick(e){
     case 'srrm':{const x=bySr(V.sid);x.logs=x.logs.filter(y=>y!==b.dataset.v);touchSr(x);drawSeries(true);break}
     case 'sradd':srAddSheet();break;
     case 'look':lookSheet();break;
+    case 'srpick':if(m)srPickSheet(m);break;
     case 'ev':setEv(b.dataset.v);break;
     case 'ren':renameSheet(b.dataset.v);break;
     case 'tab':V.tab=b.dataset.v;V.sel=-1;paintLog(m);$('#lg').scrollTop=0;break;

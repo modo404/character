@@ -408,7 +408,9 @@ mark{background:light-dark(#fff1a8,#5a4d00);color:inherit}
 .veil.popm{background:transparent;align-items:flex-start;justify-content:flex-start}
 .sheet.pop{position:fixed;width:260px;max-height:70vh;border-radius:12px;padding:6px;box-shadow:0 10px 30px rgba(0,0,0,.16);border:1px solid var(--line);animation:popin .12s ease-out}
 @keyframes popin{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
-.sheet.pop h2{font-size:12px;font-weight:500;color:var(--mute);margin:6px 8px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sheet#lg .lkb{font-size:15px;font-weight:600}#lg .lsra{color:var(--mute);font-size:12px;font-weight:400}#lgbody .ln{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.lkright{display:flex;justify-content:space-between;align-items:center;width:100%;border:0;background:none;font:inherit;color:var(--ink);text-align:left}.lkright small{color:var(--mute)}
+.pop h2{font-size:12px;font-weight:500;color:var(--mute);margin:6px 8px 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sheet.pop .sh-l button{padding:8px;font-size:13.5px;border-bottom:0;border-radius:8px}.sheet.pop .sh-l button:hover{background:var(--soft)}
 .sheet.pop .sh-l button{white-space:nowrap}.sheet.pop .sh-l button small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48%;min-width:0}
 .sheet.pop .btns{display:none}
@@ -948,9 +950,9 @@ function finishEdit(silent){const i=curI();if(!i)return;
   i.updated=Date.now();save(true);if(!silent){pg.edit=false;pg.sel=null;drawPage(true);toast('저장했어요')}}
 
 /* ---------- 시트 ---------- */
-let ANC=null;document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-a=more],[data-la=more]');ANC=b?{el:b,t:Date.now()}:null},true);
+let ANC=null;document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-a=more],[data-la=more],[data-la=qex]');ANC=b?{el:b,t:Date.now()}:null},true);
 function sheet(html,onClick){const sh=$('#sheet'),vl=$('#veil');sh.innerHTML=html;sh.classList.remove('pop');vl.classList.remove('popm');sh.style.top=sh.style.left='';
-  const pop=ANC&&Date.now()-ANC.t<1500&&document.body.contains(ANC.el)&&matchMedia('(min-width:700px) and (pointer:fine)').matches&&/class="sh-l"/.test(html)&&!/<input|<textarea/.test(html);
+  const pop=ANC&&Date.now()-ANC.t<1500&&document.body.contains(ANC.el)&&(matchMedia('(min-width:700px) and (pointer:fine)').matches||ANC.el.closest('#lg'))&&/class="sh-l"/.test(html)&&!/<input|<textarea/.test(html);
   vl.classList.add('open');sh.onclick=onClick||null;
   if(pop){const r=ANC.el.getBoundingClientRect();sh.classList.add('pop');vl.classList.add('popm');const w=sh.offsetWidth,h=sh.offsetHeight;
     let x=Math.min(window.innerWidth-w-8,Math.max(8,r.right-w)),y=r.bottom+6;if(y+h>window.innerHeight-8)y=Math.max(8,r.top-h-6);sh.style.left=x+'px';sh.style.top=y+'px'}
@@ -1575,7 +1577,7 @@ window.addEventListener('online',()=>syncSoon());
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=92';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=93';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
