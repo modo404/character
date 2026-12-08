@@ -946,7 +946,7 @@ const fname=id=>(store.folders.find(f=>f.id===id)||{}).name||'';
 {const r0=render;render=function(){if(st.kind!=='log')window._ret=null;wkMigrate();r0.apply(this,arguments);rosterStrip();addTiles();markCur();colsMark();homePane()}}
 window.addEventListener('resize',()=>colsMark());
 new ResizeObserver(()=>colsMark()).observe(document.body);
-window.addEventListener('popstate',()=>{if($('#veil').classList.contains('open')){closeSheet();history.pushState({pg:1},'');return}if(pg)closePage(true);else if(window._fret&&st.folder&&!document.querySelector('#lg.open')){window._fret=null;st.folder='';saveUI();render();scrollTo(0,0)}else if(window._ret&&st.kind==='log'&&!document.querySelector('#lg.open')&&byId(window._ret.id)){const r=window._ret;window._ret=null;st.kind=r.kind;saveUI();render();window._noPush=true;openPage(r.id)}else if(window.LOGS)LOGS.pop()});
+window.addEventListener('popstate',()=>{if(window._shSkip){window._shSkip=false;return}if(window._shH){window._shH=false;closeSheet();return}if($('#veil').classList.contains('open')){closeSheet();history.pushState({pg:1},'');return}if(pg)closePage(true);else if(window._fret&&st.folder&&!document.querySelector('#lg.open')){window._fret=null;st.folder='';saveUI();render();scrollTo(0,0)}else if(window._ret&&st.kind==='log'&&!document.querySelector('#lg.open')&&byId(window._ret.id)){const r=window._ret;window._ret=null;st.kind=r.kind;saveUI();render();window._noPush=true;openPage(r.id)}else if(window.LOGS)LOGS.pop()});
 function startEdit(){pg.edit=true;pg.sel=null;pg.snap=JSON.stringify(curI());drawPage(true)}
 function cleanBlock(b){if(b.t==='mu')b.rows.forEach(r=>{if(Array.isArray(r.msgs)){r.msgs=r.msgs.filter(m=>str(m.t).trim());muSync(r)}});
   if(b.rows)b.rows=b.rows.filter(r=>Object.entries(r).some(([k,v])=>(b.t==='prof'||k!=='k')&&k!=='s'&&k!=='c'&&str(v).trim()));return b}
@@ -966,7 +966,7 @@ function sheet(html,onClick){const sh=$('#sheet'),vl=$('#veil'),AOK=ANC&&Date.no
   if(pop){const r=AR;sh.classList.add('pop');vl.classList.add('popm');const w=sh.offsetWidth,h=sh.offsetHeight;
     let x=Math.min(window.innerWidth-w-8,Math.max(8,(r.left+r.right)/2<window.innerWidth/2?r.left:r.right-w)),y=r.bottom+6;if(y+h>window.innerHeight-8)y=Math.max(8,r.top-h-6);sh.style.left=x+'px';sh.style.top=y+'px'}
   ANC=null;const f=sh.querySelector('[autofocus]');f&&setTimeout(()=>f.focus(),60)}
-function closeSheet(){subClose();$('#veil').classList.remove('open','popm');$('#sheet').classList.remove('pop')}
+function closeSheet(){if(window._shH){window._shH=false;window._shSkip=true;history.back()}subClose();$('#veil').classList.remove('open','popm');$('#sheet').classList.remove('pop')}
 $('#veil').addEventListener('click',e=>{if(e.target.id==='veil')closeSheet()});
 function ask(title,okLabel,fn,hint){sheet(`<h2>${title}</h2>${hint?`<p class="hint" style="margin-top:-4px">${hint}</p>`:''}<div class="btns"><button class="btn" data-c="no">취소</button><button class="btn pri" data-c="ok">${okLabel}</button></div>`,e=>{const c=e.target.closest('[data-c]');if(!c)return;closeSheet();if(c.dataset.c==='ok')fn()})}
 function prompt2(title,val,fn,ph){sheet(`<h2>${title}</h2><input class="in" id="pin" value="${esc(val||'')}" placeholder="${esc(ph||'')}" maxlength="40" autofocus><div class="btns"><button class="btn" data-c="no">취소</button><button class="btn pri" data-c="ok">확인</button></div>`,e=>{const c=e.target.closest('[data-c]');if(!c)return;if(c.dataset.c==='ok'){const v=$('#pin').value.trim();if(!v){toast('이름을 적어 주세요');return}closeSheet();fn(v)}else closeSheet()});
@@ -1406,7 +1406,7 @@ document.addEventListener('click',e=>{
     case 'hideimg':st.hideimg=!st.hideimg;saveUI();applyHide();toast(st.hideimg?'사진을 가렸어요':'사진을 다시 보여요');break;
     case 'group':st.group=!st.group;saveUI();render();break;
     case 'selmode':selMode(!selOn);break;
-    case 'filter':if(st.kind==='log'){loadLogs().then(L=>L.filterSheet()).catch(()=>{});break}filterSheet();break;
+    case 'filter':if(!window._shH){window._shH=true;history.pushState({sh:1},'')}if(st.kind==='log'){loadLogs().then(L=>L.filterSheet()).catch(()=>{});break}filterSheet();break;
     case 'plt':plT=b.dataset.v;if(pg)plogFill(pg.id);break;
     case 'plgo':{const k=b.dataset.k,v=b.dataset.v,pid=pg&&pg.id,k0=st.kind;closePage(true);window._ret={id:pid,kind:k0};history.pushState({ret:1},'');st.kind='log';saveUI();render();loadLogs().then(L=>{if(k==='all')L.filterBy(pid);else if(k==='sr')L.openSr(v);else L.openLg(v)}).catch(()=>toast('로그를 불러오지 못했어요'));break}
     case 'charlogs':{const id=b.dataset.v,k0=st.kind;closePage(true);window._ret={id,kind:k0};history.pushState({ret:1},'');st.kind='log';saveUI();loadLogs().then(L=>L.filterBy(id)).catch(()=>toast('로그를 불러오지 못했어요'));break}
