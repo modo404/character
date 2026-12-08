@@ -1160,7 +1160,7 @@ function pickWho(o,cb){
       h+=hit.map(row).join('');
       h+=`<button data-pk="name"><span class="ph">—</span><span style="color:var(--mute)">‘${esc(q)}’ 이름만 쓰기</span><small>연결 없이</small></button>`}
     box.innerHTML=h};
-  sheet(`<h2>${esc(o.title||'인물 고르기')}</h2><input class="in" id="pq" placeholder="이름으로 찾기" value="${esc(o.name||'')}" autocomplete="off" autofocus><div class="pkr" id="pkr"></div>${o.cur||o.name?'<div class="btns"><button class="btn" data-pk="clear">비우기</button></div>':''}`,e=>{
+  sheet(`<h2>${esc(o.title||'인물 고르기')}</h2><input class="in" id="pq" placeholder="이름으로 찾기" value="${esc(o.name||'')}" autocomplete="off"${matchMedia('(pointer:fine)').matches?' autofocus':''}><div class="pkr" id="pkr"></div>${o.cur||o.name?'<div class="btns"><button class="btn" data-pk="clear">비우기</button></div>':''}`,e=>{
     const b=e.target.closest('[data-pk]');if(!b)return;const k=b.dataset.pk,q=$('#pq').value.trim();
     if(k==='wide'){wide=true;draw();return}
     if(k==='ref'){pushRecent(b.dataset.v);closeSheet();cb({ref:b.dataset.v});return}
@@ -1590,7 +1590,7 @@ window.addEventListener('online',()=>syncSoon());
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=132';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=133';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
