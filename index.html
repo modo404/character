@@ -946,6 +946,11 @@ const fname=id=>(store.folders.find(f=>f.id===id)||{}).name||'';
 {const r0=render;render=function(){if(st.kind!=='log')window._ret=null;wkMigrate();r0.apply(this,arguments);rosterStrip();addTiles();markCur();colsMark();homePane()}}
 window.addEventListener('resize',()=>colsMark());
 new ResizeObserver(()=>colsMark()).observe(document.body);
+{let sx=0,sy=0,mode='';const dr=()=>$('#drawer');
+document.addEventListener('touchstart',e=>{mode='';if(innerWidth>=1000||e.touches.length>1)return;const t=e.touches[0];sx=t.clientX;sy=t.clientY;
+  if(dr().classList.contains('open'))mode='close';else if(sx<36&&!pg&&!document.querySelector('#lg.open')&&!$('#veil').classList.contains('open')&&!selOn)mode='open'},{passive:true});
+document.addEventListener('touchmove',e=>{if(!mode)return;const t=e.touches[0],dx=t.clientX-sx,dy=Math.abs(t.clientY-sy);if(dy>40&&dy>Math.abs(dx)){mode='';return}
+  if(mode==='open'&&dx>50){dr().classList.add('open');mode=''}else if(mode==='close'&&dx<-50){dr().classList.remove('open');mode=''}},{passive:true});}
 window.addEventListener('popstate',()=>{if(window._shSkip){window._shSkip=false;return}if(window._shH){window._shH=false;closeSheet();return}if($('#veil').classList.contains('open')){closeSheet();history.pushState({pg:1},'');return}if(pg)closePage(true);else if(window._fret&&st.folder&&!document.querySelector('#lg.open')){window._fret=null;st.folder='';saveUI();render();scrollTo(0,0)}else if(window._ret&&st.kind==='log'&&!document.querySelector('#lg.open')&&byId(window._ret.id)){const r=window._ret;window._ret=null;st.kind=r.kind;saveUI();render();window._noPush=true;openPage(r.id)}else if(window.LOGS)LOGS.pop()});
 function startEdit(){pg.edit=true;pg.sel=null;pg.snap=JSON.stringify(curI());drawPage(true)}
 function cleanBlock(b){if(b.t==='mu')b.rows.forEach(r=>{if(Array.isArray(r.msgs)){r.msgs=r.msgs.filter(m=>str(m.t).trim());muSync(r)}});
@@ -1420,9 +1425,10 @@ document.addEventListener('click',e=>{
     case 'nview':st.nview=b.dataset.v;saveUI();render();break;
     case 'jump':{const el=document.getElementById('g-'+encodeURIComponent(b.dataset.v));el&&el.scrollIntoView({block:'start',behavior:'smooth'});break}
     case 'new':if(st.kind==='npc'){$('#drawer').classList.remove('open');prompt2('새 상대 이름','',n=>{const it=mkNpc(n);render();npcSheet(it.id,true)});break}
-      if(st.kind==='log'){$('#drawer').classList.remove('open');loadLogs().then(L=>L.newLog()).catch(()=>toast('로그를 불러오지 못했어요'));break}
-      sheet(`<h2>새로 만들기</h2><div class="bgrid"><button data-k="char"><b>캐릭터</b><small>한 사람의 페이지</small></button><button data-k="pair"><b>페어</b><small>두 사람의 페이지</small></button><button data-k="log"><b>로그</b><small>채팅 로그 한 편</small></button></div>`,e2=>{const k=(e2.target.closest('[data-k]')||{}).dataset?.k;if(!k)return;
-      if(k==='log'){closeSheet();loadLogs().then(L=>L.newLog()).catch(()=>toast('로그를 불러오지 못했어요'));return}
+      $('#drawer').classList.remove('open');
+      sheet(`<h2>새로 만들기</h2><div class="bgrid"><button data-k="char"><b>캐릭터</b><small>한 사람의 페이지</small></button><button data-k="pair"><b>페어</b><small>두 사람의 페이지</small></button><button data-k="log"><b>로그</b><small>채팅 로그 한 편</small></button><button data-k="sr"><b>시리즈</b><small>로그 여러 편 묶음</small></button></div>`,e2=>{const k=(e2.target.closest('[data-k]')||{}).dataset?.k;if(!k)return;
+      if(k==='log'){closeSheet();loadLogs().then(L=>L.newLogText()).catch(()=>toast('로그를 불러오지 못했어요'));return}
+      if(k==='sr'){closeSheet();loadLogs().then(L=>L.newSeries()).catch(()=>toast('로그를 불러오지 못했어요'));return}
       startNew(k)});break;
     case 'newk':if(st.kind==='npc'){prompt2('새 상대 이름','',n=>{const it=mkNpc(n);if(st.folder)it.folders.push(st.folder);save();render();npcSheet(it.id,true)})}else startNew(st.kind);break;
     case 'tpls':tplManage();break;
@@ -1604,7 +1610,7 @@ window.addEventListener('online',()=>syncSoon());
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=143';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=144';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
