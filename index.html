@@ -510,7 +510,7 @@ body.selon .nrow>small{margin-right:10px}
 .page .tl{font-size:13.5px}.page .mu .mr{font-size:13.5px}
 .ed .ptab dd input{font-size:14px}.ed .ptab dt input{font-size:10.5px}.ed .bub textarea{font-size:13.5px}
 .page .blk.sp{height:24px}
-</style>
+*{-webkit-tap-highlight-color:transparent}#grid [data-open],#grid [data-log],#grid [data-sr],#rost button,.spine,.shl{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}</style>
 </head>
 <body>
 <aside class="drawer" id="drawer"><button class="bk" data-a="closeDrawer" aria-label="닫기"></button><div class="dpan" id="dpan"></div></aside>
@@ -1175,7 +1175,7 @@ function npcRender(){
   else if(gm==='org'){g.innerHTML=by(L,'org').map(([k,X])=>`<section class="ggrp"><div class="ggh"><b>${k?esc(k):'소속 없음'}</b><small>${X.length}</small></div>${ring(X)}</section>`).join('')}
   else g.innerHTML=[...store.folders.map(f=>[f.name,L.filter(i=>i.folders.includes(f.id))]),['',L.filter(i=>!i.folders.some(x=>store.folders.some(f=>f.id===x)))]].filter(([,X])=>X.length).map(([w,X])=>{const sub=by(X,'org'),one=sub.length===1&&!sub[0][0];return `<section class="ggrp"><div class="ggh"><b>${w?esc(w):'폴더 없음'}</b><small>${X.length}</small></div>${one?ring(X):sub.map(([o,Y])=>`<div class="nsub">${o?esc(o):'소속 없음'}<small>${Y.length}</small></div>${ring(Y)}`).join('')}</section>`}).join('');
   renderDrawer()}
-function rosterStrip(){const old=$('#rost');if(old)old.remove();if(st.kind!=='pair'||selOn)return;
+function rosterStrip(){const old=$('#rost'),osx=old&&old.querySelector('.rrow')?old.querySelector('.rrow').scrollLeft:0,ocx=old&&old.querySelector('.rchips')?old.querySelector('.rchips').scrollLeft:0;if(old)old.remove();if(st.kind!=='pair'||selOn)return;
   const all=store.items.filter(isNpc),wks=store.folders.filter(f=>all.some(i=>i.folders.includes(f.id))).map(f=>f.id);
   if(st.rwk&&!wks.includes(st.rwk))st.rwk='';
   const shown=all.filter(i=>!st.rwk||i.folders.includes(st.rwk)).sort((a,b)=>pairsOf(b.id).length-pairsOf(a.id).length||(a.name||'').localeCompare(b.name||'','ko'));
@@ -1183,7 +1183,7 @@ function rosterStrip(){const old=$('#rost');if(old)old.remove();if(st.kind!=='pa
   el.innerHTML=`${wks.length?`<div class="rchips"><button class="${!st.rwk?'on':''}" data-a="rwk" data-v="">전체</button>${wks.map(w=>`<button class="${st.rwk===w?'on':''}" data-a="rwk" data-v="${esc(w)}">${esc(fname(w))}</button>`).join('')}</div>`:''}
   <div class="rrow"><button class="ro ${!st.rival?'on':''}" data-a="rivalx"><span class="av rall"></span><span>전체</span></button>${shown.map(i=>`<button class="ro ${st.rival===i.id?'on':''}" data-a="rival" data-v="${esc(i.id)}" title="${st.rival===i.id?'한 번 더 누르면 프로필':''}">${avOf(i)}<span>${esc(i.name||'이름 없음')}</span></button>`).join('')}<button class="ro" data-a="newnpc"><span class="av radd">+</span><span>상대 추가</span></button></div>
   <div class="rft">${st.rival?`<span>${esc((byId(st.rival)||{}).name||'')}와 엮인 페어 · 한 번 더 누르면 프로필</span>`:'<span>상대를 누르면 그 상대와 엮인 페어만 보여요</span>'}<button data-a="roster">명단 전체 ›</button></div>`;
-  $('#grid').before(el)}
+  $('#grid').before(el);const rr=el.querySelector('.rrow'),rc=el.querySelector('.rchips');if(rr&&osx)rr.scrollLeft=osx;if(rc&&ocx)rc.scrollLeft=ocx}
 let npcSel='';
 function npcPics(i){return [...(i.img?[{img:i.img,w:0,h:0}]:[]),...arr(i.pics)]}
 window.showPics=function(id,n){const i=byId(id);if(!i)return false;const L=npcPics(i);if(!L.length)return false;viewer({imgs:L.map(x=>({img:x.img,cap:''}))},n||0);return true};
@@ -1273,9 +1273,13 @@ function orgSheet(i,back){const cs=store.items.filter(x=>x.kind==='char'&&!x.npc
     i.org=c==='clr'?'':$('#orgI').value.trim();i.updated=Date.now();save(true);closeSheet();render();if(pg&&pg.id===i.id)drawPage(true);toast(i.org?`소속: ${i.org}`:'소속을 비웠어요')});
   const inp=$('#orgI');inp.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('#sheet [data-c=ok]').click()}}}
 /* ---------- 목록에서 길게 눌러 메뉴 ---------- */
-const LPSEL='#grid [data-open],#grid [data-log],#grid [data-sr]';
+const LPSEL='#grid [data-open],#grid [data-log],#grid [data-sr],#rost [data-a=rival]';
 let lp=null,lpFired=false;
 function itemMenu(el){
+  if(el.dataset.a==='rival'){const i=byId(el.dataset.v);if(!i)return;
+    sheet(`<h2>${esc(i.name||'이름 없음')}</h2><div class="sh-l"><button data-c="see">프로필</button><button data-c="edit">편집</button><button data-c="del" class="warn">지우기</button></div>`,e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;
+      if(c==='see'){npcSheet(i.id);return}if(c==='edit'){npcEdit(i);return}
+      if(c==='del'){closeSheet();ask(`‘${esc(i.name||'이름 없음')}’ 상대를 지울까요?`,'지우기',()=>{detachRefs(i);store.items=store.items.filter(x=>x!==i);if(st.rival===i.id)st.rival='';save(true);render();toast('지웠어요')},'들어 있던 페어에는 이름만 남아요.')}});return}
   if(el.dataset.log){window.LOGS&&LOGS.rowMenu(el.dataset.log);return}
   if(el.dataset.sr){window.LOGS&&LOGS.srMenu(el.dataset.sr);return}
   const i=byId(el.dataset.open);if(!i)return;
@@ -1577,7 +1581,7 @@ window.addEventListener('online',()=>syncSoon());
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=122';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=124';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
