@@ -803,7 +803,7 @@ function rightSheet(m){const ws=speakers(V.B||[]),cur=m.right||ws[1]||'';
     e=>{if((e.target.closest('[data-c]')||{}).dataset?.c==='no')closeSheet()});
   $('#sheet').onchange=e=>{const r=e.target.closest('[data-rw]');if(!r)return;m.right=r.dataset.rw;touch(m);applyLook()}}
 function moreSheet(){const m=byLog(V.id);
-  sheet(`<h2>${esc(m.title||'제목 없는 로그')}</h2><div class="sh-l"><button data-c="edit">편집</button><button data-c="txt">텍스트로 저장</button><button data-c="del" class="warn">지우기</button></div><div class="btns"><button class="btn" data-c="no">닫기</button></div>`,
+  sheet(`<div class="sh-l sm"><button data-c="edit">편집</button><button data-c="txt">텍스트로 저장</button><button data-c="del" class="warn">지우기</button></div><div class="btns"><button class="btn" data-c="no">닫기</button></div>`,
   async e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;closeSheet();if(!V)return;
     if(c==='edit'){V.edit=true;V.ev='raw';V.sel=-1;V.text0=V.text;drawLog();return}
     if(c==='ex'){exStart();return}
@@ -971,7 +971,7 @@ function onClick(e){
     case 'lv':U.lv=b.dataset.v;saveU();render();break;
     case 'back':goBack();break;
     case 'qex':{const ks=selKeys();if(!ks.length)break;
-      sheet(`<div class="sh-l"><button data-c="quick">바로 저장<small>보이는 그대로</small></button><button data-c="edit">꾸며서 저장<small>발췌 편집기</small></button></div>`,e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;closeSheet();if(!V)return;
+      sheet(`<div class="sh-l sm"><button data-c="quick">바로 저장</button><button data-c="edit">꾸며서 저장</button></div>`,e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;closeSheet();if(!V)return;
         if(c==='quick')quickEx(ks);else{exStart(ks,true);V.ex.anc=ks[0]}});break}
     case 'exend':exEnd();break;
     case 'exclr':V.ex.set.clear();V.ex.a=-1;exMark();break;
