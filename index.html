@@ -161,7 +161,7 @@ body.selon .drow::after{left:auto!important;right:4px;top:50%!important;transfor
 .ro .av{width:46px;height:46px;font-size:15px}.ro.on{color:var(--ink);font-weight:600}.ro.on .av{outline:1.5px solid var(--ink);outline-offset:2px}
 .ro .rall{background:var(--soft)!important;border:0!important}.ro .radd{background:none!important;border:1px solid var(--line)!important;display:grid;place-items:center;color:var(--mute);font-size:18px}
 .rft{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:11px;color:var(--mute)}.rft span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rft button{border:0;background:none;font-size:12px;color:var(--ink);font-weight:600;padding:0;flex:none}
-.nsub{font-size:12px;color:var(--mute);margin:12px 0 2px;display:flex;gap:6px}.nsub small{font-size:11px}
+.ggrp .gsub+.gin,.ggrp .gsub+.mas,.ggrp .gsub+div{margin-top:6px}.gsub{margin-top:14px!important}.nsub{font-size:12px;color:var(--mute);margin:12px 0 2px;display:flex;gap:6px}.nsub small{font-size:11px}
 .ncg button small{font-size:10.5px;color:var(--mute);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nsug{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;align-items:center}.nsug .nsl{font-size:11px;color:var(--mute);margin-right:4px}.nsug button{border:1px solid var(--line);background:none;border-radius:999px;padding:2px 9px;font-size:11.5px;color:var(--mute)}.nsug button.o{border-style:dashed}
 @media(min-width:1000px){#rost{padding:2px 30px 12px}}
@@ -704,10 +704,10 @@ function render(){
   const fc=fCount(),fb=$('#fbar');fb.hidden=!fc;if(fc)fb.innerHTML=`<span>필터 · ${esc(fDesc())}</span><button data-a="fclear" aria-label="필터 해제">해제</button>`;$('#fltBtn').classList.toggle('on',!!fc);$('#selBtn').classList.toggle('on',selOn);
   if(st.view==='list')st.view='doc';if(!['album','doc'].includes(st.view))st.view='album';
   $('#r2').innerHTML=`${st.view==='doc'?'':`<select id="sort" aria-label="정렬"><option value="upd" ${st.sort==='upd'?'selected':''}>최근 수정순</option><option value="name" ${st.sort==='name'?'selected':''}>이름순</option><option value="new" ${st.sort==='new'?'selected':''}>등록순</option></select>`}
-    ${!st.folder&&store.folders.length&&!(st.ogrp&&st.kind==='char')?`<button class="grpb ${st.group?'on':''}" data-a="group" aria-pressed="${!!st.group}">폴더별</button>`:''}${st.kind==='char'&&store.items.some(i=>i.kind==='char'&&!i.npc&&(i.org||'').trim())?`<button class="grpb ${st.ogrp?'on':''}" data-a="ogrp" aria-pressed="${!!st.ogrp}">소속별</button>`:''}<span class="sp2"></span>
+    ${!st.folder&&store.folders.length?`<button class="grpb ${st.group?'on':''}" data-a="group" aria-pressed="${!!st.group}">폴더별</button>`:''}${st.folder&&st.kind==='char'&&list.some(i=>(i.org||'').trim())?`<button class="grpb ${st.ogrp?'on':''}" data-a="ogrp" aria-pressed="${!!st.ogrp}">소속별</button>`:''}<span class="sp2"></span>
     <div class="seg">${[['album','갤러리'],['doc','문서']].map(([k,l])=>`<button class="${st.view===k?'on':''}" data-a="view" data-v="${k}" ${k==='album'&&st.view==='album'?'aria-label="갤러리, 누르면 열 수 바꾸기"':''}>${l}${k==='album'&&st.view==='album'?` <small class="colsn" id="colsN">${st.cols}</small>`:''}</button>`).join('')}</div>`;
   const g=$('#grid');g.className='grid v-'+st.view;g.style.setProperty('--cols',st.cols);g.style.setProperty('--cw',({2:'220px',3:'157px',4:'120px'})[st.cols]);
-  const ogrouped=st.ogrp&&st.kind==='char'&&list.length,grouped=!ogrouped&&st.group&&!st.folder&&store.folders.length&&list.length;
+  const ogrouped=st.ogrp&&st.folder&&st.kind==='char'&&list.length,grouped=!ogrouped&&st.group&&!st.folder&&store.folders.length&&list.length;
   $('#jump').hidden=!(st.view==='doc'&&list.length>6&&!grouped&&!ogrouped);
   const drow=i=>`<button class="drow" data-open="${esc(i.id)}"><span class="dini">${ini(titleOf(i))}</span><span class="dtx"><b>${esc(titleOf(i)||'이름 없음')}${vInF(i)?`<em>${esc(vInF(i))}</em>`:i.vers.length>1?`<em>${i.vers.length}버전</em>`:''}</b>${i.sub?`<small>${esc(i.sub)}</small>`:''}</span></button>`;
   const albumH=L=>L.map(i=>`<button class="card" data-open="${esc(i.id)}"><div class="cov" style="${cvar(cardCol(i))}${face(i)?'':paint(cardCol(i))}">${coverHtml(i)}</div><span><b>${esc(titleOf(i)||'이름 없음')}</b>${vInF(i)?`<small>${esc(vInF(i))} 버전</small>`:i.sub?`<small>${esc(i.sub)}</small>`:''}</span></button>`).join('');
@@ -720,8 +720,9 @@ function render(){
       ${st.view==='doc'?`<div>${byName(L).map(drow).join('')}</div>`:st.view==='card'?cardH(L):`<div class="grid v-album gin" style="--cols:${st.cols};--cw:${({2:'220px',3:'157px',4:'120px'})[st.cols]}">${albumH(L)}</div>`}</section>`).join('')}
   else if(grouped){g.className='grid v-grouped';
     const secs=[...store.folders.map(f=>[f,list.filter(i=>itemFolds(i).includes(f.id))]),[null,list.filter(i=>!itemFolds(i).some(x=>store.folders.some(f=>f.id===x)))]].filter(([,L])=>L.length);
-    g.innerHTML=secs.map(([f,L])=>`<section class="ggrp"><div class="ggh"><b>${f?esc(f.name):'폴더 없음'}</b><small>${L.length}</small>${f?`<button data-a="folder" data-v="${esc(f.id)}">모두 보기 ›</button>`:''}</div>
-      ${st.view==='doc'?`<div>${byName(L).map(drow).join('')}</div>`:st.view==='card'?cardH(L):`<div class="grid v-album gin" style="--cols:${st.cols};--cw:${({2:'220px',3:'157px',4:'120px'})[st.cols]}">${albumH(L)}</div>`}</section>`).join('')}
+    const inner=L=>st.view==='doc'?`<div>${byName(L).map(drow).join('')}</div>`:st.view==='card'?cardH(L):`<div class="grid v-album gin" style="--cols:${st.cols};--cw:${({2:'220px',3:'157px',4:'120px'})[st.cols]}">${albumH(L)}</div>`;
+    const subs=L=>{if(st.kind!=='char')return inner(L);const M=new Map();L.forEach(i=>{const k=(i.org||'').trim();if(!M.has(k))M.set(k,[]);M.get(k).push(i)});const X=[...M.entries()].sort((a,b)=>!a[0]?1:!b[0]?-1:a[0].localeCompare(b[0],'ko'));return X.length===1&&!X[0][0]?inner(L):X.map(([o,Y])=>`<div class="nsub gsub">${o?esc(o):'소속 없음'}<small>${Y.length}</small></div>${inner(Y)}`).join('')};
+    g.innerHTML=secs.map(([f,L])=>`<section class="ggrp"><div class="ggh"><b>${f?esc(f.name):'폴더 없음'}</b><small>${L.length}</small>${f?`<button data-a="folder" data-v="${esc(f.id)}">모두 보기 ›</button>`:''}</div>${subs(L)}</section>`).join('')}
   else if(st.view==='doc'){const L=byName(list);let last='',h='';const groups=[];
     L.forEach(i=>{const k=initialOf(titleOf(i));if(k!==last){h+=`<div class="dgh" id="g-${encodeURIComponent(k)}">${esc(k)}</div>`;groups.push(k);last=k}h+=drow(i)});
     g.innerHTML=h;$('#jump').innerHTML=JUMP.map(k=>`<button data-a="jump" data-v="${k}" class="${groups.includes(k)?'':'off'}">${k}</button>`).join('')}
@@ -1183,8 +1184,8 @@ function npcRender(){
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='pair'));
   $('#ltitle').textContent='상대 명단';$('#fbar').hidden=true;$('#jump').hidden=true;$('#selBtn').style.display='none';$('#fltBtn').style.display='none';
   const L=store.items.filter(i=>isNpc(i)&&(!st.q||allText(i).includes(st.q.toLowerCase()))).sort((a,b)=>(a.name||'~').localeCompare(b.name||'~','ko'));
-  const gm=st.ngrp||'wk';
-  $('#r2').innerHTML=`<button class="lnk" data-a="kind" data-v="pair" style="font-weight:500">‹ 페어</button><span class="sp2"></span><div class="seg">${[['wk','폴더별'],['org','소속별'],['name','가나다']].map(([k,l])=>`<button class="${gm===k?'on':''}" data-a="ngrp" data-v="${k}">${l}</button>`).join('')}</div>`;
+  const gm=st.ngrp==='name'?'name':'wk';
+  $('#r2').innerHTML=`<button class="lnk" data-a="kind" data-v="pair" style="font-weight:500">‹ 페어</button><span class="sp2"></span><div class="seg">${[['wk','폴더별'],['name','가나다']].map(([k,l])=>`<button class="${gm===k?'on':''}" data-a="ngrp" data-v="${k}">${l}</button>`).join('')}</div>`;
   const circ=i=>`<button data-open="${esc(i.id)}">${avOf(i)}<span>${esc(i.name||'이름 없음')}</span>${i.sub?`<small>${esc(i.sub)}</small>`:''}</button>`,ring=X=>`<div class="ncg">${X.map(circ).join('')}</div>`;
   const by=(X,f)=>{const M=new Map();X.forEach(i=>{const k=(i[f]||'').trim();if(!M.has(k))M.set(k,[]);M.get(k).push(i)});return [...M.entries()].sort((a,b)=>!a[0]?1:!b[0]?-1:a[0].localeCompare(b[0],'ko'))};
   const g=$('#grid');g.className='grid v-grouped';
