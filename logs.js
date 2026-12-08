@@ -447,7 +447,7 @@ button.srcov{cursor:pointer}.srcp{position:absolute;inset:auto 0 6px;text-align:
 .lged textarea.lgmemo{background:var(--soft);margin-top:12px;padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.7}
 .lged textarea.lgsub{font-size:14px;line-height:1.55;color:var(--mute);margin-top:3px}
 .lged .lgmemo:placeholder-shown{background:none;padding-left:0;padding-right:0}
-.lgtool{display:flex;align-items:center;gap:14px;font-size:12px;color:var(--mute);margin:0 0 8px}
+@media(max-width:420px){.lcd{display:none}}#lcnt{flex:0 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lgtool .ladd{flex:none;white-space:nowrap}.lgtool{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--mute);margin:0 0 8px}
 .lgtool .sp{flex:1}
 .lgtool .ladd{color:var(--mute)}
 .lgtool .lev{flex:none}.lgtool .lev button{height:26px;padding:0 10px;font-size:12px}
@@ -849,7 +849,7 @@ async function drawEdit(){const m=byLog(V.id),box=$('#lg'),id=V.id;
   const ta=$('#lraw');
   if(t==null){ta.placeholder='이 기기에 본문이 없어요. 로그인하고 인터넷에 연결된 뒤 다시 열어 주세요.';$('#lcnt').textContent='';V.text=null;V.noBody=true;return}
   V.text=t;V.text0=t;ta.value=t;ta.disabled=false;growT(ta);cnt();drawRefs()}
-function cnt(){const e=$('#lcnt');if(!e||V.text==null)return;const B=parse(V.text);e.textContent=V.text?`${V.text.length.toLocaleString()}자 · 대사 ${B.filter(b=>b.t==='d').length}개`:'본문'}
+function cnt(){const e=$('#lcnt');if(!e||V.text==null)return;const B=parse(V.text);e.innerHTML=V.text?`${V.text.length.toLocaleString()}자<span class="lcd"> · 대사 ${B.filter(b=>b.t==='d').length}개</span>`:'본문'}
 function svst(t){const e=$('#lsv');if(e)e.textContent=t}
 function onInput(e){if(!V||!V.edit)return;if(V.kind==='s'&&e.target.dataset.spre){const x=bySr(V.sid);x.preset=e.target.value;touchSr(x);svst('자동 저장됨');return}if(V.kind==='s'){const x0=bySr(V.sid),c=e.target.dataset.sc?e.target.value:e.target.dataset.shx?e.target.value.trim():'';
     if(c){if(/^#[0-9a-f]{6}$/i.test(c)){x0.color=c.toLowerCase();touchSr(x0);const cv=$('#lg .srcov');if(cv)cv.style.background=c;if(e.target.dataset.sc){clearTimeout(V.cT);V.cT=setTimeout(()=>drawSeries(true),400)}else{const p=$('#lg [data-sc]');if(p)p.value=c}}return}
