@@ -634,7 +634,7 @@ const titleOf=i=>i.kind==='pair'?(i.name||i.members.map(m=>memName(m)||'?').join
 
 /* ---------- 화면 상태 ---------- */
 let st={kind:'char',q:'',folder:'',sort:'upd',view:'album',cols:3};
-try{Object.assign(st,JSON.parse(localStorage.getItem(KEY+'.ui')||'{}'),{q:''});st.cols=[2,3,4].includes(+st.cols)?+st.cols:3}catch(e){}
+try{Object.assign(st,JSON.parse(localStorage.getItem(KEY+'.ui')||'{}'),{q:'',folder:''});st.cols=[2,3,4].includes(+st.cols)?+st.cols:3}catch(e){}
 const saveUI=()=>{try{localStorage.setItem(KEY+'.ui',JSON.stringify({kind:st.kind,folder:st.folder,sort:st.sort,view:st.view,cols:st.cols,f:st.f,hideimg:!!st.hideimg,group:!!st.group,ogrp:!!st.ogrp,nview:st.nview||'list',ngrp:st.ngrp||'wk'}))}catch(e){}};
 function applyHide(){document.body.classList.toggle('hideimg',!!st.hideimg);const b=document.getElementById('hideBtn');if(b){b.classList.toggle('on',!!st.hideimg);b.setAttribute('aria-pressed',!!st.hideimg)}}
 let pg=null;           // {id,ver,tab,edit,sel}
