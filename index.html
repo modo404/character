@@ -1397,7 +1397,7 @@ document.addEventListener('click',e=>{
     case 'openDrawer':$('#drawer').classList.add('open');break;
     case 'closeDrawer':$('#drawer').classList.remove('open');break;
     case 'kind':if(selOn)selMode(false);SEL.clear();if(b.dataset.v!=='pair')st.rival='';st.kind=b.dataset.v;saveUI();render();$('#drawer').classList.remove('open');break;
-    case 'folder':window._fret=null;if(b.closest('.ggh')&&!st.folder){window._fret=1;history.pushState({fret:1},'')}st.folder=b.dataset.v;if(st.kind!=='char'&&st.kind!=='pair')st.kind=st.kind==='npc'?'pair':'char';saveUI();render();$('#drawer').classList.remove('open');break;
+    case 'folder':if(!b.dataset.v&&window._fret&&st.folder){$('#drawer').classList.remove('open');history.back();break}if(b.dataset.v&&!st.folder&&!window._fret){window._fret=1;history.pushState({fret:1},'')}st.folder=b.dataset.v;if(st.kind!=='char'&&st.kind!=='pair')st.kind=st.kind==='npc'?'pair':'char';saveUI();render();$('#drawer').classList.remove('open');break;
     case 'folders':foldersManage();break;
     case 'backup':backupSheet();break;
     case 'miniex':$('#drawer').classList.remove('open');loadLogs().then(L=>L.miniEx()).catch(()=>toast('불러오지 못했어요'));break;
