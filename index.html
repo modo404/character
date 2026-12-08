@@ -911,7 +911,7 @@ $('#pg').addEventListener('focusin',e=>{const t=e.target;if(t.matches('textarea,
 function autosize(root){root.querySelectorAll('textarea').forEach(t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'})}
 
 /* ---------- 열기·닫기 ---------- */
-function openPage(id,edit){const fresh=!pg;pg={id,ver:0,tab:0,edit:!!edit,sel:null,snap:edit&&byId(id)?JSON.stringify(byId(id)):''};opened.clear();$('#pg').classList.add('open');drawPage();document.body.style.overflow='hidden';if(fresh)history.pushState({pg:1},'');markCur()}
+function openPage(id,edit){window._ret=null;const fresh=!pg;pg={id,ver:0,tab:0,edit:!!edit,sel:null,snap:edit&&byId(id)?JSON.stringify(byId(id)):''};opened.clear();$('#pg').classList.add('open');drawPage();document.body.style.overflow='hidden';if(fresh)history.pushState({pg:1},'');markCur()}
 function closePage(fromPop){if(pg&&pg.edit)finishEdit(true);pg=null;$('#pg').classList.remove('open');document.body.style.overflow=document.querySelector('#lg.open')?'hidden':'';render();if(!fromPop&&history.state&&history.state.pg)history.back()}
 window.closePageForPane=()=>{if(pg)closePage(true)};
 window.markCur=function(){document.querySelectorAll('#grid .cur').forEach(e=>e.classList.remove('cur'));if(!matchMedia('(min-width:1100px)').matches)return;
@@ -934,10 +934,10 @@ $('#hp').addEventListener('click',e=>{const b=e.target.closest('[data-hplog]');i
 function wkMigrate(){const L=store.items.filter(i=>isNpc(i)&&(i.wk||'').trim());if(!L.length)return;
   L.forEach(i=>{const n=i.wk.trim();let f=store.folders.find(x=>x.name.trim()===n);if(!f){f={id:uid(),name:n};store.folders.push(f)}if(!i.folders.includes(f.id))i.folders.push(f.id);i.wk='';i.updated=Date.now()});save(true)}
 const fname=id=>(store.folders.find(f=>f.id===id)||{}).name||'';
-{const r0=render;render=function(){wkMigrate();r0.apply(this,arguments);rosterStrip();addTiles();markCur();colsMark();homePane()}}
+{const r0=render;render=function(){if(st.kind!=='log')window._ret=null;wkMigrate();r0.apply(this,arguments);rosterStrip();addTiles();markCur();colsMark();homePane()}}
 window.addEventListener('resize',()=>colsMark());
 new ResizeObserver(()=>colsMark()).observe(document.body);
-window.addEventListener('popstate',()=>{if($('#veil').classList.contains('open')){closeSheet();history.pushState({pg:1},'');return}if(pg)closePage(true);else if(window.LOGS)LOGS.pop()});
+window.addEventListener('popstate',()=>{if($('#veil').classList.contains('open')){closeSheet();history.pushState({pg:1},'');return}if(pg)closePage(true);else if(window._ret&&st.kind==='log'&&!document.querySelector('#lg.open')&&byId(window._ret.id)){const r=window._ret;window._ret=null;st.kind=r.kind;saveUI();render();openPage(r.id)}else if(window.LOGS)LOGS.pop()});
 function startEdit(){pg.edit=true;pg.sel=null;pg.snap=JSON.stringify(curI());drawPage(true)}
 function cleanBlock(b){if(b.t==='mu')b.rows.forEach(r=>{if(Array.isArray(r.msgs)){r.msgs=r.msgs.filter(m=>str(m.t).trim());muSync(r)}});
   if(b.rows)b.rows=b.rows.filter(r=>Object.entries(r).some(([k,v])=>(b.t==='prof'||k!=='k')&&k!=='s'&&k!=='c'&&str(v).trim()));return b}
@@ -1382,8 +1382,8 @@ document.addEventListener('click',e=>{
     case 'selmode':selMode(!selOn);break;
     case 'filter':if(st.kind==='log'){loadLogs().then(L=>L.filterSheet()).catch(()=>{});break}filterSheet();break;
     case 'plt':plT=b.dataset.v;if(pg)plogFill(pg.id);break;
-    case 'plgo':{const k=b.dataset.k,v=b.dataset.v,pid=pg&&pg.id;closePage();st.kind='log';saveUI();render();loadLogs().then(L=>{if(k==='all')L.filterBy(pid);else if(k==='sr')L.openSr(v);else L.openLg(v)}).catch(()=>toast('로그를 불러오지 못했어요'));break}
-    case 'charlogs':{const id=b.dataset.v;closePage();st.kind='log';saveUI();loadLogs().then(L=>L.filterBy(id)).catch(()=>toast('로그를 불러오지 못했어요'));break}
+    case 'plgo':{const k=b.dataset.k,v=b.dataset.v,pid=pg&&pg.id,k0=st.kind;closePage(true);window._ret={id:pid,kind:k0};st.kind='log';saveUI();render();loadLogs().then(L=>{if(k==='all')L.filterBy(pid);else if(k==='sr')L.openSr(v);else L.openLg(v)}).catch(()=>toast('로그를 불러오지 못했어요'));break}
+    case 'charlogs':{const id=b.dataset.v,k0=st.kind;closePage(true);window._ret={id,kind:k0};st.kind='log';saveUI();loadLogs().then(L=>L.filterBy(id)).catch(()=>toast('로그를 불러오지 못했어요'));break}
     case 'fclear':st.f={};saveUI();render();break;
     case 'selFold':selFold(false);break;case 'selUnfold':selFold(true);break;
     case 'selNpc':{const its=[...SEL].map(byId).filter(i=>i&&i.kind==='char'&&!i.npc);if(!its.length){toast('캐릭터를 골라 주세요');break}its.forEach(i=>{i.npc=true;i.updated=Date.now()});save(true);selMode(false);render();toast(`${its.length}명을 상대로 옮겼어요`);break}
@@ -1577,7 +1577,7 @@ window.addEventListener('online',()=>syncSoon());
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=113';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=114';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
