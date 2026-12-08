@@ -262,7 +262,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.88em;background:var(--s
 .pe::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)}
 .pe.rd::after{border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,.45),inset 0 0 0 1.5px rgba(255,255,255,.8)}
 .pez{display:flex;align-items:center;gap:10px;width:min(100%,320px);margin:0 auto;color:var(--mute);font-size:14px}.pez input{flex:1;accent-color:var(--ink)}
-.plog{margin:28px 0 6px;border-top:1px solid var(--line);padding-top:8px}
+.plog{margin:28px 0 6px;border-top:1px solid var(--line);padding-top:8px}.plog.tabv{margin-top:4px;border-top:0;padding-top:0}
 .plt{display:flex;gap:16px;align-items:center}.plt button{border:0;background:none;padding:6px 0;font-size:13px;color:var(--mute)}.plt button.on{color:var(--ink);font-weight:600}.plt button small{font-size:11px;margin-left:3px;font-weight:400}
 .pll button{display:flex;align-items:baseline;width:100%;gap:10px;border:0;border-bottom:1px solid var(--line);background:none;padding:9px 0;font-size:14px;text-align:left;color:var(--ink)}
 .pll button span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pll button small{color:var(--mute);font-size:11px;flex:none}
@@ -748,7 +748,7 @@ function renderDrawer(){const n=k=>store.items.filter(i=>kindOf(i)===k).length,b
 /* ---------- 페이지 그리기 ---------- */
 const curI=()=>pg&&byId(pg.id);
 const curV=()=>{const i=curI();return i.vers[Math.min(pg.ver,i.vers.length-1)]};
-const curT=()=>{const v=curV();return v.tabs[Math.min(pg.tab,v.tabs.length-1)]};
+const curT=()=>{const v=curV();return v.tabs[Math.max(0,Math.min(pg.tab,v.tabs.length-1))]};
 const findB=id=>{for(const t of curV().tabs){const b=t.blocks.find(x=>x.id===id);if(b)return [b,t]}return [null,null]};
 function relAv(r,noIni,edit){const c=r.ref&&byId(r.ref),col=okColor(r.c||'')||(c&&cardCol(c))||'',inner=c&&face(c)&&!r.c?`<img src="${esc(face(c))}" alt="">`:'';
   return edit?`<button type="button" class="av" style="${c&&face(c)&&!r.c?'':paint(col)}" data-a="rav" data-id="${edit.id}" data-n="${edit.n}" aria-label="동그라미 색">${inner}</button>`:`<div class="av" style="${c&&face(c)&&!r.c?'':paint(col)}">${inner}</div>`}
@@ -756,12 +756,12 @@ function itemAv(i){return `<div class="av" style="${cvar(cardCol(i))}${face(i)?'
 
 let plT='sr';
 function plogFill(id){loadLogs().then(L=>{const el=$('#plog');if(!el||!L.listFor||!pg||pg.id!==id)return;const R=L.listFor(id),nS=R.series.length,nL=R.logs.length;if(!nS&&!nL){el.hidden=true;return}
-  const tab=plT==='sr'&&!nS?'lg':plT==='lg'&&!nL?'sr':plT,K=4,X=tab==='sr'?R.series:R.logs;
+  const tab=plT==='sr'&&!nS?'lg':plT==='lg'&&!nL?'sr':plT,K=999,X=tab==='sr'?R.series:R.logs;
   el.innerHTML=`<div class="plt">${nS?`<button class="${tab==='sr'?'on':''}" data-a="plt" data-v="sr">시리즈<small>${nS}</small></button>`:''}${nL?`<button class="${tab==='lg'?'on':''}" data-a="plt" data-v="lg">로그<small>${nL}</small></button>`:''}</div>
   <div class="pll">${X.slice(0,K).map(x=>tab==='sr'?`<button data-a="plgo" data-k="sr" data-v="${esc(x.id)}"><span>${esc(x.title||'제목 없는 시리즈')}</span><small>${x.n}화</small></button>`:`<button data-a="plgo" data-k="lg" data-v="${esc(x.id)}"><span>${esc(x.title||'제목 없는 로그')}</span><small>${x.d}</small></button>`).join('')}${X.length>K?`<button class="plm" data-a="plgo" data-k="all" data-v="${esc(id)}">${X.length-K}개 더 보기 ›</button>`:''}</div>`;el.hidden=false}).catch(()=>{})}
 function drawPage(keep){
   const box=$('#pg'),y=keep?box.scrollTop:0,i=curI();if(!i)return;
-  const V=curV(),T=curT(),E=pg.edit,isP=i.kind==='pair';
+  const V=curV(),T=curT(),E=pg.edit,isP=i.kind==='pair',nLg=!E&&isP&&window.LOGS&&LOGS.listFor?(R=>R.series.length+R.logs.length)(LOGS.listFor(i.id)):0;if(pg.tab===-1&&!nLg)pg.tab=0;const LT=pg.tab===-1;
   if(E&&!T.blocks.length)T.blocks.push(mkBlock('text'));
   const fold=store.folders.filter(f=>(i.kind==='pair'?itemFolds(i):i.folders).includes(f.id)||((i.vers[pg.ver]||{}).folders||[]).includes(f.id)).map(f=>esc(f.name)).join(' · ');
   const mem=isP?(E?`<span class="mems">${i.members.map((m,n)=>{const nm=memName(m);return `<button class="slot ${nm?'':'nil'}" data-a="mempick" data-n="${n}">${nm?esc(nm):'인물 '+(n+1)}${!m.ref&&nm?'<small>이름만</small>':''}</button>`}).join(' × ')}</span>`
@@ -777,11 +777,11 @@ function drawPage(keep){
       <div class="pmeta">${showV?`<button class="vsel" data-a="vers">${esc(V.label)} ▾</button>`:''}${mem?`<span>${mem}</span>`:''}${E?`<button class="vsel" data-a="fold">${fold?'폴더 · '+fold:'폴더 없음'} ▾</button>${i.kind==='char'?`<button class="vsel" data-a="porg">${i.org?'소속 · '+esc(i.org):'소속 없음'} ▾</button>`:''}`:(fold||i.kind==='char'&&i.org?`<span>${[fold,i.kind==='char'?esc(i.org||''):''].filter(Boolean).join(' · ')}</span>`:'')}${!E&&window.LOGS&&LOGS.countFor(i.id)?`<button class="lnk" data-a="charlogs" data-v="${esc(i.id)}">로그 ${LOGS.countFor(i.id)}편</button>`:''}</div>
     </div>
   </div>
-  <div class="pbody"><div class="blocks" id="blocks">${blocksHtml(T,E)}</div>${!E&&isP?'<section class="plog" id="plog" hidden></section>':''}
+  <div class="pbody">${LT?'<section class="plog tabv" id="plog"></section>':`<div class="blocks" id="blocks">${blocksHtml(T,E)}</div>`}
   ${E?`<button class="addblk" data-a="add">+ 블록</button><div class="tailpad" data-a="tail" aria-hidden="true"></div>`:''}</div></div>
-  ${V.tabs.length>1||E?`<nav class="tabs" role="tablist">${V.tabs.map((t,n)=>`<button role="tab" class="${n===pg.tab?'on':''}" data-a="tab" data-n="${n}">${esc(t.name)}</button>`).join('')}${E?`<button data-a="addtab" aria-label="탭 추가">+</button>`:''}</nav>`:''}`;
+  ${V.tabs.length>1||E||nLg?`<nav class="tabs" role="tablist">${V.tabs.map((t,n)=>`<button role="tab" class="${n===pg.tab?'on':''}" data-a="tab" data-n="${n}">${esc(t.name)}</button>`).join('')}${nLg?`<button role="tab" class="${LT?'on':''}" data-a="tab" data-n="-1">로그</button>`:''}${E?`<button data-a="addtab" aria-label="탭 추가">+</button>`:''}</nav>`:''}`;
   box.scrollTop=y;autosize(box);if(E)placeGrips();
-  if(!E&&isP)plogFill(i.id);
+  if(LT)plogFill(i.id);else if(!E&&isP&&!nLg)loadLogs().then(L=>{if(pg&&pg.id===i.id&&!pg.edit&&L.listFor&&(R=>R.series.length+R.logs.length)(L.listFor(i.id))&&!document.querySelector('.tabs [data-n="-1"]'))drawPage(true)}).catch(()=>{});
 }
 function blocksHtml(T,E){
   if(!T.blocks.length)return E?'':`<div class="none">${curV().tabs.some(t=>t.blocks.length)?'이 탭은 비어 있어요.':'아직 비어 있어요. 연필 버튼을 눌러 채워 보세요.'}</div>`;
