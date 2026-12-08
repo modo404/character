@@ -257,7 +257,7 @@ const CSS=`
 .srcov img{width:100%;height:100%;object-fit:cover;display:block}
 button.srcov{cursor:pointer}.srcp{position:absolute;inset:auto 0 6px;text-align:center;font-size:11px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
 .srhd.nob{border-bottom:0;padding-bottom:6px}
-.lgbar.vb{transition:box-shadow .2s}.lgbar.vb.sc{box-shadow:0 8px 14px -10px rgba(0,0,0,.28)}
+.lgbar.vb{transition:box-shadow .2s;gap:0;padding-left:calc(max(0px,(100vw - 720px) / 2) + 16px);padding-right:calc(max(0px,(100vw - 720px) / 2) + 20px)}.lgbar.vb .ib{width:34px}.lgbar.vb.sc{box-shadow:0 8px 14px -10px rgba(0,0,0,.28)}
 .lbt{min-width:0;display:flex;flex-direction:column;align-items:center;opacity:0;pointer-events:none;transition:opacity .18s;padding:0 4px}
 .lbt b{max-width:100%;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lbs{display:flex;align-items:center;gap:2px;max-width:100%;margin-top:1px}.lbs button{border:0;background:none;padding:0 4px;font-size:11px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
@@ -577,7 +577,7 @@ function paintLog(m){useLook(m);const box=$('#lg'),its=m.refs.map(byId).filter(B
   const ps=people(its),faces=ps.length?`<span class="lfc">${ps.slice(0,4).map(i=>`<button data-open="${esc(i.id)}" aria-label="${esc(titleOf(i)||'이름 없음')}">${av(i,20)}</button>`).join('')}</span>`:'';
   const sl=srLine(m);
   const qn=m.quotes.length;if(V.tab==='quote'&&!qn)V.tab='body';
-  box.innerHTML=`<div ${lookAttr()}><div class="lgbar vb"><button class="ib" data-la="back" aria-label="뒤로">${IC.back}</button><i class="lgsp" aria-hidden="true" style="width:86px;flex:none"></i><span class="sp lbt">${barTitle(m)}</span><button class="ib lstar ${m.star?'act':''}" data-la="star" aria-label="${m.star?'북마크 빼기':'북마크'}" aria-pressed="${!!m.star}">${m.star?'★':'☆'}</button><button class="ib lkb" data-la="look" aria-label="보기 설정">가</button><button class="ib" data-la="more" aria-label="더 보기">${IC.more}</button></div>
+  box.innerHTML=`<div ${lookAttr()}><div class="lgbar vb"><button class="ib" data-la="back" aria-label="뒤로">${IC.back}</button><span class="sp"></span><button class="ib lstar ${m.star?'act':''}" data-la="star" aria-label="${m.star?'북마크 빼기':'북마크'}" aria-pressed="${!!m.star}">${m.star?'★':'☆'}</button><button class="ib lkb" data-la="look" aria-label="보기 설정">가</button><button class="ib" data-la="more" aria-label="더 보기">${IC.more}</button></div>
   <header class="lghd">${sl?`<div class="lsrrow">${sl}${faces}</div><h1 class="lgt">${esc(m.title||'제목 없는 로그')}</h1>`:`<div class="ltr"><h1 class="lgt">${esc(m.title||'제목 없는 로그')}</h1>${faces}</div>`}${m.memo?`<p class="lgsub">${esc(m.memo)}</p>`:''}</header>
   <div class="lgbody" id="lgbody">${bodyHtml(m)}${m.tags.length&&V.tab==='body'?`<p class="lgtail">${esc(m.tags.map(t=>'#'+t).join(' '))}</p>`:''}${V.tab==='body'?srNav(m):''}</div></div>
   ${qn?`<nav class="tabs" id="ltabs" role="tablist"><button role="tab" class="${V.tab==='body'?'on':''}" data-la="tab" data-v="body">본문</button><button role="tab" class="${V.tab==='quote'?'on':''}" data-la="tab" data-v="quote">밑줄 ${qn}</button></nav>`:''}

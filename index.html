@@ -132,7 +132,7 @@ body.selon .drow::after{left:auto!important;right:4px;top:50%!important;transfor
   html body{overflow:auto!important}
   body:has(#pg.open) #list,body:has(#lg.open) #list{margin-right:var(--pw)}
   body:has(#pg.open) #list .grid,body:has(#lg.open) #list .grid{--cw:112px!important}
-  html body #lg .lgbar{left:auto;right:0;width:var(--pw);padding:6px 10px}
+  html body #lg .lgbar{left:auto;right:0;width:var(--pw);padding:6px 10px}html body #lg .lgbar.vb{padding-left:calc(max(0px,(var(--pw) - 720px) / 2) + 16px);padding-right:calc(max(0px,(var(--pw) - 720px) / 2) + 20px)}
   html body #lg .lxbar{left:auto;right:0;width:var(--pw)}
   html body .page .tabs,html body #lg .tabs,html body .lxfab{left:calc(100vw - var(--pw) / 2)}
   .pclose{display:grid!important}
@@ -1577,7 +1577,7 @@ window.addEventListener('online',()=>syncSoon());
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=106';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=108';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
