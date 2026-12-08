@@ -1276,8 +1276,8 @@ function addTiles(){if(selOn||st.q||!['char','pair','npc'].includes(st.kind))ret
   const rows=[...g.querySelectorAll('.drow')].pop();if(rows){rows.insertAdjacentHTML('afterend',`<button class="addt drow addr" data-a="newk"><span class="dini">+</span><span class="dtx"><b>${lab}</b></span></button>`);return}
   if(!g.children.length&&g.classList.contains('v-doc')){g.insertAdjacentHTML('beforeend',`<button class="addt drow addr" data-a="newk"><span class="dini">+</span><span class="dtx"><b>${lab}</b></span></button>`);return}
   const cols=[...g.querySelectorAll('.mcol')];if(cols.length){const c=cols.reduce((a,b)=>b.offsetHeight<a.offsetHeight?b:a);c.insertAdjacentHTML('beforeend',`<button class="addt addk" data-a="newk">+ ${lab}</button>`)}}
-function orgSheet(i,back){const cs=store.items.filter(x=>x.kind==='char'&&!x.npc&&x!==i&&(x.org||'').trim()),fo=i.folders.filter(id=>store.folders.some(f=>f.id===id)),near=fo.length?cs.filter(x=>x.folders.some(id=>fo.includes(id))):[],src=near.length?near:cs;
-  const sug=[...new Set(src.map(x=>x.org.trim()))].sort((a,b)=>a.localeCompare(b,'ko')),fn=near.length?fo.map(id=>store.folders.find(f=>f.id===id).name).join(' · '):'';
+function orgSheet(i,back){const cs=store.items.filter(x=>x.kind==='char'&&!x.npc&&x!==i&&(x.org||'').trim()),fo=i.folders.filter(id=>store.folders.some(f=>f.id===id)),near=fo.length?cs.filter(x=>x.folders.some(id=>fo.includes(id))):[],src=fo.length?near:cs.filter(x=>!x.folders.some(id=>store.folders.some(f=>f.id===id)));
+  const sug=[...new Set(src.map(x=>x.org.trim()))].sort((a,b)=>a.localeCompare(b,'ko')),fn=fo.length?fo.map(id=>store.folders.find(f=>f.id===id).name).join(' · '):'';
   sheet(`<h2>소속</h2><input class="in" id="orgI" value="${esc(i.org||'')}" placeholder="예: 왕립 기사단" maxlength="60" autofocus>${sug.length?`<div class="nsug" style="margin-top:8px">${fn?`<span class="nsl">‘${esc(fn)}’의 소속</span>`:''}${sug.map(v=>`<button data-c="s" data-v="${esc(v)}">${esc(v)}</button>`).join('')}</div>`:''}<p class="hint">폴더 안에서 '소속별'로 묶어 볼 수 있어요.</p><div class="btns"><button class="btn" data-c="clr">비우기</button><button class="btn pri" data-c="ok">완료</button></div>`,e=>{
     const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;if(c==='s'){$('#orgI').value=b.dataset.v;return}
     i.org=c==='clr'?'':$('#orgI').value.trim();i.updated=Date.now();save(true);closeSheet();render();if(pg&&pg.id===i.id)drawPage(true);toast(i.org?`소속: ${i.org}`:'소속을 비웠어요')});
@@ -1593,7 +1593,7 @@ window.addEventListener('online',()=>syncSoon());
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=136';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=137';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
