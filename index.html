@@ -1049,7 +1049,7 @@ function folderSheet(){const i=curI();
     const f=e.target.closest('[data-f]');if(f){const id=f.dataset.f;i.folders=f.checked?[...new Set([...i.folders,id])]:i.folders.filter(x=>x!==id);save();return}
     const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no'){closeSheet();drawPage(true)}if(c==='new')prompt2('새 폴더 이름','',n=>{const nf={id:uid(),name:n};store.folders.push(nf);i.folders.push(nf.id);save();folderSheet()})})}
 function moreSheet(){const i=curI();
-  sheet(`<h2>${esc(titleOf(i)||'이름 없음')}</h2><div class="sh-l"><button data-c="edit">편집</button><button data-c="fold">폴더 지정</button><button data-c="tpl">템플릿으로 저장</button><button data-c="share">공유 코드 만들기</button><button data-c="dup">복제</button><button data-c="del" class="warn">삭제</button></div>`,async e=>{
+  sheet(`<h2>${esc(titleOf(i)||'이름 없음')}</h2><div class="sh-l"><button data-c="edit">편집</button><button data-c="tpl">템플릿으로 저장</button><button data-c="share">공유 코드 만들기</button><button data-c="dup">복제</button><button data-c="del" class="warn">삭제</button></div>`,async e=>{
     const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;
     if(c==='edit'){closeSheet();startEdit();return}
     if(c==='fold')folderSheet();
@@ -1296,7 +1296,7 @@ function itemMenu(el){
   if(el.dataset.log){window.LOGS&&LOGS.rowMenu(el.dataset.log);return}
   if(el.dataset.sr){window.LOGS&&LOGS.srMenu(el.dataset.sr);return}
   const i=byId(el.dataset.open);if(!i)return;
-  sheet(`<h2>${esc(titleOf(i)||'이름 없음')}</h2><div class="sh-l"><button data-c="open">열기</button><button data-c="fold">폴더 지정<small>${esc(store.folders.filter(f=>i.folders.includes(f.id)).map(f=>f.name).join(', ')||'폴더 없음')}</small></button>${i.kind==='char'&&!isNpc(i)?`<button data-c="org">소속 지정<small>${esc(i.org||'없음')}</small></button>`:''}<button data-c="sel">여러 개 선택</button>${i.kind==='char'&&!isNpc(i)?'<button data-c="tonpc">상대로 바꾸기<small>페이지 내용은 그대로 남아요</small></button>':''}<button data-c="del" class="warn">삭제</button></div>`,e=>{
+  sheet(`<h2>${esc(titleOf(i)||'이름 없음')}</h2><div class="sh-l"><button data-c="open">열기</button>${i.kind==='char'&&!isNpc(i)?`<button data-c="org">소속 지정<small>${esc(i.org||'없음')}</small></button>`:''}<button data-c="sel">여러 개 선택</button>${i.kind==='char'&&!isNpc(i)?'<button data-c="tonpc">상대로 바꾸기<small>페이지 내용은 그대로 남아요</small></button>':''}<button data-c="del" class="warn">삭제</button></div>`,e=>{
     const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;
     if(c==='open'){closeSheet();isNpc(i)?npcSheet(i.id):openPage(i.id);return}
     if(c==='fold'){itemFolders(i);return}
@@ -1594,7 +1594,7 @@ window.addEventListener('online',()=>syncSoon());
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=141';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=142';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
