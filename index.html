@@ -1323,7 +1323,7 @@ $('#pg').addEventListener('input',e=>{const t=e.target;if(!pg||!pg.edit)return;
   if(t.tagName==='TEXTAREA')grow(t);if(t.matches('textarea,input'))keepCaret(t)});
 $('#pg').addEventListener('change',e=>{const t=e.target;if(!pg)return;
   if(t.dataset.mem!==undefined){const m=curI().members[+t.dataset.mem];m.ref=t.value;if(t.value)m.name='';save();drawPage(true)}
-  if(t.dataset.rref){const [id,n]=t.dataset.rref.split('.'),[b]=findB(id),r=b.rows[+n];r.ref=t.value;if(t.value)r.name='';save();drawPage(true)}});
+  if(t.dataset.rref){const [id,n]=t.dataset.rref.split('.'),[b]=findB(id),r=b.rows[+n];r.ref=t.value;{const c=t.value&&byId(t.value);if(c&&r.name.trim()===(c.name||'').trim())r.name=''}save();drawPage(true)}});
 $('#pg').addEventListener('focusin',e=>{if(!pg||!pg.edit)return;const bl=e.target.closest('.blk');selectBlk(bl&&bl.dataset.id)});
 function delBlock(b,T,k,focusPrev){T.blocks.splice(k,1);const prev=T.blocks[k-1];pg.sel=focusPrev&&prev?prev.id:null;save();drawPage(true);if(focusPrev&&prev)focusBlock(prev.id);if(b.t!=='text'||b.txt)toastUndo(b,T,k)}
 function insertBlockEnd(t){const T=curT(),b=mkBlock(t);T.blocks.push(b);pg.sel=b.id;return b}
@@ -1366,7 +1366,7 @@ document.addEventListener('click',e=>{
   const a=b.dataset.a;
   switch(a){
     case 'mempick':{const n=+b.dataset.n,i=curI(),m=i.members[n];pickWho({title:'인물 '+(n+1),fold:i.folders,ex:i.members.filter((x,j)=>j!==n).map(x=>x.ref).find(Boolean),cur:m.ref,name:m.ref?'':m.name},r=>{if(r.clear){m.ref='';m.name=''}else if(r.ref){m.ref=r.ref;m.name=''}else{m.ref='';m.name=r.name}save();drawPage(true)});break}
-    case 'relpick':{const [rb]=findB(b.dataset.id),r=rb.rows[+b.dataset.n],me=curI();pickWho({title:'관계 인물',cur:r.ref,name:r.ref?'':r.name,ex:me.id},x=>{if(x.clear){if(r.ref&&!r.name.trim()){const c=byId(r.ref);r.name=c?c.name:r.name}r.ref=''}else if(x.ref){r.ref=x.ref;r.name=''}else{r.ref='';r.name=x.name}save();drawPage(true)});break}
+    case 'relpick':{const [rb]=findB(b.dataset.id),r=rb.rows[+b.dataset.n],me=curI();pickWho({title:'관계 인물',cur:r.ref,name:r.ref?'':r.name,ex:me.id},x=>{if(x.clear){if(r.ref&&!r.name.trim()){const c=byId(r.ref);r.name=c?c.name:r.name}r.ref=''}else if(x.ref){r.ref=x.ref;const c=byId(x.ref);if(c&&r.name.trim()===(c.name||'').trim())r.name=''}else{r.ref='';r.name=x.name}save();drawPage(true)});break}
     case 'npcopen':npcSheet(b.dataset.v);break;
     case 'openDrawer':$('#drawer').classList.add('open');break;
     case 'closeDrawer':$('#drawer').classList.remove('open');break;
@@ -1577,7 +1577,7 @@ window.addEventListener('online',()=>syncSoon());
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=121';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=122';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
