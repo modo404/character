@@ -558,9 +558,9 @@ body.selon .nrow>small{margin-right:10px}
 <div class="bmenu" id="bmenu" role="listbox" hidden></div>
 <div class="fmt" id="fmt" hidden role="toolbar" aria-label="글자 꾸미기"><button data-fm="b" aria-label="굵게"><b>B</b></button><button data-fm="i" aria-label="기울임"><i>I</i></button><button data-fm="u" aria-label="밑줄"><u>U</u></button><button data-fm="s" aria-label="취소선"><s>S</s></button><button data-fm="m" aria-label="형광펜"><mark>형광</mark></button><button data-fm="c" aria-label="코드">&lt;/&gt;</button><span class="fs"></span><button data-fm="ul" aria-label="글머리 목록">• 목록</button><button data-fm="ol" aria-label="번호 목록">1. 목록</button><button data-fm="q" aria-label="인용">“ 인용</button></div>
 <div class="toast" id="toast"></div>
-<input type="file" id="imgIn" accept="image/*" hidden>
-<input type="file" id="galIn" accept="image/*" multiple hidden>
-<input type="file" id="plIn" accept="image/*" hidden>
+<input type="file" id="imgIn" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif" hidden>
+<input type="file" id="galIn" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif" multiple hidden>
+<input type="file" id="plIn" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif" hidden>
 <div class="mp small" id="mp" hidden><div class="mpv"><div id="mpv"></div></div><div class="mpb"><img class="mpt" alt=""><div class="mpx"><b></b><small></small></div><button data-a="mpSize" aria-label="영상 크게/작게" class="mps">⤢</button><button data-a="mpPrev" aria-label="이전 곡">⏮</button><button data-a="mpToggle" aria-label="재생/일시정지" class="mpp">⏸</button><button data-a="mpNext" aria-label="다음 곡">⏭</button><button data-a="mpClose" aria-label="닫기" class="mpc">×</button></div></div>
 <input type="file" id="jsonIn" accept=".json,application/json" hidden>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
@@ -1680,14 +1680,14 @@ window.addEventListener('online',()=>syncSoon());
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=153';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=154';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
   loadLogs().then(()=>{if(st.kind==='log')LOGS.render()}).catch(()=>{if(st.kind==='log')g.innerHTML='<div class="empty">로그를 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.</div>'})}
 
 load();applyHide();render();fbInit();
-{const s=document.createElement('script');s.src='pub.js?v=2';document.head.appendChild(s)}
+{const s=document.createElement('script');s.src='pub.js?v=3';document.head.appendChild(s)}
 if(!window.PUB)setTimeout(()=>{(window.requestIdleCallback||(f=>f()))(()=>loadLogs().catch(()=>{}))},1500);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>

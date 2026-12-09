@@ -101,7 +101,7 @@ function decoSheet(){const p=P(),d=p.deco,L=LG(),prs=store.items.filter(i=>i.kin
     if(c==='ok'){closeSheet();soon();return}if(c==='see'){soon();run().then(()=>window.open(linkOf(''),'_blank'));return}
     if(c==='t'){const k=b.dataset.k;if(d.off[k])delete d.off[k];else d.off[k]=1;save(true);decoSheet()}
     if(c==='bnx'){p.banner='';save(true);decoSheet()}
-    if(c==='bn'){if(!bnIn){bnIn=document.createElement('input');bnIn.type='file';bnIn.accept='image/*';bnIn.hidden=true;document.body.appendChild(bnIn)}bnIn.onchange=async()=>{const f=bnIn.files[0];bnIn.value='';if(!f)return;const r=await shrink(f,1400);p.banner=r.img;save(true);decoSheet()};bnIn.click()}
+    if(c==='bn'){if(!bnIn){bnIn=document.createElement('input');bnIn.type='file';bnIn.accept='image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif';bnIn.hidden=true;document.body.appendChild(bnIn)}bnIn.onchange=async()=>{const f=bnIn.files[0];bnIn.value='';if(!f)return;const r=await shrink(f,1400);p.banner=r.img;save(true);decoSheet()};bnIn.click()}
     if(c==='feat')sheet(`<h2>대표 페어</h2><div class="sh-l"><button data-f="">자동<small>가장 최근에 고친 공개 페어</small></button>${prs.map(i=>`<button data-f="${esc(i.id)}">${esc(titleOf(i)||'이름 없음')}${d.feat===i.id?'<small>지금</small>':''}</button>`).join('')}</div>${prs.length?'':'<p class="hint">공개한 페어가 아직 없어요.</p>'}`,e2=>{const f=e2.target.closest('[data-f]');if(!f)return;d.feat=f.dataset.f;save(true);decoSheet()})});
   dragInit()}
 function dragInit(){const box=document.getElementById('pdk');if(!box)return;let T=null;

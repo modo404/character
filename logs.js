@@ -1021,7 +1021,7 @@ function srMore(){const x=bySr(V.sid);
   sheet(`<div class="sh-l sm"><button data-c="link">링크로 공유</button><button data-c="edit">편집</button><button data-c="del" class="warn">지우기</button></div><div class="btns"><button class="btn" data-c="no">닫기</button></div>`,
     e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;closeSheet();if(c==='link'){window.PUBX&&PUBX.share(x.id);return}if(c==='edit'){V.edit=true;drawSeries();return}if(c==='del')ask(`‘${esc(x.title||'제목 없는 시리즈')}’ 시리즈를 지울까요?`,'지우기',()=>{goBack();delSr(x.id);toast('지웠어요')},'안에 든 로그는 지워지지 않고 그대로 남아요.')})}
 let srIn=null;
-function srPick(x){if(!srIn){srIn=document.createElement('input');srIn.type='file';srIn.accept='image/*';srIn.hidden=true;document.body.appendChild(srIn)}
+function srPick(x){if(!srIn){srIn=document.createElement('input');srIn.type='file';srIn.accept='image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif';srIn.hidden=true;document.body.appendChild(srIn)}
   srIn.value='';srIn.onchange=async()=>{const f=srIn.files[0];if(!f)return;if(window.pickCrop){pickCrop(f,{fa:3/4,w:360,q:.8,title:'표지 위치'},d=>{x.img=d;touchSr(x);drawSeries(true)});return}try{const u=URL.createObjectURL(f),im=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=u});
     const W=360,H=480,cv=document.createElement('canvas');cv.width=W;cv.height=H;let sw=im.width,sh=im.width*4/3;if(sh>im.height){sh=im.height;sw=im.height*3/4}
     cv.getContext('2d').drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,0,0,W,H);URL.revokeObjectURL(u);x.img=cv.toDataURL('image/jpeg',.8);touchSr(x);drawSeries(true)}catch(e){toast('이미지를 읽지 못했어요')}};srIn.click()}
