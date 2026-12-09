@@ -441,6 +441,7 @@ mark{background:light-dark(#fff1a8,#5a4d00);color:inherit}
 .sheet.pop .sh-l button{white-space:nowrap}.sheet.pop .sh-l button small{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:48%;min-width:0}
 .sheet.pop .btns{display:none}.vlist{min-width:200px}.vrow{display:flex;align-items:center}.vrow>button:first-child{flex:1;display:flex;align-items:center;gap:6px;min-width:0}.vck{width:14px;flex:none;font-size:12px}.vlb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.vrow.on .vlb{font-weight:700}.vrow small{margin-left:auto;padding-left:8px;color:var(--mute)}.sheet.pop .sh-l .vmore{width:34px;flex:none;justify-content:center;color:var(--mute)}.sheet.pop .sh-l .vadd{border-top:1px solid var(--line)!important;margin-top:4px;color:var(--mute)}.sheet.pop:has(.sh-l.sm){width:auto;min-width:104px;padding:4px;scrollbar-gutter:auto}.sheet.pop .sh-l{margin:0;padding:0;width:100%;align-self:stretch}.sheet.pop .sh-l button{width:100%}.sheet.pop .sh-l.sm button{padding:8px 12px;justify-content:center;text-align:center}
 .sheet.pop .hint,.sheet.pop>p{display:none}
+.sheet.pop.rc{width:auto;min-width:148px;max-width:210px;padding:4px;border-radius:8px}.sheet.pop.rc .sh-l button{border-radius:5px}.sheet.pop.rc .sh-l button{padding:7px 10px;gap:14px}.sheet.pop.rc h2{margin:5px 10px 3px}
 #subw{position:fixed;inset:0;z-index:60}.subpop{position:fixed;background:var(--bg,#fff);border:1px solid var(--line);box-shadow:0 10px 30px rgba(0,0,0,.16);border-radius:2px;padding:4px;display:flex;flex-direction:column;min-width:104px;animation:popin .12s ease-out}.subpop button{border:0;background:none;font:inherit;font-size:13.5px;padding:8px 12px;text-align:center;color:var(--ink);white-space:nowrap}.subpop button:hover{background:var(--soft)}.subpop .warn{color:#c62828}
 .sheet .vrow{border-bottom:1px solid var(--line)}.sheet .vrow>button{border-bottom:0!important}.sheet .sh-l .vmore{width:40px;flex:none;justify-content:center;color:var(--mute);padding:8px 0}.sheet .sh-l .vmore svg{width:18px;height:18px}.sheet .sh-l .vmore.subon{color:var(--ink);background:var(--soft)}.sheet .sh-l .vadd{color:var(--mute);gap:6px}
 
@@ -1038,10 +1039,10 @@ function finishEdit(silent){const i=curI();if(!i)return;
 
 /* ---------- 시트 ---------- */
 let ANC=null;document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-a=more],[data-la=more],[data-la=qex]');ANC=b?{el:b,t:Date.now()}:null},true);
-function sheet(html,onClick){const sh=$('#sheet'),vl=$('#veil'),AOK=ANC&&Date.now()-ANC.t<1500&&(ANC.pt||document.body.contains(ANC.el)),AR=AOK?(ANC.pt?{left:ANC.pt.x,right:ANC.pt.x,top:ANC.pt.y,bottom:ANC.pt.y}:ANC.el.getBoundingClientRect()):null,AIN=AOK&&!ANC.pt&&!!ANC.el.closest('#lg'),APT=AOK&&ANC.pt;sh.innerHTML=html;sh.classList.remove('pop');vl.classList.remove('popm');sh.style.top=sh.style.left='';
+function sheet(html,onClick){const sh=$('#sheet'),vl=$('#veil'),AOK=ANC&&Date.now()-ANC.t<1500&&(ANC.pt||document.body.contains(ANC.el)),AR=AOK?(ANC.pt?{left:ANC.pt.x,right:ANC.pt.x,top:ANC.pt.y,bottom:ANC.pt.y}:ANC.el.getBoundingClientRect()):null,AIN=AOK&&!ANC.pt&&!!ANC.el.closest('#lg'),APT=AOK&&ANC.pt;sh.innerHTML=html;sh.classList.remove('pop','rc');vl.classList.remove('popm');sh.style.top=sh.style.left='';
   const pop=AOK&&(matchMedia('(min-width:700px) and (pointer:fine)').matches||AIN)&&/class="sh-l[ "]/.test(html)&&!/<input|<textarea/.test(html);
   vl.classList.add('open');sh.onclick=onClick||null;
-  if(pop){const r=AR;sh.classList.add('pop');vl.classList.add('popm');const w=sh.offsetWidth,h=sh.offsetHeight;
+  if(pop){const r=AR;sh.classList.add('pop');sh.classList.toggle('rc',!!APT);vl.classList.add('popm');const w=sh.offsetWidth,h=sh.offsetHeight;
     let x=Math.min(window.innerWidth-w-8,Math.max(8,APT?r.left:(r.left+r.right)/2<window.innerWidth/2?r.left:r.right-w)),y=r.bottom+(APT?2:6);if(y+h>window.innerHeight-8)y=Math.max(8,r.top-h-(APT?2:6));sh.style.left=x+'px';sh.style.top=y+'px'}
   ANC=null;const f=sh.querySelector('[autofocus]');f&&setTimeout(()=>f.focus(),60)}
 function closeSheet(){if(window._shH){window._shH=false;window._shSkip=true;history.back()}subClose();$('#veil').classList.remove('open','popm');$('#sheet').classList.remove('pop')}
@@ -1379,7 +1380,7 @@ document.addEventListener('focusin',e=>{const el=e.target;if(!el||!el.matches||!
 /* ---------- 목록에서 길게 눌러 메뉴 ---------- */
 const LPSEL='#grid [data-open],#grid [data-log],#grid [data-sr],#rost [data-a=rival]';
 let lp=null,lpFired=false;
-function itemMenu(el){
+function itemMenu(el,rc){
   if(el.dataset.a==='rival'){const i=byId(el.dataset.v);if(!i)return;
     sheet(`<h2>${esc(i.name||'이름 없음')}</h2><div class="sh-l"><button data-c="see">프로필</button><button data-c="edit">편집</button><button data-c="del" class="warn">지우기</button></div>`,e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;
       if(c==='see'){npcSheet(i.id);return}if(c==='edit'){npcEdit(i);return}
@@ -1387,14 +1388,17 @@ function itemMenu(el){
   if(el.dataset.log){window.LOGS&&LOGS.rowMenu(el.dataset.log);return}
   if(el.dataset.sr){window.LOGS&&LOGS.srMenu(el.dataset.sr);return}
   const i=byId(el.dataset.open);if(!i)return;
-  sheet(`<h2>${esc(titleOf(i)||'이름 없음')}</h2><div class="sh-l"><button data-c="open">열기</button>${i.kind==='char'&&!isNpc(i)?`<button data-c="org">소속 지정<small>${esc(i.org||'없음')}</small></button>`:''}<button data-c="sel">여러 개 선택</button>${i.kind==='char'&&!isNpc(i)?'<button data-c="tonpc">상대로 바꾸기<small>페이지 내용은 그대로 남아요</small></button>':''}<button data-c="del" class="warn">삭제</button></div>`,e=>{
+  const isC=i.kind==='char'&&!isNpc(i);if(rc)sheet(`<h2>${esc(titleOf(i)||'이름 없음')}</h2><div class="sh-l rcm"><button data-c="edit">편집</button>${isNpc(i)?'':`<button data-c="fold">폴더 지정</button>`}${isC?`<button data-c="org">소속 지정</button>`:''}<button data-c="del" class="warn">삭제</button></div>`,itemAct);else
+  sheet(`<h2>${esc(titleOf(i)||'이름 없음')}</h2><div class="sh-l"><button data-c="open">열기</button>${i.kind==='char'&&!isNpc(i)?`<button data-c="org">소속 지정<small>${esc(i.org||'없음')}</small></button>`:''}<button data-c="sel">여러 개 선택</button>${i.kind==='char'&&!isNpc(i)?'<button data-c="tonpc">상대로 바꾸기<small>페이지 내용은 그대로 남아요</small></button>':''}<button data-c="del" class="warn">삭제</button></div>`,itemAct);
+  function itemAct(e){
     const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;
+    if(c==='edit'){closeSheet();isNpc(i)?npcEdit(i):openPage(i.id,true);return}
     if(c==='open'){closeSheet();isNpc(i)?npcSheet(i.id):openPage(i.id);return}
     if(c==='fold'){itemFolders(i);return}
     if(c==='org'){orgSheet(i);return}
     if(c==='sel'){closeSheet();selMode(true);SEL.add(i.id);selUpd();return}
     if(c==='tonpc'){i.npc=true;i.updated=Date.now();save(true);closeSheet();render();toast('상대로 옮겼어요');return}
-    if(c==='del'){closeSheet();ask(`‘${esc(titleOf(i)||'이름 없음')}’을 지울까요?`,'지우기',()=>{detachRefs(i);store.items=store.items.filter(x=>x!==i);save(true);render();toast('지웠어요')},'되돌릴 수 없어요.')}})}
+    if(c==='del'){closeSheet();ask(`‘${esc(titleOf(i)||'이름 없음')}’을 지울까요?`,'지우기',()=>{detachRefs(i);store.items=store.items.filter(x=>x!==i);save(true);render();toast('지웠어요')},'되돌릴 수 없어요.')}}}
 function itemFolders(i){
   sheet(`<h2>폴더 지정</h2>${store.folders.map(f=>`<label class="ck"><input type="checkbox" data-f="${esc(f.id)}" ${i.folders.includes(f.id)?'checked':''}>${esc(f.name)}${i.kind==='pair'&&pairAuto(i).includes(f.id)?'<small style="color:var(--mute);margin-left:6px">캐릭터 폴더로 이미 들어 있음</small>':''}</label>`).join('')||'<p class="hint">아직 폴더가 없어요.</p>'}${i.kind==='pair'?`<p class="hint">${pairAuto(i).length?'페어는 두 인물의 공통 폴더에 저절로 들어가요. 여기서 고른 폴더는 거기에 더해져요.':'두 인물의 공통 폴더가 없어서 저절로 들어가는 폴더가 없어요. 넣을 폴더를 여기서 골라 주세요.'}</p>`:''}<div class="btns"><button class="btn" data-c="new">+ 새 폴더</button><button class="btn pri" data-c="no">완료</button></div>`,e=>{
     const f=e.target.closest('[data-f]');if(f){const id=f.dataset.f;i.folders=f.checked?[...new Set([...i.folders,id])]:i.folders.filter(x=>x!==id);i.updated=Date.now();save();return}
@@ -1405,7 +1409,7 @@ document.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.c
 ['pointerup','pointercancel','scroll'].forEach(t=>document.addEventListener(t,()=>{if(lp){clearTimeout(lp.t);lp=null}},true));
 document.addEventListener('click',e=>{if(lpFired&&e.target.closest(LPSEL)){lpFired=false;e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener('contextmenu',e=>{const fd=e.target.closest('.dit[data-a=folder]');if(fd&&fd.dataset.v){const fo=store.folders.find(x=>x.id===fd.dataset.v);if(fo){e.preventDefault();ANC={pt:{x:e.clientX,y:e.clientY},t:Date.now()};folderMenu(fo)}return}
-  const el=e.target.closest(LPSEL);if(!el)return;e.preventDefault();if(lpFired||selOn)return;ANC={pt:{x:e.clientX,y:e.clientY},t:Date.now()};itemMenu(el)});
+  const el=e.target.closest(LPSEL);if(!el)return;e.preventDefault();if(lpFired||selOn)return;ANC={pt:{x:e.clientX,y:e.clientY},t:Date.now()};itemMenu(el,true)});
 
 /* ---------- 끌어서 옮기기 ---------- */
 function dragStart(e,grip){const el=grip.closest('.blk'),box=$('#blocks');e.preventDefault();el.classList.add('drag');
