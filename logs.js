@@ -608,7 +608,7 @@ function qMark(){document.querySelectorAll('#lg .ln.q').forEach(el=>{const pv=el
   const put=(a,k)=>{const lo=Math.min(a,k),hi=Math.max(a,k),S=new Set();for(let i=lo;i<=hi;i++)if(V.B[i]&&V.B[i].t!=='hr')S.add(i);
     if(V.ex){V.ex.set=S;V.ex.anc=a;exMark()}else if(S.size){V.ss=S;V.sel=k;V.sa=a;markSel()}};
   let sc=0,sy=0;const roll=()=>{if(!T||!T.on||!sy){sc=0;return}const b=$('#lg');if(b)b.scrollTop+=sy;const k=lnAt(T.lx,T.ly);if(k!=null)put(T.a,k);sc=requestAnimationFrame(roll)};
-  document.addEventListener('pointerdown',e=>{T=null;if(!ok()||e.button)return;const ln=e.target.closest&&e.target.closest('#lgbody .ln');if(!ln||e.target.closest('button,a,.lpic,input,textarea,select'))return;
+  document.addEventListener('pointerdown',e=>{T=null;if(!ok()||e.button||e.pointerType!=='mouse')return;const ln=e.target.closest&&e.target.closest('#lgbody .ln');if(!ln||e.target.closest('button,a,.lpic,input,textarea,select'))return;
     T={id:e.pointerId,a:+ln.dataset.k,x:e.clientX,y:e.clientY,lx:e.clientX,ly:e.clientY,on:false,touch:e.pointerType!=='mouse'};
     if(T.touch){const t=T;t.tm=setTimeout(()=>{if(T===t){t.on=true;try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}put(t.a,t.a)}},380)}});
   document.addEventListener('pointermove',e=>{if(!T||e.pointerId!==T.id)return;const d=Math.hypot(e.clientX-T.x,e.clientY-T.y);T.lx=e.clientX;T.ly=e.clientY;
@@ -618,7 +618,6 @@ function qMark(){document.querySelectorAll('#lg .ln.q').forEach(el=>{const pv=el
   const end=e=>{if(!T||(e&&e.pointerId!==T.id))return;clearTimeout(T.tm);if(T.on)window._lgDrag=Date.now();T=null;sy=0};
   document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end);
   document.addEventListener('touchmove',e=>{if(T&&T.on)e.preventDefault()},{passive:false});
-  document.addEventListener('contextmenu',e=>{if(ok()&&e.target.closest&&e.target.closest('#lgbody .ln'))e.preventDefault()});
   document.addEventListener('selectstart',e=>{if(T&&T.on)e.preventDefault()})})();
 /* ---------- 이미지로 발췌 ---------- */
 function barTitle(m){const t=`<b>${esc(m.title||'제목 없는 로그')}</b>`;const x=V.sid&&bySr(V.sid);if(!x)return t;const ls=srLogs(x),i=ls.indexOf(m.id);if(i<0)return t;
