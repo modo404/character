@@ -6,6 +6,9 @@ function signedIn() { return request.auth != null; }
 function me() { return request.auth.uid; }
 function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/config/admin) && get(/databases/$(database)/documents/config/admin).data.uid == me(); }
 
+match /users/{uid} {
+allow delete: if signedIn() && me() == uid;
+}
 match /users/{uid}/{col}/{id} {
 allow read, write: if signedIn() && me() == uid && col in ['chars', 'charimg', 'charmeta', 'logs', 'logbody'];
 }
@@ -30,11 +33,13 @@ allow delete: if signedIn() && resource.data.uid == me();
 }
 match /monoimg/{h} {
 allow get: if true;
+allow list: if signedIn() && resource.data.uid == me();
 allow create: if signedIn() && request.resource.data.uid == me();
 allow update, delete: if signedIn() && resource.data.uid == me();
 }
 match /monob/{id} {
 allow get: if true;
+allow list: if signedIn() && resource.data.uid == me();
 allow create, update: if signedIn() && request.resource.data.uid == me() && id.matches(me() + '_.*');
 allow delete: if signedIn() && resource.data.uid == me();
 }
@@ -59,7 +64,7 @@ allow create: if signedIn()
 && (!exists(/databases/$(database)/documents/fbt/$(me()))
 || get(/databases/$(database)/documents/fbt/$(me())).data.last < request.time - duration.value(60, 's'));
 allow read: if isAdmin() || (signedIn() && resource.data.uid == me());
-allow delete: if isAdmin();
+allow delete: if isAdmin() || (signedIn() && resource.data.uid == me());
 allow update: if isAdmin()
 && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read','reply','repliedAt'])
 && (!('reply' in request.resource.data)
@@ -67,6 +72,7 @@ allow update: if isAdmin()
 }
 
 match /fbt/{uid} {
+allow delete: if signedIn() && me() == uid;
 allow create, update: if signedIn() && me() == uid
 && request.resource.data.keys().hasOnly(['last'])
 && request.resource.data.last == request.time;

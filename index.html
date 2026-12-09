@@ -175,6 +175,7 @@ body.selon .drow::after{left:auto!important;right:4px;top:50%!important;transfor
 .dlab.dlf{display:flex;align-items:center;margin:10px 10px 2px}.dlab.dlf span{margin-left:auto;display:flex;gap:2px}.dlab.dlf button{border:0;background:none;color:var(--mute);font-size:14px;width:24px;height:22px;border-radius:6px;padding:0;line-height:1}.dlab.dlf button:hover{background:var(--bg);color:var(--ink)}
 .dit.dsub{font-size:13px;color:var(--mute);padding-top:6px;padding-bottom:6px}.dit.dsub.on{color:var(--ink);font-weight:600}
 .dtool{margin-top:auto}
+.delul{margin:8px 0 6px;padding-left:18px;font-size:13.5px;line-height:1.7}.btn.warnb{background:#b3261e;color:#fff;border-color:#b3261e}.btn.warnb:disabled{opacity:.35}
 .dico{display:flex;gap:2px;padding:2px 0 4px}.dico button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 0;border-radius:10px;color:var(--ink);font-size:11px}.dico button:hover,.dico button:active{background:var(--soft)}
 .dcard{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:var(--soft);margin:4px 0 0;border:0;width:100%;text-align:left;color:var(--ink)}.dcard>i{width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-style:normal;font-weight:600;font-size:13px;flex:none}.dcard>span{flex:1;min-width:0}.dcard b{display:block;font-size:13.5px}.dcard small{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--mute);overflow:hidden;white-space:nowrap}.dcard small .adot{flex:none}.dcard>em{font-style:normal;font-size:13px;color:var(--mute)}.dtool .dit{color:var(--mute);font-size:13px}.dtool+.acct{margin-top:0}
 #rost{padding:2px 16px 12px;margin-bottom:10px;border-bottom:1px solid var(--line)}
@@ -1169,7 +1170,7 @@ function merge(d){let n=0;arr(d.templates).map(normTpl).filter(Boolean).forEach(
 function backupSheet(){
   sheet(`<h2>백업</h2><div class="sh-l"><button data-c="all">전체 백업 코드 복사<small>사진 포함 · 다른 곳으로 옮길 때</small></button><button data-c="exp">전체 백업 파일 내려받기<small>사진 포함</small></button><button data-c="imp">백업 파일 가져오기</button><button data-c="code">공유 코드로 가져오기</button></div><p class="hint">데이터는 이 브라우저에만 저장돼요. 가끔 백업 파일을 내려받아 두세요.</p>`,e=>{
     const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;
-    if(c==='exp'){const blob=new Blob([JSON.stringify({v:1,...store})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`캐릭터서랍-블록-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);closeSheet()}
+    if(c==='exp'){const blob=new Blob([JSON.stringify({v:1,...store})],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`모노로그-백업-${new Date().toISOString().slice(0,10)}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000);closeSheet()}
     if(c==='imp'){closeSheet();$('#jsonIn').click()}
     if(c==='all'){(async()=>{toast('백업 코드 만드는 중…');const code=await encode({v:1,...store});const mb=(code.length/1048576).toFixed(1);
       sheet(`<h2>전체 백업 코드</h2><p class="hint" style="margin-top:-4px">캐릭터·페어 ${store.items.length}개, 폴더, 템플릿이 모두 들어 있어요 (${mb}MB). 옮길 곳에서 ‘백업 → 공유 코드로 가져오기’에 붙여 넣으세요.</p><textarea class="ta" readonly style="margin-top:10px">${code.length>200000?esc(code.slice(0,2000))+'…':esc(code)}</textarea>${code.length>200000?'<p class="hint">코드가 길어서 앞부분만 보여요. 복사 버튼을 누르면 전체가 복사돼요.</p>':''}<div class="btns"><button class="btn" data-c="no">닫기</button><button class="btn pri" data-c="cp">전체 복사</button></div>`,e2=>{const d=(e2.target.closest('[data-c]')||{}).dataset?.c;if(d==='cp')copy(code);if(d==='no')closeSheet()})})()}
@@ -1653,11 +1654,11 @@ async function login(){if(!FB){toast(location.protocol==='https:'?'로그인 기
   try{await firebase.auth().signInWithPopup(p)}catch(e){const c=e&&e.code;if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'||c==='auth/cancelled-popup-request'){try{await firebase.auth().signInWithRedirect(p)}catch(e2){authErr(e2)}return}authErr(e)}}
 function authErr(e){const c=e&&e.code||'';if(!c||c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;toast('로그인하지 못했어요 ('+c.replace('auth/','')+')')}
 function acctSheet(){
-  if(!CUR){sheet(`<h2>구글로 로그인</h2><p class="hint" style="margin-top:-4px">로그인하면 캐릭터·페어·사진·폴더·템플릿이 계정에 저장돼서 다른 기기에서도 같이 볼 수 있어요..</p>${FB?'':`<p class="hint">${location.protocol==='https:'?'로그인 기능을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.':'이 화면에서는 로그인을 쓸 수 없어요. GitHub Pages 주소(modo404.github.io/character)에서 열어 주세요.'}</p>`}<div class="btns"><button class="btn" data-c="no">닫기</button><button class="btn pri" data-c="in">구글로 로그인</button></div>`,e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no')closeSheet();if(c==='in'){closeSheet();login()}});return}
-  sheet(`<h2>${esc(CUR.email||'내 계정')}</h2><p class="hint" style="margin-top:-4px">${({ok:'모든 내용이 계정에 저장돼 있어요.',busy:'동기화하는 중이에요.',err:'마지막 동기화에 실패했어요. 잠시 뒤 다시 시도해요.',off:''})[SY.state]||''}</p><div class="sh-l" style="margin-top:8px"><button data-c="now">지금 동기화</button><button data-c="mig">예전 저장소에서 가져오기<small>OOC 서랍과 같이 쓰던 곳에 있던 내용</small></button><button data-c="out" class="warn">로그아웃<small>이 기기의 내용은 그대로 남아요</small></button></div><div class="btns"><button class="btn pri" data-c="no">닫기</button></div>`,e=>{
-    const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no')closeSheet();if(c==='now'){closeSheet();SM.metaHash='';syncNow(true)}if(c==='mig'){closeSheet();migrate()}if(c==='out'){closeSheet();firebase.auth().signOut();toast('로그아웃했어요')}})}
-function syncSoon(){if(!CUR)return;clearTimeout(syncT);syncT=setTimeout(()=>syncNow(),1500)}
-async function syncNow(loud){if(!CUR||!fdb)return;if(syncBusy){syncAgain=true;return}syncBusy=true;setSY('busy');
+  if(!CUR){sheet(`<h2>구글로 로그인</h2><p class="hint" style="margin-top:-4px">로그인하면 캐릭터·페어·사진·폴더·템플릿이 계정에 저장돼서 다른 기기에서도 같이 볼 수 있어요..</p>${FB?'':`<p class="hint">${location.protocol==='https:'?'로그인 기능을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.':'이 화면에서는 로그인을 쓸 수 없어요. GitHub Pages 주소(modo404.github.io/monolog)에서 열어 주세요.'}</p>`}<div class="btns"><button class="btn" data-c="no">닫기</button><button class="btn pri" data-c="in">구글로 로그인</button></div>`,e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no')closeSheet();if(c==='in'){closeSheet();login()}});return}
+  sheet(`<h2>${esc(CUR.email||'내 계정')}</h2><p class="hint" style="margin-top:-4px">${({ok:'모든 내용이 계정에 저장돼 있어요.',busy:'동기화하는 중이에요.',err:'마지막 동기화에 실패했어요. 잠시 뒤 다시 시도해요.',off:''})[SY.state]||''}</p><div class="sh-l" style="margin-top:8px"><button data-c="now">지금 동기화</button><button data-c="mig">예전 저장소에서 가져오기<small>OOC 서랍과 같이 쓰던 곳에 있던 내용</small></button><button data-c="out">로그아웃<small>이 기기의 내용은 그대로 남아요</small></button><button data-c="del" class="warn">계정 지우기<small>계정과 서버에 저장된 내용을 모두 지워요</small></button></div><div class="btns"><button class="btn pri" data-c="no">닫기</button></div>`,e=>{
+    const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no')closeSheet();if(c==='now'){closeSheet();SM.metaHash='';syncNow(true)}if(c==='mig'){closeSheet();migrate()}if(c==='out'){closeSheet();firebase.auth().signOut();toast('로그아웃했어요')}if(c==='del')delSheet()})}
+function syncSoon(){if(!CUR||window._deleting)return;clearTimeout(syncT);syncT=setTimeout(()=>syncNow(),1500)}
+async function syncNow(loud){if(!CUR||!fdb||window._deleting)return;if(syncBusy){syncAgain=true;return}syncBusy=true;setSY('busy');
   try{const imgs={},batchItems=[];
     for(const it of store.items){if(SM.synced[it.id]===it.updated)continue;const j=packJ(it,imgs);if(j.length>900000){toast(`‘${titleOf(it)||'이름 없음'}’이 너무 커서 동기화하지 못했어요`);continue}batchItems.push([it,j])}
     const mo=metaObj(),mj=packJ(mo,imgs),mh=hsh(mj);
@@ -1703,20 +1704,53 @@ async function migrate(){if(migBusy)return;if(!CUR||!fdb){toast('먼저 로그�
     SM.mig=Date.now();saveSM();toast(cp?`${cp}개를 옮겼어요. 새로 불러올게요`:'옮길 게 없어요. 이미 다 있어요');if(cp)setTimeout(()=>location.reload(),1200)}
   catch(e){console.warn(e);toast(e&&e.code==='auth/popup-blocked'?'팝업이 막혔어요. 다시 눌러 주세요':e&&e.code==='permission-denied'?'저장소 권한이 없어요 (새 프로젝트 규칙 확인)':'옮기지 못했어요 ('+((e&&e.code)||'오류')+')')}
   migBusy=false}
+/* ---------- 계정 지우기 ---------- */
+let delBusy=false;
+function delSheet(){if(!CUR)return;
+  sheet(`<h2>계정 지우기</h2><p class="hint" style="margin-top:-4px;color:var(--ink)">지우면 되돌릴 수 없어요.</p>
+  <ul class="delul"><li>계정에 저장된 캐릭터 · 페어 · 사진 · 로그 · 시리즈</li><li>서재 공개본과 서재 주소(@${esc((store.pub||{}).h||'—')})</li><li>보낸 의견</li><li>구글 로그인 연결(모노로그 계정 자체)</li></ul>
+  <p class="hint">다른 기기에 남은 내용은 그 기기에서 직접 지워야 해요. 먼저 <button class="lnk" data-c="bk" style="text-decoration:underline;color:var(--ink)">백업 파일</button>을 받아 두는 걸 권해요.</p>
+  <label class="ck" style="display:flex;gap:8px;align-items:center;margin:12px 0 4px;font-size:14px"><input type="checkbox" id="delLocal"> 이 기기에 저장된 내용도 지우기</label>
+  <p class="hint" style="margin-top:14px">계속하려면 아래에 <b>지우기</b>라고 적어 주세요.</p><input id="delTx" class="inp" autocomplete="off" placeholder="지우기" style="width:100%;box-sizing:border-box;height:42px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font:inherit;background:var(--bg);color:var(--ink)">
+  <div class="btns"><button class="btn" data-c="no">취소</button><button class="btn warnb" data-c="go" id="delGo" disabled>계정 지우기</button></div>`,e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;
+    if(c==='no'){closeSheet();return}if(c==='bk'){closeSheet();const t=document.createElement('button');t.dataset.a='backup';t.hidden=true;document.body.appendChild(t);t.click();t.remove();return}
+    if(c==='go'){if($('#delTx').value.trim()!=='지우기')return;const local=$('#delLocal').checked;closeSheet();delAccount(local)}});
+  const tx=$('#delTx');tx.oninput=()=>{$('#delGo').disabled=tx.value.trim()!=='지우기'}}
+async function delAccount(local){if(delBusy||!CUR||!fdb)return;delBusy=true;window._deleting=true;const u=CUR,uid=u.uid;
+  try{try{await u.getIdToken(true)}catch(e){}
+    stopSync();clearTimeout(syncT);try{window.LOGS&&LOGS.auth&&LOGS.auth(null)}catch(e){}
+    toast('지우는 중이에요… 창을 닫지 말아 주세요');
+    const delAll=async q=>{let n=0;for(;;){const snap=await q.limit(300).get();if(snap.empty)break;const b=fdb.batch();snap.docs.forEach(d=>b.delete(d.ref));await b.commit();n+=snap.size;if(snap.size<300)break}return n};
+    for(const c of ['chars','charimg','charmeta','logs','logbody'])await delAll(fdb.collection('users').doc(uid).collection(c));
+    const own=await fdb.collection('monoi').where('uid','==',uid).get();
+    for(const d of own.docs){const v=d.data();for(let i=0;i<(+v.n||0);i++)await fdb.collection('monob').doc(uid+'_'+v.id+'_'+i).delete().catch(()=>{});await d.ref.delete().catch(()=>{})}
+    await delAll(fdb.collection('monob').where('uid','==',uid)).catch(()=>{});
+    await delAll(fdb.collection('monoimg').where('uid','==',uid)).catch(()=>{});
+    await fdb.collection('monou').doc(uid).delete().catch(()=>{});
+    const h=(store.pub||{}).h;if(h){const hd=await fdb.collection('monoh').doc(h).get().catch(()=>null);if(hd&&hd.exists&&hd.data().uid===uid)await hd.ref.delete().catch(()=>{})}
+    await delAll(fdb.collection('feedback').where('uid','==',uid)).catch(()=>{});
+    await fdb.collection('fbt').doc(uid).delete().catch(()=>{});
+    await fdb.collection('users').doc(uid).delete().catch(()=>{});
+    try{await u.delete()}catch(e){if(e&&e.code==='auth/requires-recent-login'){toast('본인 확인을 위해 한 번 더 로그인해 주세요');await u.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());await u.delete()}else throw e}
+    try{['characterDrawerBlocks.v1.sync','characterDrawerBlocks.v1.pubsync','characterDrawerBlocks.v1.fbsent','characterDrawerBlocks.v1.fbseen'].forEach(k=>localStorage.removeItem(k))}catch(e){}
+    if(local){try{Object.keys(localStorage).filter(k=>k.startsWith('characterDrawer')).forEach(k=>localStorage.removeItem(k))}catch(e){}try{indexedDB.deleteDatabase('characterDrawerLogs')}catch(e){}}
+    else{store.pub={};SM.synced={};SM.uid='';saveSM();save(true)}
+    toast('계정을 지웠어요');setTimeout(()=>location.reload(),1500)}
+  catch(e){console.warn(e);window._deleting=false;delBusy=false;toast('다 지우지 못했어요 ('+((e&&e.code)||'오류')+'). 다시 시도해 주세요');if(CUR)startSync(CUR)}}
 function migAsk(){if(SM.mig||SM.migAsked)return;SM.migAsked=1;saveSM();
   sheet(`<h2>저장소를 옮겼어요</h2><p class="hint" style="margin-top:-4px">모노로그가 이제 OOC 서랍과 따로 된 저장소를 써요. 예전 저장소에 있던 캐릭터·사진·로그를 이쪽으로 가져올까요? 예전 계정으로 한 번 더 로그인하면 돼요. 예전 내용은 지워지지 않아요.</p><div class="btns"><button class="btn" data-c="no">나중에</button><button class="btn pri" data-c="go">가져오기</button></div><p class="hint">나중에 하려면 내 서재 → 계정 · 동기화 → ‘예전 저장소에서 가져오기’.</p>`,e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no')closeSheet();if(c==='go'){closeSheet();migrate()}})}
 
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=162';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=164';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
   loadLogs().then(()=>{if(st.kind==='log')LOGS.render()}).catch(()=>{if(st.kind==='log')g.innerHTML='<div class="empty">로그를 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.</div>'})}
 
 load();applyHide();render();fbInit();
-{const s=document.createElement('script');s.src='pub.js?v=12';document.head.appendChild(s)}
+{const s=document.createElement('script');s.src='pub.js?v=13';document.head.appendChild(s)}
 {const s=document.createElement('script');s.src='coach.js?v=2';document.head.appendChild(s)}
 if(!window.PUB)setTimeout(()=>{(window.requestIdleCallback||(f=>f()))(()=>loadLogs().catch(()=>{}))},1500);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

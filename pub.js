@@ -22,7 +22,7 @@ function eff(id){const p=P(),o=(p.items[id]||{}).m||'',up=m=>m==='prof'&&!p.on?'
 window.pubEff=eff;
 /* ---------- 올리기 ---------- */
 let sT=0,busy=false,again=false;
-function soon(){if(document.getElementById('pubv'))setTimeout(pvRedraw,50);if(window.PUB||!CUR||!P().h)return;clearTimeout(sT);sT=setTimeout(run,4000)}
+function soon(){if(document.getElementById('pubv'))setTimeout(pvRedraw,50);if(window.PUB||window._deleting||!CUR||!P().h)return;clearTimeout(sT);sT=setTimeout(run,4000)}
 async function upImgs(imgs){for(const [h,d] of Object.entries(imgs)){if(SP.img[h])continue;if(d.length>900000)continue;await fdb.collection('monoimg').doc(h).set({d,uid:CUR.uid});SP.img[h]=1}}
 function itemSnap(id){const it=JSON.parse(JSON.stringify(byId(id))),hide=new Set(io(id).hide||[]);
   it.vers=it.vers.filter(v=>!hide.has(v.id));if(!it.vers.length)return null;it.vers.forEach(v=>{v.tabs=v.tabs.filter(t=>!hide.has(t.id));if(!v.tabs.length)v.tabs=[{id:'t0',name:'기본',blocks:[]}];v.folders=[]});

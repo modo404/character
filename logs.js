@@ -161,8 +161,8 @@ function auth(u){if(unsub){try{unsub()}catch(e){}unsub=null}if(!u||!fdb)return;
     if(ch){saveL();saveSR();saveS();refresh()}
     if(first){first=false;syncNow()}},
     e=>{console.warn(e);if(e.code==='permission-denied')toast('로그를 계정에 저장할 권한이 없어요 (Firestore 규칙 확인)')})}
-function syncSoon(){if(!CUR)return;clearTimeout(sT);sT=setTimeout(syncNow,1500)}
-async function syncNow(){if(!CUR||!fdb)return;if(sBusy){sAgain=true;return}sBusy=true;
+function syncSoon(){if(!CUR||window._deleting)return;clearTimeout(sT);sT=setTimeout(syncNow,1500)}
+async function syncNow(){if(!CUR||!fdb||window._deleting)return;if(sBusy){sAgain=true;return}sBusy=true;
   try{
     for(const id of Object.keys(S.gone)){const n=S.gone[id]||1;
       await udoc('logs',id).set({m:'',deleted:true,updated:Date.now()});
@@ -186,12 +186,44 @@ function delLog(id){const k=L.findIndex(x=>x.id===id);if(k<0)return;SR.forEach(x
 /* ---------- 로그 글 나누기 ----------
    *나레이션*  /  이름 | "대사"<br><sub>(번역)</sub>  형식을 알아서 나눠요. 그 밖의 줄은 문단 그대로. */
 function decodeEnt(t){return t.replace(/&nbsp;/g,' ').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'").replace(/&amp;/g,'&')}
+/* 플랫폼 명령어·JSX 빼기, HTML 덩어리는 안전하게 걸러서 보여 주기 */
+const HB='div|table|details|blockquote|section|center|figure|ul|ol|aside|article|header|footer|pre|dl';
+const HOK=new Set('div span p b i u s em strong small sub sup br hr blockquote ul ol li table thead tbody tfoot tr td th caption img a details summary center figure figcaption section article aside header footer pre code mark font h1 h2 h3 h4 h5 h6 dl dt dd ruby rt rp del ins abbr q cite'.split(' '));
+const HDROP=new Set('script style iframe object embed form input button textarea select link meta svg math video audio canvas frame frameset noscript template base'.split(' '));
+function cleanCss(v){return str(v).split(';').map(x=>x.trim()).filter(x=>{if(!x||!x.includes(':'))return false;const [k,...r]=x.split(':'),key=k.trim().toLowerCase(),val=r.join(':').toLowerCase();
+  if(/url\s*\(|expression|javascript:|@import|behavior|binding/.test(val))return false;if(/^(position|z-index|inset|top|left|right|bottom|cursor|pointer-events|content)$/.test(key))return false;if(key==='display'&&/fixed/.test(val))return false;return true}).join(';')}
+function cleanHtml(h){let doc;try{doc=new DOMParser().parseFromString('<div>'+h+'</div>','text/html')}catch(e){return {html:esc(h),txt:h}}const root=doc.body.firstChild;
+  const walk=el=>{[...el.childNodes].forEach(n=>{if(n.nodeType===8){n.remove();return}if(n.nodeType!==1)return;const tg=n.tagName.toLowerCase();
+    if(HDROP.has(tg)){n.remove();return}if(!HOK.has(tg)){walk(n);n.replaceWith(...n.childNodes);return}
+    [...n.attributes].forEach(a=>{const k=a.name.toLowerCase(),v=a.value;
+      if(k==='style'){const c=cleanCss(v);c?n.setAttribute('style',c):n.removeAttribute('style');return}
+      if(['align','colspan','rowspan','width','height','alt','title','color','size','open','valign','span'].includes(k))return;
+      if(k==='src'&&tg==='img'&&/^(https:\/\/|data:image\/)/i.test(v.trim()))return;
+      if(k==='href'&&tg==='a'&&/^https?:\/\//i.test(v.trim())){n.setAttribute('target','_blank');n.setAttribute('rel','noopener noreferrer');return}
+      n.removeAttribute(a.name)});
+    if(tg==='img'){if(!n.getAttribute('src')){n.remove();return}n.setAttribute('loading','lazy');n.setAttribute('referrerpolicy','no-referrer')}
+    walk(n)})};
+  walk(root);return {html:root.innerHTML,txt:(root.textContent||'').replace(/\s+\n/g,'\n').replace(/[ \t]+/g,' ').trim()}}
+function stripCmd(t){return t
+  .replace(/`{1,3}\s*!\[[^\]\n]*\]\([^)\n]*\)\s*`{1,3}/g,'')
+  .replace(/!\[[^\]\n]*\]\([^)\s]*\)/g,'')
+  .replace(/\{\{?\s*[a-z_]+\s*::[^{}\n]*\}\}?/gi,'')
+  .replace(/<([A-Z][\w.]*)\b[^>]*\/>/g,'')
+  .replace(/<([A-Z][\w.]*)\b[^>]*>[\s\S]*?<\/\1\s*>/g,'')
+  .replace(/<\/?[A-Z][\w.]*\b[^>]*>/g,'')
+  .replace(/<(style|script)\b[\s\S]*?<\/\1\s*>/gi,'')}
+function pullHtml(t,H){const re=new RegExp('(^|\\n)[ \\t]*<('+HB+')\\b','gi');let out='',i=0,m;
+  while((m=re.exec(t))){const st=m.index+m[1].length,tag=m[2].toLowerCase();let d=0,j=st;const tr=new RegExp('<(/?)'+tag+'\\b[^>]*>','gi');tr.lastIndex=st;let mm,end=-1;
+    while((mm=tr.exec(t))){if(mm[1])d--;else if(!/\/>$/.test(mm[0]))d++;if(d<=0){end=mm.index+mm[0].length;break}}
+    if(end<0)end=t.length;out+=t.slice(i,st)+'\n\u0004'+H.length+'\u0004\n';H.push(t.slice(st,end));i=end;re.lastIndex=end}
+  out+=t.slice(i);return out.replace(/(^|\n)[ \t]*(<img\b[^>]*>)[ \t]*(?=\n|$)/gi,(_,a,im)=>{H.push(im);return a+'\u0004'+(H.length-1)+'\u0004'})}
 function parse(raw){
-  let t=str(raw).replace(/\r\n?/g,'\n').replace(/<br\s*\/?>/gi,'\n');
+  const H=[];let t=pullHtml(stripCmd(str(raw).replace(/\r\n?/g,'\n')),H).replace(/<br\s*\/?>/gi,'\n');
   t=t.replace(/<sub>([\s\S]*?)<\/?sub>/gi,(_,x)=>'\n\u0001'+x.replace(/\s*\n\s*/g,' ').trim()+'\n');
   t=decodeEnt(t.replace(/<\/?[a-z][^>]*>/gi,''));
   const B=[];
   for(let line of t.split('\n')){line=line.trim();if(!line)continue;
+    {const hm=line.match(/^\u0004(\d+)\u0004$/);if(hm){const c=cleanHtml(H[+hm[1]]||'');if(c.html.trim())B.push({t:'h',html:c.html,txt:c.txt});continue}}
     if(line[0]==='\u0001'){let tr=line.slice(1).trim();const pm=tr.match(/^\(([\s\S]*)\)$/);if(pm)tr=pm[1].trim();if(!tr)continue;
       const p=B[B.length-1];if(p&&p.t!=='hr'){p.tr=p.tr?p.tr+'\n'+tr:tr}else B.push({t:'p',txt:tr});continue}
     if(/^(-{3,}|\*{3,}|_{3,}|={3,})$/.test(line)){B.push({t:'hr'});continue}
@@ -318,6 +350,7 @@ button.srcov{cursor:pointer}.srcp{position:absolute;inset:auto 0 6px;text-align:
 .ltoc .tr.cur{background:var(--soft);font-weight:600}.ltoc .tr small{font-size:11px;color:var(--mute);font-weight:400;flex:none}
 .ltoc .tq{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 18px;color:var(--ink)}.ltoc .tq p{margin:0;font-size:13.5px;line-height:1.6;white-space:pre-line}.ltoc .tq small{display:block;font-size:11px;color:var(--mute);margin-top:4px}
 #r2 .ib.svt{width:32px;height:32px;flex:none}
+.ln.lh{padding-top:6px;padding-bottom:6px}.lhtml{overflow-x:auto;max-width:100%;font-size:.92em;line-height:1.5;white-space:normal}.lhtml img{max-width:100%;height:auto}.lhtml table{border-collapse:collapse;max-width:100%}.lhtml td,.lhtml th{padding:2px 6px}.lhtml p{margin:.3em 0}.lhtml a{color:inherit;text-decoration:underline}
 .ltoc .tsw{display:flex;gap:6px;padding:10px 18px 4px}.ltoc .tsw button{font-size:12px;padding:5px 11px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--mute)}.ltoc .tsw button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ltoc .tep{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute);padding:14px 18px 2px}.ltoc .tep em{font-style:normal}
 .ltoc .tnone{text-align:center;color:var(--mute);font-size:13px;line-height:1.6;padding:40px 0}
@@ -822,7 +855,8 @@ function bodyHtml(m){
   const qps=new Set(m.quotes.flatMap(q=>q.k<0||q.s==null?[]:Array.from({length:q.n||1},(_,i)=>q.k+i))),qs=new Set(m.quotes.flatMap(q=>q.k<0||q.s!=null?[]:Array.from({length:q.n||1},(_,i)=>q.k+i))),sp=V.sample?(w=>SAMPLE_P[w]||null):speakerFn(m);let prev='';
   const bubs=LK.dt==='bub'&&LK.bpos==='lr',rightW=bubs?(V.sample?'서윤':(m.right||speakers(V.B)[1]||'')):'';
   return V.B.map((b,k)=>{const g=b.t==='d'?'d':'x',q=(qs.has(k)?' q':qps.has(k)?' qpl':'')+(prev&&prev!==g?' lsw':'');
-    if(b.t==='hr'){prev='';return '<hr class="lhr">'}prev=g;
+    if(b.t==='hr'){prev='';return '<hr class="lhr">'}
+    if(b.t==='h'){prev='';return `<div class="ln lh" data-k="${k}"><div class="lhtml">${b.html}</div></div>`}prev=g;
     const tr=b.tr?`<p class="tr">${inl(trx(qx(b.tr)))}</p>`:'';
     if(b.t==='d'){const nm=V.sample?b.who:dispName(m,b.who),c=sp(b.who)||(nm!==b.who?sp(nm):null),wc=c&&cardCol(c),rt=bubs&&b.who===rightW?' rt':'';return `<div class="ln d${q}${rt}" data-k="${k}"${wc?` style="--wc:${wc}"`:''}>${c?(!V.edit&&!V.sample&&window.hasPics&&hasPics(c.id)?av(c,26).replace('<i class="lav"',`<i class="lav lpic" data-pic="${esc(c.id)}" role="button" aria-label="${esc(nm)} 사진 보기"`):av(c,26)):`<i class="lav" style="width:26px;height:26px;${paint('')}"></i>`}<div class="dw">${V.edit&&V.ev==='view'?`<button class="who ren" data-la="ren" data-v="${esc(b.who)}">${esc(nm)}</button>`:`<span class="who">${esc(nm)}</span>`}<div class="dt"><p>${inl(qx(b.txt))}</p>${tr}</div></div></div>`}
     return `<div class="ln${b.t==='n'?' n':''}${q}" data-k="${k}"><p>${inl(qx(dq(b.txt))).replace(/\u0002/g,'<span class="qt">').replace(/\u0003/g,'</span>')}</p>${tr}</div>`}).join('')}
