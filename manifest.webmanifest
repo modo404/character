@@ -1,6 +1,6 @@
 {
-  "name": "캐릭터 서랍",
-  "short_name": "캐릭터 서랍",
+  "name": "모노로그",
+  "short_name": "모노로그",
   "description": "캐릭터와 페어를 블록으로 정리하는 서랍",
   "lang": "ko",
   "start_url": "./",

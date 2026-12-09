@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-<title>캐릭터 서랍</title>
+<title>모노로그</title>
 <link rel="manifest" href="manifest.webmanifest?v=3">
 <link rel="icon" type="image/png" href="icon-e-192.png">
 <meta name="theme-color" content="#141414">
 <link rel="apple-touch-icon" href="apple-touch-icon-e.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="캐릭터 서랍">
+<meta name="apple-mobile-web-app-title" content="모노로그">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@sun-typeface/suit@2/fonts/static/woff2/SUIT.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/static/woff2/SUIT.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
@@ -83,6 +83,10 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .grid.list .cov{width:48px;flex:none;font-size:16px;border-radius:8px}
 .grid.list .card span{display:flex;flex-direction:column;gap:4px;flex:1}
 .empty{padding:60px 20px;text-align:center;color:var(--mute);font-size:14px;grid-column:1/-1}
+.cov .fvst,.gin .fvst{position:absolute;top:7px;right:7px;color:#fff;line-height:0;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45));pointer-events:none}.card .cov{position:relative}
+.dtx .fvd{display:inline-block;vertical-align:-1px;margin-right:4px;line-height:0;font-style:normal}
+.dfav span{display:inline-flex;align-items:center;gap:8px}.fvhint{font-size:12px;color:var(--mute)}
+.fvsr{display:flex;width:100%;align-items:center;gap:12px;padding:10px 0;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;color:var(--ink)}.fvsr i{width:42px;height:56px;border-radius:5px;flex:none;overflow:hidden}.fvsr i img{width:100%;height:100%;object-fit:cover}.fvsr span{flex:1;min-width:0}.fvsr b{display:block;font-size:14px}.fvsr small{font-size:12px;color:var(--mute)}.fvsr em{line-height:0}
 .empty .hlk{display:block;margin:14px auto 0;background:none;border:0;color:var(--ink,#111);font:inherit;font-size:13px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .hideimg .cov img,.hideimg .mc img,.hideimg .av img,.hideimg .gal img,.hideimg .plth,.hideimg .hero img,.hideimg .mpt,.hideimg .throw img{visibility:hidden}
 .hideimg .cov,.hideimg .av,.hideimg .gal .g,.hideimg .plth,.hideimg .hero.img{background:var(--c,var(--soft))!important}
@@ -618,7 +622,11 @@ const BT={
 };
 const ALIAS={pl:'플레이리스트 음악 노래 유튜브 테마곡 곡',text:'글 텍스트 문단',h:'소제목 제목 헤딩',tog:'접는 제목 토글 접기',vo:'인용 대사 말 따옴',prof:'프로필 표 정보',rel:'관계 인물 관계도',tl:'연표 연대 시기',gal:'사진 이미지 갤러리',mu:'서로 쌍방',hr:'구분선 선 줄'};
 const mkBlock=t=>({id:uid(),t,...BT[t].mk()});
-let store={folders:[],items:[],templates:[]};
+let store={folders:[],items:[],templates:[],favs:[]};
+const FAVS=()=>Array.isArray(store.favs)?store.favs:(store.favs=[]),isFav=id=>FAVS().includes(id);
+function togFav(id){const f=FAVS(),k=f.indexOf(id);if(k<0)f.unshift(id);else f.splice(k,1);save(true);renderDrawer();return k<0}
+window.isFav=isFav;window.togFav=togFav;
+const FAVI=(on,w)=>`<svg viewBox="0 0 24 24" width="${w||18}" height="${w||18}" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.8l2.5 5.2 5.6.7-4.1 3.9 1 5.6L12 16.5l-5 2.7 1-5.6-4.1-3.9 5.6-.7z"/></svg>`;window.FAVI=FAVI;
 function normItem(i){
   const k=i.kind==='pair'?'pair':'char';
   return {id:str(i.id)||uid(),kind:k,name:str(i.name),sub:str(i.sub),img:str(i.img),thumb:str(i.thumb),tmode:i.tmode==='color'?'color':'',tcol:okColor(str(i.tcol)),color:okColor(str(i.color)),folders:arr(i.folders).map(str),npc:k==='char'&&!!i.npc,wk:str(i.wk).slice(0,60),fp:okFp(i.fp),org:str(i.org).slice(0,60),pics:arr(i.pics).filter(x=>x&&x.img).map(x=>({img:str(x.img),w:+x.w||0,h:+x.h||0})),np:arr(i.np).filter(r=>r&&(r.k||r.v)).map(r=>({k:str(r.k),v:str(r.v)})),
@@ -632,7 +640,7 @@ function stripBlock(b){const x=JSON.parse(JSON.stringify(b));x.id=uid();
   if(x.t==='rel')x.rows=[{ref:'',name:'',d:'',b:'',c:''}];if(x.t==='tl')x.rows=[{w:'',t:'',b:''}];if(x.t==='gal')x.imgs=[];return x}
 function tplFrom(V,name,keep){return {id:uid(),name,kind:curI().kind,tabs:V.tabs.map(t=>({id:uid(),name:t.name,blocks:t.blocks.map(b=>keep?{...JSON.parse(JSON.stringify(b)),id:uid()}:stripBlock(b))}))}}
 function tplApply(it,tp){it.vers[0].tabs=JSON.parse(JSON.stringify(tp.tabs)).map(t=>({...t,id:uid(),blocks:t.blocks.map(b=>({...b,id:uid()}))}))}
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){store={folders:arr(d.folders).filter(f=>f&&f.name).map(f=>({id:str(f.id)||uid(),name:str(f.name)})),items:arr(d.items).map(normItem),templates:arr(d.templates).map(normTpl).filter(Boolean)}}}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){store={folders:arr(d.folders).filter(f=>f&&f.name).map(f=>({id:str(f.id)||uid(),name:str(f.name)})),items:arr(d.items).map(normItem),templates:arr(d.templates).map(normTpl).filter(Boolean),favs:[...new Set(arr(d.favs).map(str).filter(Boolean))]}}}catch(e){}}
 let saveT=0;
 function svst(t){const e=document.getElementById('svst');if(e)e.textContent=t}
 function save(now){clearTimeout(saveT);svst('저장 중…');const run=()=>{saveT=0;try{localStorage.setItem(KEY,JSON.stringify(store));syncSoon();const d=new Date();svst('자동 저장됨 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'))}catch(e){svst('저장 못 함');toast('저장 공간이 꽉 찼어요. 사진을 줄여 주세요')}};if(now)run();else saveT=setTimeout(run,300)}
@@ -706,8 +714,23 @@ function selFold(rm){if(!SEL.size){toast('먼저 골라 주세요');return}const
   sheet(`<h2>${SEL.size}개를 ${rm?'폴더에서 빼기':'폴더에 넣기'}</h2>${fl.length?`<div class="sh-l">${fl.map(f=>`<button data-f="${esc(f.id)}">${esc(f.name)}<small>${items.filter(i=>i.folders.includes(f.id)).length}/${items.length} 들어 있음</small></button>`).join('')}</div>`:`<p class="hint">${rm?'고른 것 중 폴더에 든 게 없어요.':'아직 폴더가 없어요.'}</p>`}<div class="btns">${rm?'':'<button class="btn" data-c="new">+ 새 폴더</button>'}<button class="btn pri" data-c="no">닫기</button></div>`,e=>{
     const b=e.target.closest('[data-f]');if(b){const id=b.dataset.f;items.forEach(i=>{i.folders=rm?i.folders.filter(x=>x!==id):[...new Set([...i.folders,id])];i.updated=Date.now()});save();closeSheet();toast(rm?'폴더에서 뺐어요':'폴더에 넣었어요');selMode(false);return}
     const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no')closeSheet();if(c==='new')prompt2('새 폴더 이름','',n=>{const nf={id:uid(),name:n};store.folders.push(nf);items.forEach(i=>{i.folders.push(nf.id);i.updated=Date.now()});save();toast(`‘${n}’ 폴더에 넣었어요`);selMode(false)})})}
+function favList(){const L=FAVS().map(id=>id.startsWith('s_')?(window.LOGS&&LOGS.srInfo?LOGS.srInfo(id):{sr:1,id}):byId(id)).filter(Boolean);return L}
+function favRender(){$('#selBtn').style.display='none';$('#fltBtn').style.display='none';$('#fbar').hidden=true;$('#jump').hidden=true;
+  document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.remove('on'));$('#ltitle').textContent='즐겨찾기';
+  const hasSr=FAVS().some(id=>id.startsWith('s_'));if(hasSr&&!(window.LOGS&&LOGS.srInfo)&&!favRender.lt){favRender.lt=1;loadLogs().then(()=>{if(st.fav)render()}).catch(()=>{})}
+  const its=FAVS().map(byId).filter(Boolean),cs=its.filter(i=>i.kind==='char'),ps=its.filter(i=>i.kind==='pair'),ss=FAVS().filter(id=>id.startsWith('s_')).map(id=>window.LOGS&&LOGS.srInfo?LOGS.srInfo(id):null).filter(Boolean);
+  $('#r2').innerHTML=`<span class="fvhint">페이지 위 ☆를 눌러 모아요</span><span class="sp2"></span>`;
+  const card=i=>`<button class="card" data-open="${esc(i.id)}"><div class="cov" style="${cvar(cardCol(i))}${face(i)?'':paint(cardCol(i))}">${coverHtml(i)}<span class="fvst">${FAVI(1,14)}</span></div><span><b>${esc(titleOf(i)||'이름 없음')}</b>${i.sub?`<small>${esc(i.sub)}</small>`:''}</span></button>`;
+  const sec=(t,n,h)=>n?`<section class="ggrp"><div class="ggh"><b>${t}</b><small>${n}</small></div>${h}</section>`:'';
+  const g=$('#grid');g.className='grid v-grouped';
+  g.innerHTML=(cs.length+ps.length+ss.length)?sec('캐릭터',cs.length,`<div class="grid v-album gin" style="--cols:${st.cols};--cw:${({2:'220px',3:'157px',4:'120px'})[st.cols]}">${cs.map(card).join('')}</div>`)
+    +sec('페어',ps.length,`<div class="grid v-album gin" style="--cols:${st.cols};--cw:${({2:'220px',3:'157px',4:'120px'})[st.cols]}">${ps.map(card).join('')}</div>`)
+    +sec('시리즈',ss.length,ss.map(x=>`<button class="fvsr" data-a="favsr" data-v="${esc(x.id)}"><i style="${x.img?'':'background:'+x.col}">${x.img?`<img src="${esc(x.img)}" alt="">`:''}</i><span><b>${esc(x.title)}</b><small>${esc(x.sub)}</small></span><em>${FAVI(1,13)}</em></button>`).join(''))
+    :`<div class="empty">아직 즐겨찾기가 없어요.<br>캐릭터·페어·시리즈 페이지 위 ☆를 눌러 모아 보세요.${HLK('page')}</div>`;
+  renderDrawer()}
 function render(){
   $('#selBtn').style.display=st.kind==='log'?'none':'';$('#fltBtn').style.display=st.kind==='npc'?'none':'';
+  if(st.fav){favRender();return}
   if(st.kind==='log'){logsRender();return}
   if(st.kind==='npc'){npcRender();return}
   const list=store.items.filter(i=>kindOf(i)===st.kind&&(st.kind!=='pair'||!st.rival||i.members.some(m=>m.ref===st.rival))&&(!st.folder||itemFolds(i).includes(st.folder))&&(!st.q||allText(i).includes(st.q.toLowerCase()))&&passF(i))
@@ -723,8 +746,8 @@ function render(){
   const g=$('#grid');g.className='grid v-'+st.view;g.style.setProperty('--cols',st.cols);g.style.setProperty('--cw',({2:'220px',3:'157px',4:'120px'})[st.cols]);
   const ogrouped=st.ogrp&&st.folder&&st.kind==='char'&&list.length,grouped=!ogrouped&&st.group&&!st.folder&&store.folders.length&&list.length;
   $('#jump').hidden=!(st.view==='doc'&&list.length>6&&!grouped&&!ogrouped);
-  const drow=i=>`<button class="drow" data-open="${esc(i.id)}"><span class="dini">${ini(titleOf(i))}</span><span class="dtx"><b>${esc(titleOf(i)||'이름 없음')}${vInF(i)?`<em>${esc(vInF(i))}</em>`:i.vers.length>1?`<em>${i.vers.length}버전</em>`:''}</b>${i.sub?`<small>${esc(i.sub)}</small>`:''}</span></button>`;
-  const albumH=L=>L.map(i=>`<button class="card" data-open="${esc(i.id)}"><div class="cov" style="${cvar(cardCol(vCF(i)))}${face(vCF(i))?'':paint(cardCol(vCF(i)))}">${coverHtml(vCF(i))}</div><span><b>${esc(titleOf(i)||'이름 없음')}</b>${vInF(i)?`<small>${esc(vInF(i))} 버전</small>`:i.sub?`<small>${esc(i.sub)}</small>`:''}</span></button>`).join('');
+  const drow=i=>`<button class="drow" data-open="${esc(i.id)}"><span class="dini">${ini(titleOf(i))}</span><span class="dtx"><b>${isFav(i.id)?`<i class="fvd" aria-label="즐겨찾기">${FAVI(1,12)}</i>`:''}${esc(titleOf(i)||'이름 없음')}${vInF(i)?`<em>${esc(vInF(i))}</em>`:i.vers.length>1?`<em>${i.vers.length}버전</em>`:''}</b>${i.sub?`<small>${esc(i.sub)}</small>`:''}</span></button>`;
+  const albumH=L=>L.map(i=>`<button class="card" data-open="${esc(i.id)}"><div class="cov" style="${cvar(cardCol(vCF(i)))}${face(vCF(i))?'':paint(cardCol(vCF(i)))}">${coverHtml(vCF(i))}${isFav(i.id)?`<span class="fvst" aria-label="즐겨찾기">${FAVI(1,14)}</span>`:''}</div><span><b>${esc(titleOf(i)||'이름 없음')}</b>${vInF(i)?`<small>${esc(vInF(i))} 버전</small>`:i.sub?`<small>${esc(i.sub)}</small>`:''}</span></button>`).join('');
   const cardH=L=>{const n=innerWidth>=1000?4:2,cols=Array.from({length:n},()=>({h:0,html:''}));L.forEach(i=>{const c=cols.reduce((a,b)=>b.h<a.h?b:a);c.html+=cardHtml(i);c.h+=face(i)?2.2:.9+Math.min(5,(i.sub||'').length/30)*.25});return `<div class="mas">${cols.map(c=>`<div class="mcol">${c.html}</div>`).join('')}</div>`};
   const byName=L=>[...L].sort((a,b)=>(titleOf(a)||'~').localeCompare(titleOf(b)||'~','ko'));
   if(!list.length){if(st.q||fCount()){g.innerHTML='<div class="empty">찾는 내용이 없어요.</div>'}else{g.className='grid v-doc';g.innerHTML=`<div class="empty">아직 ${st.kind==='pair'?'페어가':'캐릭터가'} 없어요.<br>아래 + 로 만들어 보세요.${HLK('page')}</div>`}}
@@ -748,7 +771,7 @@ const HELP={"page": ["캐릭터 · 페어", "<section class=\"hstep\"><span clas
 window.HLK=k=>`<button class="hlk" data-a="help" data-v="${k}">사용법 자세히 ›</button>`;
 function helpSheet(open){const ks=Object.keys(HELP),k0=ks.includes(open)?open:ks[0];sheet(`<h2>사용법</h2><div class="seg hseg" id="hSeg">${ks.map(k=>`<button class="${k===k0?'on':''}" data-h="${k}">${HELP[k][0]}</button>`).join('')}</div><div class="help2">${ks.map(k=>`<div class="hp" data-hp="${k}" ${k===k0?'':'hidden'}>${HELP[k][1]}</div>`).join('')}</div><div class="btns"><button class="btn" data-c="tour">처음 안내 다시 보기</button><button class="btn pri" data-c="no">닫기</button></div>`,e=>{if((e.target.closest('[data-c]')||{}).dataset?.c==='tour'){openTour();return}const h=e.target.closest('[data-h]');if(h){document.querySelectorAll('#hSeg button').forEach(x=>x.classList.toggle('on',x===h));document.querySelectorAll('.help2 .hp').forEach(x=>x.hidden=x.dataset.hp!==h.dataset.h);$('#sheet').scrollTop=0;return}if((e.target.closest('[data-c]')||{}).dataset?.c==='no')closeSheet()})}
 const TOUR=[
- {t:'캐릭터 서랍에 오신 걸 환영해요',v:`<div class="tw3"><div class="tm"><span class="tico"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4.2 3.6-7 8-7s8 2.8 8 7z"/></svg></span><b>캐릭터</b><span>한 사람의<br>설정 페이지</span></div><div class="tm"><span class="tico"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="8.5" cy="8.5" r="3.3"/><circle cx="16" cy="8.5" r="3.3"/><path d="M1.5 19.5c0-3.6 3.1-6 7-6s7 2.4 7 6z"/><path d="M14.2 13.6c.6-.1 1.2-.1 1.8-.1 3.9 0 7 2.4 7 6h-5.6c0-2.3-1.2-4.4-3.2-5.9z"/></svg></span><b>페어</b><span>두 사람의<br>관계 페이지</span></div><div class="tm"><span class="tico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg></span><b>로그</b><span>채팅 로그와<br>시리즈</span></div></div>`,
+ {t:'모노로그에 오신 걸 환영해요',v:`<div class="tw3"><div class="tm"><span class="tico"><svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4.2 3.6-7 8-7s8 2.8 8 7z"/></svg></span><b>캐릭터</b><span>한 사람의<br>설정 페이지</span></div><div class="tm"><span class="tico"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="8.5" cy="8.5" r="3.3"/><circle cx="16" cy="8.5" r="3.3"/><path d="M1.5 19.5c0-3.6 3.1-6 7-6s7 2.4 7 6z"/><path d="M14.2 13.6c.6-.1 1.2-.1 1.8-.1 3.9 0 7 2.4 7 6h-5.6c0-2.3-1.2-4.4-3.2-5.9z"/></svg></span><b>페어</b><span>두 사람의<br>관계 페이지</span></div><div class="tm"><span class="tico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg></span><b>로그</b><span>채팅 로그와<br>시리즈</span></div></div>`,
   p:'AI 채팅의 <b>캐릭터</b>와 <b>페어</b> 설정, 그리고 채팅 <b>로그</b>를 한곳에 정리하는 서랍이에요.',s:'휴대폰은 아래 탭바, PC는 왼쪽 서랍에서 셋을 오가요.'},
  {t:'페이지 채우기',v:`<div class="tm" style="width:230px;padding:12px 14px"><div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:14px">도현</b><span class="tico" style="width:26px;height:26px;border-radius:13px;background:var(--bg);color:var(--ink);border:1px solid var(--line)">PEN</span></div><div style="color:var(--mute);margin:8px 0 6px">글을 쓰거나 <b style="color:var(--ink)">/</b> 로 블록 고르기</div><span class="tch on">프로필</span><span class="tch">관계</span><span class="tch">연표</span><span class="tch">사진</span><div class="tl" style="width:80%;margin-top:10px"></div><div class="tl" style="width:60%"></div></div>`,
   p:'페이지 오른쪽 위 <b>연필 버튼</b>을 누르면 편집이 시작돼요. 글 줄에서 <b>/</b> 를 치면 프로필·관계·연표 같은 블록을 넣을 수 있어요.',s:'편집 중에는 저절로 저장돼요.'},
@@ -765,11 +788,12 @@ function tourShow(i){tourI=Math.max(0,Math.min(i,TOUR.length-1));const T=TOUR[to
 function openTour(){try{localStorage.setItem(KEY+'.tour','1')}catch(e){}closeSheet();$('#drawer').classList.remove('open');tourShow(0);$('#tourOv').hidden=false}
 function maybeTour(){let seen='';try{seen=localStorage.getItem(KEY+'.tour')||''}catch(e){}if(seen)return;setTimeout(()=>{if(pg||$('#veil').classList.contains('open'))return;openTour()},600)}
 function renderDrawer(){const bk=st.kind==='npc'?'pair':st.kind,fc=f=>store.items.filter(i=>(i.kind==='pair'||kindOf(i)==='char')&&itemFolds(i).includes(f.id)).length,all=store.items.filter(i=>i.kind==='pair'||kindOf(i)==='char').length;
-  $('#dpan').innerHTML=`<h2>캐릭터 서랍</h2><button class="dnew" data-a="new"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>새로 만들기</button>
+  $('#dpan').innerHTML=`<h2>모노로그</h2><button class="dnew" data-a="new"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>새로 만들기</button>
   <div class="dseg">${[['char','캐릭터'],['pair','페어'],['log','로그']].map(([k,l])=>`<button class="${bk===k?'on':''}" data-a="kind" data-v="${k}">${l}</button>`).join('')}</div>
+  ${FAVS().length?`<button class="dit dfav ${st.fav?'on':''}" data-a="favv"><span>${FAVI(1,14)}즐겨찾기</span><em>${favList().length||''}</em></button>`:''}
   <div class="dlab dlf">폴더<span><button data-a="newfolder" aria-label="폴더 추가">+</button><button data-a="folders" aria-label="폴더 관리">⋯</button></span></div>
-  <button class="dit ${!st.folder?'on':''}" data-a="folder" data-v="">전체<em>${all||''}</em></button>
-  ${store.folders.map(f=>`<button class="dit ${st.folder===f.id?'on':''}" data-a="folder" data-v="${esc(f.id)}">${esc(f.name)}<em>${fc(f)||''}</em></button>`).join('')}
+  <button class="dit ${!st.folder&&!st.fav?'on':''}" data-a="folder" data-v="">전체<em>${all||''}</em></button>
+  ${store.folders.map(f=>`<button class="dit ${st.folder===f.id&&!st.fav?'on':''}" data-a="folder" data-v="${esc(f.id)}">${esc(f.name)}<em>${fc(f)||''}</em></button>`).join('')}
   <div class="dtool"><div class="dsep"></div>
   <button class="dit" data-a="tpls">템플릿<em>${store.templates.length||''}</em></button>
   <button class="dit" data-a="miniex">발췌기</button>
@@ -802,7 +826,7 @@ function drawPage(keep){
   box.innerHTML=`<div class="pin ${E?'ed':''}">
   <div class="hero ${C.img?'img':''}" style="${cvar(C.color)}${C.img?'':paint(C.color)}">${C.img?`<img class="hbg" src="${esc(C.img)}" alt="" aria-hidden="true"><img class="hfg" src="${esc(C.img)}" alt="">`:''}
     <div class="hbar"><button class="cb" data-a="${E?'done':'close'}" aria-label="${E?'편집 끝내기':'뒤로'}">${IC.back}</button><span class="sp"></span>
-      ${E?`<button class="svst" id="svst" data-a="snap">자동 저장 켜짐</button><button class="pb" data-a="cover">표지</button><button class="pb dk" data-a="done">완료</button>`:`<button class="cb" data-a="edit" aria-label="편집">${IC.pen}</button><button class="cb" data-a="more" aria-label="더 보기">${IC.more}</button>`}</div>
+      ${E?`<button class="svst" id="svst" data-a="snap">자동 저장 켜짐</button><button class="pb" data-a="cover">표지</button><button class="pb dk" data-a="done">완료</button>`:`<button class="cb fav ${isFav(i.id)?'on':''}" data-a="fav" aria-label="${isFav(i.id)?'즐겨찾기 빼기':'즐겨찾기'}" aria-pressed="${isFav(i.id)}">${FAVI(isFav(i.id))}</button><button class="cb" data-a="edit" aria-label="편집">${IC.pen}</button><button class="cb" data-a="more" aria-label="더 보기">${IC.more}</button>`}</div>
     <div class="hcap">
       ${E?`<textarea class="pttl" data-p="i.name" rows="1" placeholder="${isP?'페어 이름 (비우면 두 사람 이름)':'이름'}">${esc(i.name)}</textarea><textarea class="psub" data-p="i.sub" rows="1" placeholder="한 줄 소개">${esc(i.sub)}</textarea>`
         :`<h1 class="pttl">${esc(titleOf(i)||'이름 없음')}</h1>${i.sub?`<p class="psub">${esc(i.sub)}</p>`:''}`}
@@ -985,7 +1009,7 @@ document.addEventListener('touchstart',e=>{mode='';if(innerWidth>=1000||e.touche
 document.addEventListener('touchmove',e=>{if(!mode)return;const t=e.touches[0],dx=t.clientX-sx,dy=Math.abs(t.clientY-sy);if(dy>40&&dy>Math.abs(dx)){mode='';return}
   if(mode==='open'&&dx>50){dr().classList.add('open');mode=''}else if(mode==='close'&&dx<-50){dr().classList.remove('open');mode=''}},{passive:true});}
 $('#tourNext').onclick=()=>{if(tourI<TOUR.length-1)tourShow(tourI+1);else $('#tourOv').hidden=true};$('#tourPrev').onclick=()=>tourShow(tourI-1);$('#tourSkip').onclick=()=>{$('#tourOv').hidden=true};maybeTour();
-window.addEventListener('popstate',()=>{if(window._shSkip){window._shSkip=false;return}if(window._shH){window._shH=false;closeSheet();return}if($('#veil').classList.contains('open')){closeSheet();history.pushState({pg:1},'');return}if(pg)closePage(true);else if(window._fret&&st.folder&&!document.querySelector('#lg.open')){window._fret=null;st.folder='';saveUI();render();scrollTo(0,0)}else if(window._ret&&st.kind==='log'&&!document.querySelector('#lg.open')&&byId(window._ret.id)){const r=window._ret;window._ret=null;st.kind=r.kind;saveUI();render();window._noPush=true;openPage(r.id)}else if(window.LOGS)LOGS.pop()});
+window.addEventListener('popstate',()=>{if(window._shSkip){window._shSkip=false;return}if(window._shH){window._shH=false;closeSheet();return}if($('#veil').classList.contains('open')){closeSheet();history.pushState({pg:1},'');return}if(pg)closePage(true);else if(window._fret&&(st.folder||st.fav)&&!document.querySelector('#lg.open')){window._fret=null;st.folder='';st.fav=false;saveUI();render();scrollTo(0,0)}else if(window._ret&&st.kind==='log'&&!document.querySelector('#lg.open')&&byId(window._ret.id)){const r=window._ret;window._ret=null;st.kind=r.kind;saveUI();render();window._noPush=true;openPage(r.id)}else if(window.LOGS)LOGS.pop()});
 function startEdit(){pg.edit=true;pg.sel=null;pg.snap=JSON.stringify(curI());drawPage(true)}
 function cleanBlock(b){if(b.t==='mu')b.rows.forEach(r=>{if(Array.isArray(r.msgs)){r.msgs=r.msgs.filter(m=>str(m.t).trim());muSync(r)}});
   if(b.rows)b.rows=b.rows.filter(r=>Object.entries(r).some(([k,v])=>(b.t==='prof'||k!=='k')&&k!=='s'&&k!=='c'&&str(v).trim()));return b}
@@ -1319,7 +1343,7 @@ function npcPromote(i){i.npc=false;const rows=i.np.filter(r=>r.k.trim()||r.v.tri
 function startNew(k){const inF=st.folder,go=tp=>{closeSheet();newFrom(k,tp);if(inF&&pg){const i=byId(pg.id);if(i&&!i.folders.includes(inF)){i.folders.push(inF);save();drawPage(true)}}};
   const tps=store.templates.filter(t=>t.kind===k);if(!tps.length){go(null);return}
   sheet(`<h2>무엇으로 시작할까요?</h2><div class="sh-l"><button data-t="">빈 페이지</button>${tps.map(t=>`<button data-t="${esc(t.id)}">${esc(t.name)}<small>템플릿 · ${t.tabs.reduce((a,x)=>a+x.blocks.length,0)}블록</small></button>`).join('')}</div>`,e3=>{const b3=e3.target.closest('[data-t]');if(!b3)return;go(store.templates.find(t=>t.id===b3.dataset.t)||null)})}
-function addTiles(){if(selOn||st.q||!['char','pair','npc'].includes(st.kind))return;if(st.kind==='npc'&&!$('#grid .ncg'))return;const g=$('#grid');if(!g||g.querySelector('.addt'))return;
+function addTiles(){if(selOn||st.fav||st.q||!['char','pair','npc'].includes(st.kind))return;if(st.kind==='npc'&&!$('#grid .ncg'))return;const g=$('#grid');if(!g||g.querySelector('.addt'))return;
   const lab={char:'새 캐릭터',pair:'새 페어',npc:'새 상대'}[st.kind];
   const ncg=[...g.querySelectorAll('.ncg')].pop();if(ncg){ncg.insertAdjacentHTML('beforeend',`<button class="addt addc" data-a="newk"><div class="av"><span>+</span></div><span>${lab}</span></button>`);return}
   const alb=g.classList.contains('v-album')?g:[...g.querySelectorAll('.v-album')].pop();if(alb){alb.insertAdjacentHTML('beforeend',`<button class="addt adda" data-a="newk"><span class="addi">+</span><span class="addl">${lab}</span></button>`);return}
@@ -1436,8 +1460,8 @@ document.addEventListener('click',e=>{
     case 'npcopen':npcSheet(b.dataset.v);break;
     case 'openDrawer':$('#drawer').classList.add('open');break;
     case 'closeDrawer':$('#drawer').classList.remove('open');break;
-    case 'kind':if(selOn)selMode(false);SEL.clear();if(b.dataset.v!=='pair')st.rival='';st.kind=b.dataset.v;saveUI();render();$('#drawer').classList.remove('open');break;
-    case 'folder':if(!b.dataset.v&&window._fret&&st.folder){$('#drawer').classList.remove('open');history.back();break}if(b.dataset.v&&!st.folder&&!window._fret){window._fret=1;history.pushState({fret:1},'')}st.folder=b.dataset.v;if(st.kind==='npc')st.kind='pair';saveUI();render();$('#drawer').classList.remove('open');break;
+    case 'kind':if(st.fav){st.fav=false;if(window._fret){window._fret=null;window._shSkip=true;history.back()}}if(selOn)selMode(false);SEL.clear();if(b.dataset.v!=='pair')st.rival='';st.kind=b.dataset.v;saveUI();render();$('#drawer').classList.remove('open');break;
+    case 'folder':if(st.fav){st.fav=false;if(!b.dataset.v&&window._fret){$('#drawer').classList.remove('open');history.back();break}}if(!b.dataset.v&&window._fret&&st.folder){$('#drawer').classList.remove('open');history.back();break}if(b.dataset.v&&!st.folder&&!window._fret){window._fret=1;history.pushState({fret:1},'')}st.folder=b.dataset.v;if(st.kind==='npc')st.kind='pair';saveUI();render();$('#drawer').classList.remove('open');break;
     case 'folders':foldersManage();break;
     case 'backup':backupSheet();break;
     case 'miniex':$('#drawer').classList.remove('open');loadLogs().then(L=>L.miniEx()).catch(()=>toast('불러오지 못했어요'));break;
@@ -1465,6 +1489,9 @@ document.addEventListener('click',e=>{
       if(k==='sr'){closeSheet();loadLogs().then(L=>L.newSeries()).catch(()=>toast('로그를 불러오지 못했어요'));return}
       startNew(k)});break;
     case 'newk':if(st.kind==='npc'){prompt2('새 상대 이름','',n=>{const it=mkNpc(n);if(st.folder)it.folders.push(st.folder);save();render();npcSheet(it.id,true)})}else startNew(st.kind);break;
+    case 'favv':if(!st.fav){if(!window._fret){window._fret=1;history.pushState({fret:1},'')}st.fav=true;st.folder='';}render();$('#drawer').classList.remove('open');scrollTo(0,0);break;
+    case 'favsr':loadLogs().then(L=>L.openSr(b.dataset.v));break;
+    case 'fav':{const i=curI&&pg?byId(pg.id):null;if(!i)break;const on=togFav(i.id);const bt=b;bt.classList.toggle('on',on);bt.innerHTML=FAVI(on);bt.setAttribute('aria-pressed',on);bt.setAttribute('aria-label',on?'즐겨찾기 빼기':'즐겨찾기');toast(on?'즐겨찾기에 넣었어요':'즐겨찾기에서 뺐어요');break}
     case 'help':$('#drawer').classList.remove('open');helpSheet(b.dataset.v);break;
     case 'tpls':tplManage();break;
     case 'ogrp':st.ogrp=!st.ogrp;saveUI();render();break;
@@ -1594,7 +1621,7 @@ async function unpackJ(j){const need=new Set();j.replace(/"fbimg:([a-z0-9]+)"/g,
   await Promise.all([...need].filter(h=>!cache[h]).map(async h=>{try{const d=await udoc('charimg',h).get();if(d.exists)cache[h]=d.data().d}catch(e){}}));
   return JSON.parse(j,(k,v)=>typeof v==='string'&&v.startsWith('fbimg:')?(cache[v.slice(6)]||''):v)}
 const udoc=(c,id)=>fdb.collection('users').doc(CUR.uid).collection(c).doc(id);
-const metaObj=()=>({folders:store.folders,templates:store.templates});
+const metaObj=()=>({folders:store.folders,templates:store.templates,favs:FAVS()});
 function setSY(st){SY.state=st;if($('#drawer'))renderDrawer()}
 function fbInit(){if(!window.firebase||location.protocol!=='https:')return;try{firebase.initializeApp(FB_CFG);
   if(RECAPTCHA_SITE_KEY&&firebase.appCheck){try{const EP=firebase.appCheck.ReCaptchaEnterpriseProvider;firebase.appCheck().activate(EP?new EP(RECAPTCHA_SITE_KEY):RECAPTCHA_SITE_KEY,true)}catch(e){console.warn('App Check',e)}}
@@ -1638,6 +1665,7 @@ function startSync(u){stopSync();if(SM.uid!==u.uid){SM.uid=u.uid;SM.synced={};SM
       const fids=new Set(loc.folders.map(f=>f.id)),tids=new Set(loc.templates.map(t=>t.id));
       store.folders=[...arr(m.folders).filter(f=>f&&f.name).map(f=>({id:str(f.id),name:str(f.name)})),...loc.folders.filter(f=>!arr(m.folders).some(x=>x.id===f.id)&&!SM.metaHash)];
       store.templates=[...arr(m.templates).map(normTpl).filter(Boolean),...loc.templates.filter(t=>!arr(m.templates).some(x=>x.id===t.id)&&!SM.metaHash)];
+      store.favs=[...new Set([...arr(m.favs).map(str),...(SM.metaHash?[]:loc.favs)])];
       SM.metaAt=v.updated;SM.metaHash=hsh(packJ(metaObj(),{}));saveSM();try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}render();if(SM.metaHash!==hsh(v.j))syncSoon()}catch(e){console.warn(e)}}))}
 function stopSync(){unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];setSY('off')}
 window.addEventListener('online',()=>syncSoon());
@@ -1645,7 +1673,7 @@ window.addEventListener('online',()=>syncSoon());
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=151';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=152';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
