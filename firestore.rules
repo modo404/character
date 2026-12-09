@@ -23,7 +23,7 @@ allow write: if signedIn() && me() == uid;
 }
 match /monoi/{id} {
 allow get: if true;
-allow list: if resource.data.m == 'prof';
+allow list: if resource.data.m == 'prof' || (signedIn() && resource.data.uid == me());
 allow create, update: if signedIn() && request.resource.data.uid == me()
 && id.matches(me() + '_.*') && request.resource.data.m in ['link', 'prof'];
 allow delete: if signedIn() && resource.data.uid == me();

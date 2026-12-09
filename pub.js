@@ -42,6 +42,7 @@ async function run(){if(window.PUB||!CUR||!fdb)return;const p=P();if(!p.h)return
       if(j.length>900000){toast(`‘${t||'제목 없음'}’이 너무 커서 공개하지 못했어요`);continue}
       await upImgs(imgs);let n=0;if(body!=null){n=Math.max(1,Math.ceil(body.length/PART));for(let i=0;i<n;i++)await fdb.collection('monob').doc(CUR.uid+'_'+id+'_'+i).set({uid:CUR.uid,t:body.slice(i*PART,(i+1)*PART)})}
       await fdb.collection('monoi').doc(CUR.uid+'_'+id).set({uid:CUR.uid,id,k,m,j,t:String(t||'').slice(0,200),r19:!!obj.r19,n,upd:Date.now()});SP.h[id]=hh;if(n){SP.n=SP.n||{};SP.n[id]=n}saveSP()}
+    try{const own=await fdb.collection('monoi').where('uid','==',CUR.uid).get();own.forEach(d=>{const v=d.data();if(v.id&&!want.has(v.id)&&!SP.h[v.id]){SP.h[v.id]='x';SP.n=SP.n||{};SP.n[v.id]=+v.n||0}})}catch(e){console.warn(e)}
     for(const id of Object.keys(SP.h)){if(id==='~prof'||want.has(id))continue;await fdb.collection('monoi').doc(CUR.uid+'_'+id).delete().catch(()=>{});for(let i=0;i<(SP.n&&SP.n[id]||0);i++)await fdb.collection('monob').doc(CUR.uid+'_'+id+'_'+i).delete().catch(()=>{});delete SP.h[id];if(SP.n)delete SP.n[id];saveSP()}
     const prof={h:p.h,name:p.name||'',intro:p.intro||'',on:!!p.on,banner:p.banner||'',deco:p.deco,favs:FAVS().filter(id=>want.has(id))},imgs={},pj=packJ(prof,imgs),ph=hsh(pj);
     if(SP.h['~prof']!==ph){await upImgs(imgs);await fdb.collection('monou').doc(CUR.uid).set({uid:CUR.uid,h:p.h,j:pj,upd:Date.now()});SP.h['~prof']=ph;saveSP()}}
