@@ -577,7 +577,7 @@ const FB_CFG={apiKey:"AIzaSyBR2Klwn3RqiDrw2LT4GL8VsC_bwAn6ozc",authDomain:"monol
 /* OOC 서랍 프로젝트: 예전 저장소에서 옮겨 오기 · 나중에 OOC 연결용 */
 const OOC_CFG={apiKey:"AIzaSyCb_P-o_JbACqjSgNWc7v1vgHazQcynTXU",authDomain:"oocshelf.firebaseapp.com",projectId:"oocshelf",storageBucket:"oocshelf.firebasestorage.app",messagingSenderId:"160755037311",appId:"1:160755037311:web:ebb9ae3e0cdda3f030bb4a"};
 const OOC_RECAPTCHA="6LesXDcuAAAAAJqwwjOjfuejb-bbxGHT3StizF93";
-/* 봇 막기(App Check, reCAPTCHA v3 사이트 키) */
+/* 봇 막기(App Check, reCAPTCHA Enterprise / Fraud Defense 키) */
 const RECAPTCHA_SITE_KEY="6LfSDEMuAAAAAB6WG-FUQ0G6Kl2SwXjzU_5cbVix";
 </script>
 <script>
@@ -1645,7 +1645,7 @@ const udoc=(c,id)=>fdb.collection('users').doc(CUR.uid).collection(c).doc(id);
 const metaObj=()=>({folders:store.folders,templates:store.templates,favs:FAVS(),pub:store.pub||{}});
 function setSY(st){SY.state=st;if($('#drawer'))renderDrawer()}
 function fbInit(){if(!window.firebase||location.protocol!=='https:')return;try{firebase.initializeApp(FB_CFG);
-  if(RECAPTCHA_SITE_KEY&&firebase.appCheck){try{firebase.appCheck().activate(new firebase.appCheck.ReCaptchaV3Provider(RECAPTCHA_SITE_KEY),true)}catch(e){console.warn('App Check',e)}}
+  if(RECAPTCHA_SITE_KEY&&firebase.appCheck){try{firebase.appCheck().activate(new firebase.appCheck.ReCaptchaEnterpriseProvider(RECAPTCHA_SITE_KEY),true)}catch(e){console.warn('App Check',e)}}
   fdb=firebase.firestore();FB=1;
   firebase.auth().onAuthStateChanged(u=>{if(window.PUB)return;CUR=u;if(u)startSync(u);else stopSync();renderDrawer();if(window.LOGS)LOGS.auth(u)});
   firebase.auth().getRedirectResult().catch(authErr)}catch(e){console.warn(e);FB=null}}
