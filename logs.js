@@ -695,11 +695,11 @@ function qOff(root,node,off){const r=document.createRange();r.selectNodeContents
 function paintQP(m){const box=$('#lgbody');if(!box||!m)return;m.quotes.forEach(q=>{if(q.k<0)return;const full=q.s==null;for(let k=q.k;k<q.k+(q.n||1);k++){const ln=box.querySelector(`.ln[data-k="${k}"]`),root=qRoot(ln);if(!root)continue;
   const L=root.textContent.length,a=!full&&k===q.k?Math.min(q.s,L):0,z=!full&&k===q.k+(q.n||1)-1?Math.min(q.e,L):L;if(z<=a)continue;
   const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),parts=[];let pos=0,t;while((t=w.nextNode())){const n=t.nodeValue.length,s0=Math.max(a,pos),e0=Math.min(z,pos+n);if(e0>s0)parts.push([t,s0-pos,e0-pos]);pos+=n}
-  parts.forEach(([t,x,y])=>{const r=document.createRange();r.setStart(t,x);r.setEnd(t,y);const sp=document.createElement('span');sp.className='qp'+(q.y?' qy-'+q.y:'');if(q.c)sp.style.setProperty('--ulc',ulBg(q.c));try{r.surroundContents(sp)}catch(e){}})}})}
+  parts.forEach(([t,x,y])=>{const r=document.createRange();r.setStart(t,x);r.setEnd(t,y);const sp=document.createElement('span');sp.className='qp'+(q.y?' qy-'+q.y:'');sp.dataset.q=q.id;if(q.c)sp.style.setProperty('--ulc',ulBg(q.c));try{r.surroundContents(sp)}catch(e){}})}})}
 let nsT=0;
 document.addEventListener('selectionchange',()=>{const sel=getSelection();clearTimeout(nsT);
   const ok=exReady()&&!V.ex&&sel&&!sel.isCollapsed&&sel.rangeCount&&$('#lgbody')&&$('#lgbody').contains(sel.getRangeAt(0).commonAncestorContainer);
-  if(!ok){if(V&&V.ns)nsT=setTimeout(()=>{const s2=getSelection();if(V&&V.ns&&(!s2||s2.isCollapsed)){V.ns=null;markSel()}},450);return}
+  if(!ok){if(V&&V.ns&&!V.ns.tap)nsT=setTimeout(()=>{const s2=getSelection();if(V&&V.ns&&!V.ns.tap&&(!s2||s2.isCollapsed)){V.ns=null;markSel()}},450);return}
   const rg=sel.getRangeAt(0),lns=[...document.querySelectorAll('#lgbody .ln')].filter(el=>rg.intersectsNode(el));if(!lns.length)return;
   const ks=lns.map(el=>+el.dataset.k),r0=qRoot(lns[0]),r1=qRoot(lns[lns.length-1]);
   let s0=r0&&r0.contains(rg.startContainer)?qOff(r0,rg.startContainer,rg.startOffset):0,e0=r1&&r1.contains(rg.endContainer)?qOff(r1,rg.endContainer,rg.endOffset):(r1?r1.textContent.length:0);
@@ -1066,6 +1066,9 @@ function onClick(e){
   if(!b&&Date.now()-(window._lgDrag||0)<450)return;
   if(!b){if(V&&V.kind!=='s'&&!V.edit&&e.target.closest('#lg')&&!e.target.closest('button,a,input,textarea,select')){const ln=e.target.closest('.ln');
       if(V.ex){if(ln)exTap(+ln.dataset.k);return}
+      if(V.ns&&V.ns.tap&&!e.target.closest('#lgbody .qp[data-q]')){V.ns=null;V.sel=-1;markSel();return}
+      {const qp=e.target.closest('#lgbody .qp[data-q]');if(qp&&!(window.getSelection&&String(getSelection()).length)){const m0=byLog(V.id),q=m0&&m0.quotes.find(x=>x.id===qp.dataset.q);if(q){const ks=Array.from({length:q.n||1},(_,i)=>q.k+i);
+        if(q.s!=null){V.ns={ks,s:q.s,e:q.e,t:q.t,tap:1};V.ss=new Set(ks);V.sel=ks[ks.length-1];V.sa=ks[0]}else{V.ns=null;V.ss=new Set(ks);V.sel=ks[ks.length-1];V.sa=ks[0]}markSel();return}}}
       if(ln&&window.getSelection&&String(getSelection()).length)return; // 글자를 고르는 중이면 그대로
       if(!ln){V.sel=-1;markSel();return}const k=+ln.dataset.k;
       if(V.sel<0||!V.ss){V.ss=new Set([k]);V.sel=k;V.sa=k}else{V.ss=rangeTap(V.ss,k,V.sa);V.sel=V.ss.size?k:-1}
