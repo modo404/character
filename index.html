@@ -1037,11 +1037,11 @@ function finishEdit(silent){const i=curI();if(!i)return;
 
 /* ---------- 시트 ---------- */
 let ANC=null;document.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-a=more],[data-la=more],[data-la=qex]');ANC=b?{el:b,t:Date.now()}:null},true);
-function sheet(html,onClick){const sh=$('#sheet'),vl=$('#veil'),AOK=ANC&&Date.now()-ANC.t<1500&&document.body.contains(ANC.el),AR=AOK?ANC.el.getBoundingClientRect():null,AIN=AOK&&!!ANC.el.closest('#lg');sh.innerHTML=html;sh.classList.remove('pop');vl.classList.remove('popm');sh.style.top=sh.style.left='';
+function sheet(html,onClick){const sh=$('#sheet'),vl=$('#veil'),AOK=ANC&&Date.now()-ANC.t<1500&&(ANC.pt||document.body.contains(ANC.el)),AR=AOK?(ANC.pt?{left:ANC.pt.x,right:ANC.pt.x,top:ANC.pt.y,bottom:ANC.pt.y}:ANC.el.getBoundingClientRect()):null,AIN=AOK&&!ANC.pt&&!!ANC.el.closest('#lg'),APT=AOK&&ANC.pt;sh.innerHTML=html;sh.classList.remove('pop');vl.classList.remove('popm');sh.style.top=sh.style.left='';
   const pop=AOK&&(matchMedia('(min-width:700px) and (pointer:fine)').matches||AIN)&&/class="sh-l[ "]/.test(html)&&!/<input|<textarea/.test(html);
   vl.classList.add('open');sh.onclick=onClick||null;
   if(pop){const r=AR;sh.classList.add('pop');vl.classList.add('popm');const w=sh.offsetWidth,h=sh.offsetHeight;
-    let x=Math.min(window.innerWidth-w-8,Math.max(8,(r.left+r.right)/2<window.innerWidth/2?r.left:r.right-w)),y=r.bottom+6;if(y+h>window.innerHeight-8)y=Math.max(8,r.top-h-6);sh.style.left=x+'px';sh.style.top=y+'px'}
+    let x=Math.min(window.innerWidth-w-8,Math.max(8,APT?r.left:(r.left+r.right)/2<window.innerWidth/2?r.left:r.right-w)),y=r.bottom+(APT?2:6);if(y+h>window.innerHeight-8)y=Math.max(8,r.top-h-(APT?2:6));sh.style.left=x+'px';sh.style.top=y+'px'}
   ANC=null;const f=sh.querySelector('[autofocus]');f&&setTimeout(()=>f.focus(),60)}
 function closeSheet(){if(window._shH){window._shH=false;window._shSkip=true;history.back()}subClose();$('#veil').classList.remove('open','popm');$('#sheet').classList.remove('pop')}
 $('#veil').addEventListener('click',e=>{if(e.target.id==='veil')closeSheet()});
@@ -1147,11 +1147,13 @@ function moreSheet(){const i=curI();
     else if(c==='dup'){const x=JSON.parse(JSON.stringify(i));x.id=uid();x.name=(i.name||'')+' 복사본';x.created=x.updated=Date.now();store.items.push(x);save();closeSheet();pg.id=x.id;pg.ver=0;pg.tab=0;drawPage();toast('복제했어요')}
     else if(c==='del'){closeSheet();ask(`‘${esc(titleOf(i)||'이름 없음')}’을 지울까요?`,'지우기',()=>{store.items=store.items.filter(x=>x!==i);store.items.forEach(o=>{o.members.forEach(m=>{if(m.ref===i.id){m.ref='';m.name=i.name}});o.vers.forEach(v=>v.tabs.forEach(t=>t.blocks.forEach(b=>{if(b.t==='rel')b.rows.forEach(r=>{if(r.ref===i.id){r.ref='';r.name=r.name.trim()||i.name}})})))});save(true);pg.edit=false;closePage();toast('지웠어요')},'되돌릴 수 없어요.')}
   })}
+function folderMenu(fo,back){
+  sheet(`<h2>${esc(fo.name)}</h2><div class="sh-l"><button data-c="ren">이름 바꾸기</button><button data-c="del" class="warn">폴더 지우기</button></div>`,e2=>{const c=(e2.target.closest('[data-c]')||{}).dataset?.c;
+    if(c==='ren')prompt2('폴더 이름',fo.name,n=>{fo.name=n;save();render();back&&back()});
+    if(c==='del'){closeSheet();ask(`‘${esc(fo.name)}’ 폴더를 지울까요?`,'지우기',()=>{store.folders=store.folders.filter(x=>x!==fo);store.items.forEach(i=>i.folders=i.folders.filter(x=>x!==fo.id));if(st.folder===fo.id)st.folder='';save();render();toast('지웠어요');back&&back()},'안에 있던 캐릭터·페어는 지워지지 않아요.')}})}
 function foldersManage(){
   sheet(`<h2>폴더 관리</h2><div class="sh-l">${store.folders.map(f=>`<button data-f="${esc(f.id)}">${esc(f.name)}<small>바꾸기 · 지우기</small></button>`).join('')||'<p class="hint">아직 폴더가 없어요.</p>'}</div><div class="btns"><button class="btn" data-c="new">+ 새 폴더</button><button class="btn pri" data-c="no">닫기</button></div>`,e=>{
-    const f=e.target.closest('[data-f]');if(f){const fo=store.folders.find(x=>x.id===f.dataset.f);sheet(`<h2>${esc(fo.name)}</h2><div class="sh-l"><button data-c="ren">이름 바꾸기</button><button data-c="del" class="warn">폴더 지우기</button></div>`,e2=>{const c=(e2.target.closest('[data-c]')||{}).dataset?.c;
-      if(c==='ren')prompt2('폴더 이름',fo.name,n=>{fo.name=n;save();render();foldersManage()});
-      if(c==='del'){store.folders=store.folders.filter(x=>x!==fo);store.items.forEach(i=>i.folders=i.folders.filter(x=>x!==fo.id));if(st.folder===fo.id)st.folder='';save();render();foldersManage()}});return}
+    const f=e.target.closest('[data-f]');if(f){const fo=store.folders.find(x=>x.id===f.dataset.f);folderMenu(fo,foldersManage);return}
     const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no')closeSheet();if(c==='new')prompt2('새 폴더 이름','',n=>{store.folders.push({id:uid(),name:n});save();render();foldersManage()})})}
 
 /* ---------- 공유·백업 ---------- */
@@ -1401,7 +1403,8 @@ document.addEventListener('pointerdown',e=>{const el=e.target.closest(LPSEL);if(
 document.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>9){clearTimeout(lp.t);lp=null}});
 ['pointerup','pointercancel','scroll'].forEach(t=>document.addEventListener(t,()=>{if(lp){clearTimeout(lp.t);lp=null}},true));
 document.addEventListener('click',e=>{if(lpFired&&e.target.closest(LPSEL)){lpFired=false;e.stopPropagation();e.preventDefault()}},true);
-document.addEventListener('contextmenu',e=>{const el=e.target.closest(LPSEL);if(!el)return;e.preventDefault();if(lpFired||selOn)return;itemMenu(el)});
+document.addEventListener('contextmenu',e=>{const fd=e.target.closest('.dit[data-a=folder]');if(fd&&fd.dataset.v){const fo=store.folders.find(x=>x.id===fd.dataset.v);if(fo){e.preventDefault();ANC={pt:{x:e.clientX,y:e.clientY},t:Date.now()};folderMenu(fo)}return}
+  const el=e.target.closest(LPSEL);if(!el)return;e.preventDefault();if(lpFired||selOn)return;ANC={pt:{x:e.clientX,y:e.clientY},t:Date.now()};itemMenu(el)});
 
 /* ---------- 끌어서 옮기기 ---------- */
 function dragStart(e,grip){const el=grip.closest('.blk'),box=$('#blocks');e.preventDefault();el.classList.add('drag');
@@ -1751,7 +1754,7 @@ function logsRender(){if(window.LOGS){LOGS.render();return}
   loadLogs().then(()=>{if(st.kind==='log')LOGS.render()}).catch(()=>{if(st.kind==='log')g.innerHTML='<div class="empty">로그를 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.</div>'})}
 
 load();applyHide();render();fbInit();
-{const s=document.createElement('script');s.src='pub.js?v=16';document.head.appendChild(s)}
+{const s=document.createElement('script');s.src='pub.js?v=17';document.head.appendChild(s)}
 {const s=document.createElement('script');s.src='coach.js?v=2';document.head.appendChild(s)}
 if(!window.PUB)setTimeout(()=>{(window.requestIdleCallback||(f=>f()))(()=>loadLogs().catch(()=>{}))},1500);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
