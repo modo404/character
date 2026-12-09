@@ -128,5 +128,35 @@ service cloud.firestore {
         && request.resource.data.n is map;
     }
 
+    // ===== 모노로그 서재 공개본 (누구나 읽기, 주인만 쓰기) =====
+    match /monoh/{h} {
+      allow get: if true;
+      allow create: if signedIn() && request.resource.data.uid == me()
+        && h.matches('^[a-z0-9_]{3,20}$') && request.resource.data.keys().hasOnly(['uid']);
+      allow update: if signedIn() && resource.data.uid == me() && request.resource.data.uid == me();
+      allow delete: if signedIn() && resource.data.uid == me();
+    }
+    match /monou/{uid} {
+      allow get: if true;
+      allow write: if signedIn() && me() == uid;
+    }
+    match /monoi/{id} {
+      allow get: if true;
+      allow list: if resource.data.m == 'prof';
+      allow create, update: if signedIn() && request.resource.data.uid == me()
+        && id.matches(me() + '_.*') && request.resource.data.m in ['link', 'prof'];
+      allow delete: if signedIn() && resource.data.uid == me();
+    }
+    match /monoimg/{h} {
+      allow get: if true;
+      allow create: if signedIn() && request.resource.data.uid == me();
+      allow update, delete: if signedIn() && resource.data.uid == me();
+    }
+    match /monob/{id} {
+      allow get: if true;
+      allow create, update: if signedIn() && request.resource.data.uid == me() && id.matches(me() + '_.*');
+      allow delete: if signedIn() && resource.data.uid == me();
+    }
+
   }
 }

@@ -2,6 +2,9 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<script>/* 서재 보기(?u=주소)일 땐 이 기기의 내 데이터를 읽지도 쓰지도 않음 */
+window.PUBQ=(()=>{try{const q=new URLSearchParams(location.search),u=(q.get('u')||'').trim().toLowerCase();return u?{u,i:q.get('i')||''}:null}catch(e){return null}})();
+if(window.PUBQ){window.PUB=1;const g=Storage.prototype.getItem,s=Storage.prototype.setItem;Storage.prototype.getItem=function(k){k=String(k);if(k.startsWith('characterDrawer'))return k.endsWith('.tour')?'1':null;return g.call(this,k)};Storage.prototype.setItem=function(k,v){if(String(k).startsWith('characterDrawer'))return;return s.call(this,k,v)}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>모노로그</title>
 <link rel="manifest" href="manifest.webmanifest?v=3">
@@ -622,7 +625,7 @@ const BT={
 };
 const ALIAS={pl:'플레이리스트 음악 노래 유튜브 테마곡 곡',text:'글 텍스트 문단',h:'소제목 제목 헤딩',tog:'접는 제목 토글 접기',vo:'인용 대사 말 따옴',prof:'프로필 표 정보',rel:'관계 인물 관계도',tl:'연표 연대 시기',gal:'사진 이미지 갤러리',mu:'서로 쌍방',hr:'구분선 선 줄'};
 const mkBlock=t=>({id:uid(),t,...BT[t].mk()});
-let store={folders:[],items:[],templates:[],favs:[]};
+let store={folders:[],items:[],templates:[],favs:[],pub:{}};
 const FAVS=()=>Array.isArray(store.favs)?store.favs:(store.favs=[]),isFav=id=>FAVS().includes(id);
 function togFav(id){const f=FAVS(),k=f.indexOf(id);if(k<0)f.unshift(id);else f.splice(k,1);save(true);renderDrawer();return k<0}
 window.isFav=isFav;window.togFav=togFav;
@@ -640,10 +643,10 @@ function stripBlock(b){const x=JSON.parse(JSON.stringify(b));x.id=uid();
   if(x.t==='rel')x.rows=[{ref:'',name:'',d:'',b:'',c:''}];if(x.t==='tl')x.rows=[{w:'',t:'',b:''}];if(x.t==='gal')x.imgs=[];return x}
 function tplFrom(V,name,keep){return {id:uid(),name,kind:curI().kind,tabs:V.tabs.map(t=>({id:uid(),name:t.name,blocks:t.blocks.map(b=>keep?{...JSON.parse(JSON.stringify(b)),id:uid()}:stripBlock(b))}))}}
 function tplApply(it,tp){it.vers[0].tabs=JSON.parse(JSON.stringify(tp.tabs)).map(t=>({...t,id:uid(),blocks:t.blocks.map(b=>({...b,id:uid()}))}))}
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){store={folders:arr(d.folders).filter(f=>f&&f.name).map(f=>({id:str(f.id)||uid(),name:str(f.name)})),items:arr(d.items).map(normItem),templates:arr(d.templates).map(normTpl).filter(Boolean),favs:[...new Set(arr(d.favs).map(str).filter(Boolean))]}}}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){store={folders:arr(d.folders).filter(f=>f&&f.name).map(f=>({id:str(f.id)||uid(),name:str(f.name)})),items:arr(d.items).map(normItem),templates:arr(d.templates).map(normTpl).filter(Boolean),favs:[...new Set(arr(d.favs).map(str).filter(Boolean))],pub:d.pub&&typeof d.pub==='object'?d.pub:{}}}}catch(e){}}
 let saveT=0;
 function svst(t){const e=document.getElementById('svst');if(e)e.textContent=t}
-function save(now){clearTimeout(saveT);svst('저장 중…');const run=()=>{saveT=0;try{localStorage.setItem(KEY,JSON.stringify(store));syncSoon();const d=new Date();svst('자동 저장됨 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'))}catch(e){svst('저장 못 함');toast('저장 공간이 꽉 찼어요. 사진을 줄여 주세요')}};if(now)run();else saveT=setTimeout(run,300)}
+function save(now){clearTimeout(saveT);svst('저장 중…');const run=()=>{saveT=0;try{localStorage.setItem(KEY,JSON.stringify(store));syncSoon();window.PUBX&&PUBX.soon();const d=new Date();svst('자동 저장됨 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'))}catch(e){svst('저장 못 함');toast('저장 공간이 꽉 찼어요. 사진을 줄여 주세요')}};if(now)run();else saveT=setTimeout(run,300)}
 const flush=()=>{if(saveT){save(true);saveT=0}};window.addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 const byId=id=>store.items.find(x=>x.id===id);
 const chars=()=>store.items.filter(x=>x.kind==='char');
@@ -797,6 +800,7 @@ function renderDrawer(){const bk=st.kind==='npc'?'pair':st.kind,fc=f=>store.item
   <div class="dtool"><div class="dsep"></div>
   <button class="dit" data-a="tpls">템플릿<em>${store.templates.length||''}</em></button>
   <button class="dit" data-a="miniex">발췌기</button>
+  <button class="dit" data-a="mylib">내 서재</button>
   <button class="dit" data-a="backup">공유 · 백업</button>
   <button class="dit" data-a="help">사용법</button></div>
   <button class="dit acct" data-a="acct">${CUR?`<span class="adot ${SY.state}"></span><span class="aname">${esc(CUR.email||'로그인됨')}</span>`:'구글로 로그인'}<em>${CUR?({ok:'동기화됨',busy:'동기화 중',err:'오류',off:''})[SY.state]||'':'동기화'}</em></button>`}
@@ -1122,9 +1126,10 @@ function folderSheet(){const i=curI();
     const f=e.target.closest('[data-f]');if(f){const id=f.dataset.f;i.folders=f.checked?[...new Set([...i.folders,id])]:i.folders.filter(x=>x!==id);save();return}
     const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no'){closeSheet();drawPage(true)}if(c==='new')prompt2('새 폴더 이름','',n=>{const nf={id:uid(),name:n};store.folders.push(nf);i.folders.push(nf.id);save();folderSheet()})})}
 function moreSheet(){const i=curI();
-  sheet(`<h2>${esc(titleOf(i)||'이름 없음')}</h2><div class="sh-l"><button data-c="tpl">템플릿으로 저장</button><button data-c="share">공유 코드 만들기</button><button data-c="dup">복제</button><button data-c="del" class="warn">삭제</button></div>`,async e=>{
+  sheet(`<h2>${esc(titleOf(i)||'이름 없음')}</h2><div class="sh-l"><button data-c="link">링크로 공유<small>나만 보기 · 링크 · 서재 공개</small></button><button data-c="tpl">템플릿으로 저장</button><button data-c="share">공유 코드 만들기</button><button data-c="dup">복제</button><button data-c="del" class="warn">삭제</button></div>`,async e=>{
     const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;
     if(c==='edit'){closeSheet();startEdit();return}
+    if(c==='link'){closeSheet();window.PUBX&&PUBX.share(i.id);return}
     if(c==='fold')folderSheet();
     if(c==='org'){orgSheet(i);return}
     else if(c==='tpl')tplSave();
@@ -1490,6 +1495,7 @@ document.addEventListener('click',e=>{
       startNew(k)});break;
     case 'newk':if(st.kind==='npc'){prompt2('새 상대 이름','',n=>{const it=mkNpc(n);if(st.folder)it.folders.push(st.folder);save();render();npcSheet(it.id,true)})}else startNew(st.kind);break;
     case 'favv':if(!st.fav){if(!window._fret){window._fret=1;history.pushState({fret:1},'')}st.fav=true;st.folder='';}render();$('#drawer').classList.remove('open');scrollTo(0,0);break;
+    case 'mylib':$('#drawer').classList.remove('open');window.PUBX&&PUBX.prof();break;
     case 'favsr':loadLogs().then(L=>L.openSr(b.dataset.v));break;
     case 'fav':{const i=curI&&pg?byId(pg.id):null;if(!i)break;const on=togFav(i.id);const bt=b;bt.classList.toggle('on',on);bt.innerHTML=FAVI(on);bt.setAttribute('aria-pressed',on);bt.setAttribute('aria-label',on?'즐겨찾기 빼기':'즐겨찾기');toast(on?'즐겨찾기에 넣었어요':'즐겨찾기에서 뺐어요');break}
     case 'help':$('#drawer').classList.remove('open');helpSheet(b.dataset.v);break;
@@ -1621,12 +1627,12 @@ async function unpackJ(j){const need=new Set();j.replace(/"fbimg:([a-z0-9]+)"/g,
   await Promise.all([...need].filter(h=>!cache[h]).map(async h=>{try{const d=await udoc('charimg',h).get();if(d.exists)cache[h]=d.data().d}catch(e){}}));
   return JSON.parse(j,(k,v)=>typeof v==='string'&&v.startsWith('fbimg:')?(cache[v.slice(6)]||''):v)}
 const udoc=(c,id)=>fdb.collection('users').doc(CUR.uid).collection(c).doc(id);
-const metaObj=()=>({folders:store.folders,templates:store.templates,favs:FAVS()});
+const metaObj=()=>({folders:store.folders,templates:store.templates,favs:FAVS(),pub:store.pub||{}});
 function setSY(st){SY.state=st;if($('#drawer'))renderDrawer()}
 function fbInit(){if(!window.firebase||location.protocol!=='https:')return;try{firebase.initializeApp(FB_CFG);
   if(RECAPTCHA_SITE_KEY&&firebase.appCheck){try{const EP=firebase.appCheck.ReCaptchaEnterpriseProvider;firebase.appCheck().activate(EP?new EP(RECAPTCHA_SITE_KEY):RECAPTCHA_SITE_KEY,true)}catch(e){console.warn('App Check',e)}}
   fdb=firebase.firestore();FB=1;
-  firebase.auth().onAuthStateChanged(u=>{CUR=u;if(u)startSync(u);else stopSync();renderDrawer();if(window.LOGS)LOGS.auth(u)});
+  firebase.auth().onAuthStateChanged(u=>{if(window.PUB)return;CUR=u;if(u)startSync(u);else stopSync();renderDrawer();if(window.LOGS)LOGS.auth(u)});
   firebase.auth().getRedirectResult().catch(authErr)}catch(e){console.warn(e);FB=null}}
 async function login(){if(!FB){toast(location.protocol==='https:'?'로그인 기능을 불러오지 못했어요':'로그인은 GitHub Pages 주소에서 돼요');return}const p=new firebase.auth.GoogleAuthProvider();
   try{await firebase.auth().signInWithPopup(p)}catch(e){const c=e&&e.code;if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'||c==='auth/cancelled-popup-request'){try{await firebase.auth().signInWithRedirect(p)}catch(e2){authErr(e2)}return}authErr(e)}}
@@ -1645,7 +1651,7 @@ async function syncNow(loud){if(!CUR||!fdb)return;if(syncBusy){syncAgain=true;re
     const live=new Set(store.items.map(i=>i.id));
     for(const id of Object.keys(SM.synced)){if(!live.has(id)){const now=Date.now();await udoc('chars',id).set({j:'',updated:now,deleted:true});delete SM.synced[id]}}
     if(mh!==SM.metaHash){const now=Date.now();await udoc('charmeta','main').set({j:mj,updated:now});SM.metaHash=mh;SM.metaAt=now}
-    saveSM();setSY('ok');if(loud)toast('동기화했어요')}
+    saveSM();setSY('ok');if(loud)toast('동기화했어요');window.PUBX&&PUBX.soon()}
   catch(e){console.warn(e);setSY('err');if(loud||e.code==='permission-denied')toast(e.code==='permission-denied'?'계정 저장소 권한이 아직 없어요 (Firestore 규칙 확인)':'동기화하지 못했어요')}
   syncBusy=false;if(syncAgain){syncAgain=false;syncSoon()}}
 async function applyRemote(id,d){const loc=byId(id);
@@ -1665,7 +1671,7 @@ function startSync(u){stopSync();if(SM.uid!==u.uid){SM.uid=u.uid;SM.synced={};SM
       const fids=new Set(loc.folders.map(f=>f.id)),tids=new Set(loc.templates.map(t=>t.id));
       store.folders=[...arr(m.folders).filter(f=>f&&f.name).map(f=>({id:str(f.id),name:str(f.name)})),...loc.folders.filter(f=>!arr(m.folders).some(x=>x.id===f.id)&&!SM.metaHash)];
       store.templates=[...arr(m.templates).map(normTpl).filter(Boolean),...loc.templates.filter(t=>!arr(m.templates).some(x=>x.id===t.id)&&!SM.metaHash)];
-      store.favs=[...new Set([...arr(m.favs).map(str),...(SM.metaHash?[]:loc.favs)])];
+      store.favs=[...new Set([...arr(m.favs).map(str),...(SM.metaHash?[]:loc.favs)])];store.pub=m.pub&&typeof m.pub==='object'&&Object.keys(m.pub).length?m.pub:loc.pub;
       SM.metaAt=v.updated;SM.metaHash=hsh(packJ(metaObj(),{}));saveSM();try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}render();if(SM.metaHash!==hsh(v.j))syncSoon()}catch(e){console.warn(e)}}))}
 function stopSync(){unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];setSY('off')}
 window.addEventListener('online',()=>syncSoon());
@@ -1673,14 +1679,15 @@ window.addEventListener('online',()=>syncSoon());
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=152';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=153';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
   loadLogs().then(()=>{if(st.kind==='log')LOGS.render()}).catch(()=>{if(st.kind==='log')g.innerHTML='<div class="empty">로그를 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.</div>'})}
 
 load();applyHide();render();fbInit();
-setTimeout(()=>{(window.requestIdleCallback||(f=>f()))(()=>loadLogs().catch(()=>{}))},1500);
+{const s=document.createElement('script');s.src='pub.js?v=1';document.head.appendChild(s)}
+if(!window.PUB)setTimeout(()=>{(window.requestIdleCallback||(f=>f()))(()=>loadLogs().catch(()=>{}))},1500);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>

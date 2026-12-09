@@ -95,7 +95,7 @@ const GKEY=KEY+'.logs.alias';let GA={id:'cfg_alias',map:{},updated:0};try{Object
 const saveGA=()=>{try{localStorage.setItem(GKEY,JSON.stringify(GA))}catch(e){}};
 function touchGA(){GA.updated=Date.now();S.dirty.cfg_alias=1;saveGA();saveS();syncSoon()}
 const dispName=(m,w)=>(m&&m.alias&&m.alias[w])||GA.map[w]||w;
-function touch(m){m.updated=Date.now();S.dirty[m.id]=1;saveL();saveS();syncSoon()}
+function touch(m){if(window.PUB)return;m.updated=Date.now();S.dirty[m.id]=1;saveL();saveS();syncSoon();window.PUBX&&PUBX.soon()}
 /* 시리즈: 로그를 직접 묶은 책. 로그 하나가 여러 시리즈에 들어갈 수 있어요.
    Firestore에서는 같은 logs 모음에 id가 's_'로 시작하는 문서로 저장해요 (규칙을 더 고칠 필요 없음). */
 const SKEY=KEY+'.series',isSr=id=>str(id).startsWith('s_');
@@ -106,7 +106,7 @@ function normSr(x){x=x||{};return {id:isSr(x.id)?str(x.id):'s_'+uid(),title:str(
 let SR=[];try{SR=arr(JSON.parse(localStorage.getItem(SKEY)||'[]')).map(normSr)}catch(e){}
 const saveSR=()=>{try{localStorage.setItem(SKEY,JSON.stringify(SR))}catch(e){toast('저장 공간이 꽉 찼어요')}};
 const bySr=id=>SR.find(x=>x.id===id);
-function touchSr(x){x.updated=Date.now();S.dirty[x.id]=1;saveSR();saveS();syncSoon()}
+function touchSr(x){if(window.PUB)return;x.updated=Date.now();S.dirty[x.id]=1;saveSR();saveS();syncSoon();window.PUBX&&PUBX.soon()}
 const srCol=x=>x.color||SPAL[[...x.id].reduce((a,c)=>a+c.charCodeAt(0),0)%SPAL.length];
 const srKind=x=>x.kind==='main'?'본편':x.kind==='side'?'외전':x.kind==='custom'?(x.kindTx||''):'';
 const KORD={main:0,side:1,custom:2};
@@ -125,7 +125,8 @@ const idb=(()=>{let p=null;
     del:k=>{MEM.delete(k);return run('readwrite',s=>s.delete(k)).catch(()=>{})}}})();
 async function localBody(id){const r=await idb.get(id);return r?str(r.t):null}
 // null = 이 기기에도 없고 받아 올 수도 없음
-async function getBody(m){const r=await idb.get(m.id);if(r&&(!m.bupd||r.upd>=m.bupd))return str(r.t);
+async function getBody(m){if(window.PUB){if(MEM.has(m.id))return MEM.get(m.id).t;try{const ds=await Promise.all(Array.from({length:m.parts||1},(_,n)=>fdb.collection('monob').doc(PUBUID+'_'+m.id+'_'+n).get()));const t=ds.map(d=>d.exists?str(d.data().t):'').join('');MEM.set(m.id,{t,upd:Date.now()});return t}catch(e){console.warn(e);return null}}
+  const r=await idb.get(m.id);if(r&&(!m.bupd||r.upd>=m.bupd))return str(r.t);
   if(CUR&&fdb&&m.parts){try{const ds=await Promise.all(Array.from({length:m.parts},(_,n)=>udoc('logbody',m.id+'~'+n).get()));
       if(ds.every(d=>d.exists)){const t=ds.map(d=>str(d.data().t)).join('');idb.set(m.id,{t,upd:m.bupd});if(m.pre===undefined){m.pre=mkPre(t);saveL()}return t}}catch(e){console.warn(e)}}
   if(r)return str(r.t);return m.len||m.parts?null:''}
@@ -872,7 +873,8 @@ function rightSheet(m){const ws=speakers(V.B||[]),cur=m.right||ws[1]||'';
   sheet(`<h2>오른쪽 말풍선 인물</h2><div class="lpk">${ws.map(w=>`<label class="ck"><input type="radio" name="rw" data-rw="${esc(w)}" ${w===cur?'checked':''}><span>${esc(w)}</span></label>`).join('')}</div><p class="hint">'말풍선 좌우' 모양에서 이 인물의 대사가 오른쪽에 와요. 이 로그에만 적용돼요.</p><div class="btns"><button class="btn pri" data-c="no">확인</button></div>`,
     e=>{if((e.target.closest('[data-c]')||{}).dataset?.c==='no')closeSheet()});
   $('#sheet').onchange=e=>{const r=e.target.closest('[data-rw]');if(!r)return;m.right=r.dataset.rw;touch(m);applyLook()}}
-async function lShare(m){const t=V.text!=null?V.text:await getBody(m);if(t==null){toast('본문을 아직 불러오지 못했어요');return}const body=(m.title?m.title+'\n\n':'')+cleanText(parse(t));
+async function lShare(m){if(window.PUB){copy(location.origin+location.pathname+'?u='+encodeURIComponent(PUBQ.u)+'&i='+encodeURIComponent(m.id));return}if(window.PUBX){PUBX.share(m.id);return}textShare(m)}
+async function textShare(m){const t=V.text!=null?V.text:await getBody(m);if(t==null){toast('본문을 아직 불러오지 못했어요');return}const body=(m.title?m.title+'\n\n':'')+cleanText(parse(t));
   if(navigator.share){try{await navigator.share({title:m.title||'로그',text:body});return}catch(e){if(e&&e.name==='AbortError')return}}copy(body)}
 function moreSheet(){const m=byLog(V.id);
   sheet(`<div class="sh-l sm"><button data-c="txt">텍스트로 저장</button><button data-c="del" class="warn">지우기</button></div><div class="btns"><button class="btn" data-c="no">닫기</button></div>`,
@@ -1016,8 +1018,8 @@ function srPickSheet(m){const draw=()=>sheet(`<h2>시리즈에 넣기</h2><div c
       if(c==='new'){if(V&&V.edit){prompt2('새 시리즈 이름','',v=>{const x=normSr({refs:m.refs.slice(),logs:[m.id],title:(v||'').trim().slice(0,80)});SR.unshift(x);touchSr(x);const el=$('#lgsr');if(el)el.innerHTML=srEdLine(m);srPickSheet(m)});return}const x=normSr({refs:m.refs.slice(),logs:[m.id],title:''});SR.unshift(x);touchSr(x);closeSheet();openSeries(x.id,true)}});
   draw();$('#sheet').onchange=e=>{const c=e.target.closest('[data-insr]');if(!c)return;const x=bySr(c.dataset.insr);x.logs=x.logs.filter(y=>y!==m.id);if(c.checked)x.logs.push(m.id);touchSr(x)}}
 function srMore(){const x=bySr(V.sid);
-  sheet(`<div class="sh-l sm"><button data-c="edit">편집</button><button data-c="del" class="warn">지우기</button></div><div class="btns"><button class="btn" data-c="no">닫기</button></div>`,
-    e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;closeSheet();if(c==='edit'){V.edit=true;drawSeries();return}if(c==='del')ask(`‘${esc(x.title||'제목 없는 시리즈')}’ 시리즈를 지울까요?`,'지우기',()=>{goBack();delSr(x.id);toast('지웠어요')},'안에 든 로그는 지워지지 않고 그대로 남아요.')})}
+  sheet(`<div class="sh-l sm"><button data-c="link">링크로 공유</button><button data-c="edit">편집</button><button data-c="del" class="warn">지우기</button></div><div class="btns"><button class="btn" data-c="no">닫기</button></div>`,
+    e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;closeSheet();if(c==='link'){window.PUBX&&PUBX.share(x.id);return}if(c==='edit'){V.edit=true;drawSeries();return}if(c==='del')ask(`‘${esc(x.title||'제목 없는 시리즈')}’ 시리즈를 지울까요?`,'지우기',()=>{goBack();delSr(x.id);toast('지웠어요')},'안에 든 로그는 지워지지 않고 그대로 남아요.')})}
 let srIn=null;
 function srPick(x){if(!srIn){srIn=document.createElement('input');srIn.type='file';srIn.accept='image/*';srIn.hidden=true;document.body.appendChild(srIn)}
   srIn.value='';srIn.onchange=async()=>{const f=srIn.files[0];if(!f)return;if(window.pickCrop){pickCrop(f,{fa:3/4,w:360,q:.8,title:'표지 위치'},d=>{x.img=d;touchSr(x);drawSeries(true)});return}try{const u=URL.createObjectURL(f),im=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=u});
@@ -1145,7 +1147,9 @@ function miniEx(pre){ensureUI();if(typeof pre==='string'&&pre.trim()){U.mini={t:
   setTimeout(()=>{const ta=$('#mxT');if(ta&&!ta.value)ta.focus()},80)}
 function homeData(){const lg=[...L].sort((a,b)=>(b.updated||b.created)-(a.updated||a.created)).slice(0,4).map(m=>{const x=SR.find(s=>s.logs.includes(m.id));return {id:m.id,title:m.title||'제목 없는 로그',sub:x?`${x.title||'시리즈'} · ${srLogs(x).indexOf(m.id)+1}화`:(m.date||'')}});
   const qs=L.flatMap(m=>m.quotes.filter(q=>q.t).map(q=>({id:m.id,k:q.k,t:q.t,title:m.title})));const q=qs.length?qs[Math.floor(Math.random()*qs.length)]:null;return {logs:lg,quote:q}}
-window.LOGS={srInfo:id=>{const x=bySr(id);if(!x)return null;return {id:x.id,title:x.title||'제목 없는 시리즈',sub:[srKind(x),srLogs(x).length+'화'].filter(Boolean).join(' · '),col:srCol(x),img:x.img}},homeData,newLogText:t=>newLog(t),curId:()=>V&&!V.kind?V.id:(V&&V.kind==='s'?'s:'+V.sid:''),miniEx,rowMenu,srMenu,listFor,openLg:id=>{ensureUI();openLog(id)},openSr:sid=>{ensureUI();openSeries(sid)},render,newLog:()=>st.kind==='log'&&U.lv==='series'?newSeries():newLog(),newSeries,filterSheet,filterBy,countFor,count:()=>L.length,pop,auth,open:openLog};
+window.LOGS={allLogs:()=>L,allSr:()=>SR,pubSr:id=>{const x=bySr(id);return x?JSON.parse(JSON.stringify(x)):null},pubLog:async id=>{const m=byLog(id);if(!m)return null;return {m:JSON.parse(JSON.stringify(m)),t:await getBody(m)}},
+  pubLoad:(ls,ss)=>{L.length=0;ls.forEach(m=>L.push(Object.assign(normM(m),{parts:+m.parts||1,len:+m.len||0,pubm:m.pubm})));SR.length=0;ss.forEach(x=>SR.push(Object.assign(normSr(x),{pubm:x.pubm})))},
+  srColor:x=>srCol(x),srKindOf:x=>srKind(x),textShare:id=>{const m=byLog(id);if(m)textShare(m)},srInfo:id=>{const x=bySr(id);if(!x)return null;return {id:x.id,title:x.title||'제목 없는 시리즈',sub:[srKind(x),srLogs(x).length+'화'].filter(Boolean).join(' · '),col:srCol(x),img:x.img}},homeData,newLogText:t=>newLog(t),curId:()=>V&&!V.kind?V.id:(V&&V.kind==='s'?'s:'+V.sid:''),miniEx,rowMenu,srMenu,listFor,openLg:id=>{ensureUI();openLog(id)},openSr:sid=>{ensureUI();openSeries(sid)},render,newLog:()=>st.kind==='log'&&U.lv==='series'?newSeries():newLog(),newSeries,filterSheet,filterBy,countFor,count:()=>L.length,pop,auth,open:openLog};
 if(CUR)auth(CUR);
 if(pg&&!pg.edit)drawPage(true);renderDrawer();
 })();
