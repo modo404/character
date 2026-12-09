@@ -9,9 +9,11 @@ const q=s=>document.querySelector(s),vis=el=>{if(!el)return false;const r=el.get
 const T={
   main:[
     {s:'#menuBtn',t:'서랍',d:'폴더 · 즐겨찾기 · 내 서재와 발췌기 같은 도구는 여기서 열어요.'},
+    {s:'#hideBtn',t:'사진 가리기',d:'이 버튼을 누르면 모든 사진이 가려지고 대표색만 보여요. 밖에서 열거나 화면을 보여 줄 때 좋아요. 다시 누르면 돌아와요.'},
     {s:'#tabbar',t:'캐릭터 · 페어 · 로그',d:'아래에서 종류를 오가요. 오른쪽 + 로 새로 만들어요.',up:1},
     {s:'#r2 .seg',t:'보기 바꾸기',d:'갤러리 / 문서로 바꿔 봐요. 갤러리를 한 번 더 누르면 한 줄에 보이는 개수가 바뀌어요.'},
     {s:'#selBtn',t:'여러 개 고르기',d:'여러 개를 골라 폴더에 넣거나 한꺼번에 공개 설정을 바꿔요.'}],
+  main2:[{s:'#hideBtn',t:'사진 가리기',d:'이 버튼을 누르면 모든 사진이 가려지고 대표색만 보여요. 밖에서 열거나 화면을 보여 줄 때 좋아요. 다시 누르면 돌아와요.'}],
   loglist:[
     {s:'#r2 .seg',t:'로그 · 시리즈 · 북마크',d:'여기서 보기를 바꿔요. 시리즈는 로그 여러 편을 책처럼 묶은 거예요.'},
     {s:'#lsort',t:'정렬',d:'등록순 · 최근 수정순 · 제목순 · 페어별로 묶어 볼 수 있어요.'},
@@ -56,7 +58,7 @@ function show(key){const list=T[key].filter(x=>{const el=[...document.querySelec
   cur={key,list,i:0,els:[]};step()}
 function step(){const c=cur;c.els.forEach(e=>e.remove());c.els=[];
   while(c.i<c.list.length&&![...document.querySelectorAll(c.list[c.i].s)].some(vis))c.i++;
-  if(c.i>=c.list.length){seen[c.key]=1;saveSeen();cur=null;return}
+  if(c.i>=c.list.length){seen[c.key]=1;if(c.key==='main')seen.main2=1;saveSeen();cur=null;return}
   const x=c.list[c.i],el=[...document.querySelectorAll(x.s)].find(vis),r=el.getBoundingClientRect(),pad=5;
   const ring=document.createElement('div');ring.className='cmr';Object.assign(ring.style,{left:r.left-pad+'px',top:r.top-pad+'px',width:r.width+pad*2+'px',height:r.height+pad*2+'px'});
   const n=c.list.length,last=c.i===n-1;
@@ -67,12 +69,13 @@ function step(){const c=cur;c.els.forEach(e=>e.remove());c.els=[];
   const lx=Math.min(Math.max(12,r.left+r.width/2-bw/2),innerWidth-bw-12),ty=above?Math.max(8,r.top-pad-bh-12):r.bottom+pad+12;
   b.style.left=lx+'px';b.style.top=ty+'px';b.classList.add(above?'dn':'upa');b.style.setProperty('--ax',Math.min(bw-22,Math.max(10,r.left+r.width/2-lx-6))+'px')}
 document.addEventListener('click',e=>{if(!cur)return;const k=e.target.closest('[data-cm]');
-  if(k){e.stopPropagation();e.preventDefault();if(k.dataset.cm==='n'){cur.i++;step()}else{seen[cur.key]=1;saveSeen();close()}return}
-  if(!e.target.closest('.cmb')){seen[cur.key]=1;saveSeen();close()}},true);
+  if(k){e.stopPropagation();e.preventDefault();if(k.dataset.cm==='n'){cur.i++;step()}else{seen[cur.key]=1;if(cur.key==='main')seen.main2=1;saveSeen();close()}return}
+  if(!e.target.closest('.cmb')){seen[cur.key]=1;if(cur.key==='main')seen.main2=1;saveSeen();close()}},true);
 addEventListener('resize',()=>{if(cur)step()});
 let scT=0;document.addEventListener('scroll',()=>{if(!cur)return;cancelAnimationFrame(scT);scT=requestAnimationFrame(()=>{if(cur)step()})},true);
-setInterval(()=>{if(cur)return;const k=screen();if(!k||seen[k]||!T[k])return;
-  clearTimeout(window._cmT);window._cmT=setTimeout(()=>{if(!cur&&screen()===k&&!seen[k])show(k)},700)},900);
+const keyNow=()=>{const k=screen();return k==='main'&&seen.main&&!seen.main2?'main2':k};
+setInterval(()=>{if(cur)return;const k=keyNow();if(!k||seen[k]||!T[k])return;
+  clearTimeout(window._cmT);window._cmT=setTimeout(()=>{if(!cur&&keyNow()===k&&!seen[k])show(k)},700)},900);
 window.COACH={reset(){seen={};saveSeen();close();if(typeof toast==='function')toast('말풍선 안내를 다시 보여 드릴게요')}};
 const css=document.createElement('style');css.textContent=`
 .cmr{position:fixed;z-index:70;border-radius:14px;box-shadow:0 0 0 2px #111,0 0 0 5px rgba(255,255,255,.9);pointer-events:none;transition:all .15s}
