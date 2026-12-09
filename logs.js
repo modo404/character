@@ -278,7 +278,8 @@ button.srcov{cursor:pointer}.srcp{position:absolute;inset:auto 0 6px;text-align:
 .srsort .sp{flex:1}.srsort button{border:0;background:none;padding:0;font-size:12px;color:var(--mute)}.srsort button.on{color:var(--ink);font-weight:600}
 .exm .lgbody{position:relative;z-index:0}
 .exm .ln{cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.exm .ln.q{background:none}.qp{background:color-mix(in srgb,var(--ink) 11%,transparent);border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:1px 1px}.ln.qpl::after{content:'';position:absolute;right:9px;top:12px;width:5px;height:5px;border-radius:50%;background:var(--ink)}
+.exm .ln.q{background:none}.ln.q::after,.ln.qpl::after{display:none!important}
+.qp{background:color-mix(in srgb,var(--ink) 11%,transparent);border-radius:3px;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:1px 1px}.ln.qpl::after{content:'';position:absolute;right:9px;top:12px;width:5px;height:5px;border-radius:50%;background:var(--ink)}
 .lgbody{position:relative;z-index:0}
 .ln.sel::before,.exm .ln.xs::before{content:'';position:absolute;left:0;right:0;top:calc(-1 * var(--xt,0px));bottom:calc(-1 * var(--xb,0px));background:color-mix(in srgb,var(--ink) 8%,var(--bg));z-index:-1}
 .ln.sel.xs-t::before,.exm .ln.xs-t::before{border-top-left-radius:10px;border-top-right-radius:10px}
