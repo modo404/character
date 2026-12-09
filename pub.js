@@ -122,19 +122,33 @@ async function profSheet(){if(!CUR){needAcct();return}await loadLogs().catch(()=
     if(c==='on'){p.on=!p.on;save(true);soon();profSheet()}if(c==='acct')acctSheet();if(c==='pick')pick();if(c==='addr')handleSheet();if(c==='deco')decoSheet()})}
 let bnIn=null;
 function decoSheet(){const p=P(),d=p.deco,L=LG(),prs=store.items.filter(i=>i.kind==='pair'&&eff(i.id)),fp=byId(d.feat);
-  const sub={feat:fp&&eff(fp.id)?titleOf(fp):prs.length?'자동':'공개한 페어 없음',shelf:L?L.allSr().filter(x=>eff(x.id)==='prof').length+'권':'',people:store.items.filter(i=>i.kind==='char'&&!isNpc(i)&&eff(i.id)==='prof').length+'명',recent:'4편',favs:'★ 표시한 것',quote:'밑줄 공개한 로그에서'};
+  const fl=featList(d,prs.filter(i=>eff(i.id)==='prof')),arN={'16/9':'가로','1/1':'정사각','4/5':'세로'}[d.featAr||'1/1'];const sub={feat:!prs.length?'공개한 페어 없음':((Array.isArray(d.feats)&&d.feats.length?fl.length+'개':'자동')+' · '+arN),shelf:L?L.allSr().filter(x=>eff(x.id)==='prof').length+'권':'',people:store.items.filter(i=>i.kind==='char'&&!isNpc(i)&&eff(i.id)==='prof').length+'명',recent:'4편',favs:'★ 표시한 것',quote:'밑줄 공개한 로그에서'};
   sheet(`<h2>서재 꾸미기</h2><div class="psub">배너</div><button class="pbn" data-c="bn" style="${p.banner?`background-image:url('${p.banner}')`:''}"><span>${p.banner?'사진 바꾸기':'+ 배너 사진'}</span></button>${p.banner?'<button class="lnk" data-c="bnx" style="font-size:12px;margin-top:4px">배너 빼기</button>':''}
-  <div class="psub">보여 줄 칸 · ⋮⋮ 끌어서 순서 바꾸기</div><div id="pdk">${d.order.map(k=>`<div class="pdk" data-k="${k}"><i class="hd" aria-label="끌어서 옮기기">⋮⋮</i><span>${SNM[k]}</span>${k==='feat'?`${featPair()&&face(featPair())?'<button class="lnk" data-c="fpos">사진 위치</button>':''}<button class="lnk" data-c="feat">${esc(sub[k])} ›</button>`:`<small>${esc(sub[k])}</small>`}<button class="pswb" data-c="t" data-k="${k}">${sw(!d.off[k])}</button></div>`).join('')}</div>
+  <div class="psub">보여 줄 칸 · ⋮⋮ 끌어서 순서 바꾸기</div><div id="pdk">${d.order.map(k=>`<div class="pdk" data-k="${k}"><i class="hd" aria-label="끌어서 옮기기">⋮⋮</i><span>${SNM[k]}</span>${k==='feat'?`<button class="lnk" data-c="feat">${esc(sub[k])} ›</button>`:`<small>${esc(sub[k])}</small>`}<button class="pswb" data-c="t" data-k="${k}">${sw(!d.off[k])}</button></div>`).join('')}</div>
   <div class="btns"><button class="btn" data-c="see">미리 보기</button><button class="btn pri" data-c="ok">완료</button></div>`,e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;
     if(c==='ok'){closeSheet();soon();return}if(c==='see'){closeSheet();soon();if(document.getElementById('pubv'))pvRedraw();else preview();return}
     if(c==='t'){const k=b.dataset.k;if(d.off[k])delete d.off[k];else d.off[k]=1;save(true);decoSheet()}
     if(c==='bnx'){p.banner='';save(true);decoSheet()}
     if(c==='bn'){if(!bnIn){bnIn=document.createElement('input');bnIn.type='file';bnIn.accept='image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif';bnIn.hidden=true;document.body.appendChild(bnIn)}bnIn.onchange=async()=>{const f=bnIn.files[0];bnIn.value='';if(!f)return;const r=await shrink(f,1400);p.banner=r.img;save(true);decoSheet()};bnIn.click()}
-    if(c==='fpos'){const fp=featPair(),f=fp&&face(fp);if(!f){toast('대표 페어에 사진이 없어요');return}const o=d.featPos&&d.featPos.id===fp.id?d.featPos:null;
-      posEdit(f,{title:'대표 페어 사진 위치',fa:16/9,init:o},(st2,im,a)=>{d.featPos={id:fp.id,x:st2.x,y:st2.y,z:st2.z,a};save(true);soon();decoSheet()});return}
-    if(c==='feat')sheet(`<h2>대표 페어</h2><div class="sh-l"><button data-f="">자동<small>가장 최근에 고친 공개 페어</small></button>${prs.map(i=>`<button data-f="${esc(i.id)}">${esc(titleOf(i)||'이름 없음')}${d.feat===i.id?'<small>지금</small>':''}</button>`).join('')}</div>${prs.length?'':'<p class="hint">공개한 페어가 아직 없어요.</p>'}`,e2=>{const f=e2.target.closest('[data-f]');if(!f)return;d.feat=f.dataset.f;save(true);decoSheet()})});
+    if(c==='feat')featSheet();});
   dragInit()}
+const FAR={'16/9':16/9,'1/1':1,'4/5':4/5};
+function featList(d,pr){const ids=Array.isArray(d.feats)&&d.feats.length?d.feats:(d.feat?[d.feat]:[]);const L=ids.map(id=>pr.find(i=>i.id===id)).filter(Boolean);return L.length?L:pr.slice().sort((a,c)=>c.updated-a.updated).slice(0,1)}
+function fpOf(d,id){const m=d.fpos&&d.fpos[id];if(m)return m;return d.featPos&&d.featPos.id===id&&(d.featAr||'16/9')==='16/9'?d.featPos:null}
 function featPair(){const d=P().deco,prs=store.items.filter(i=>i.kind==='pair'&&eff(i.id)==='prof');return prs.find(i=>i.id===d.feat)||prs.slice().sort((a,b)=>b.updated-a.updated)[0]||null}
+function featSheet(){const d=P().deco,prs=store.items.filter(i=>i.kind==='pair'&&eff(i.id)==='prof').sort((a,b)=>b.updated-a.updated);
+  let sel=Array.isArray(d.feats)?d.feats.filter(id=>prs.some(p=>p.id===id)):(d.feat&&prs.some(p=>p.id===d.feat)?[d.feat]:[]);const ar=d.featAr||'1/1';
+  const draw=()=>sheet(`<h2>대표 페어</h2><p class="hint" style="margin-top:-4px">여러 개 고르면 서재 맨 위에서 옆으로 넘겨 봐요. 고른 순서대로 나와요.</p>
+    <div class="lkrow" style="display:flex;align-items:center;justify-content:space-between;margin:6px 0 8px"><span style="font-size:14px">모양</span><div class="seg">${[['16/9','가로'],['1/1','정사각'],['4/5','세로']].map(([v,t])=>`<button class="${ar===v?'on':''}" data-far="${v}">${t}</button>`).join('')}</div></div>
+    <div class="pkl">${prs.map(p=>{const k=sel.indexOf(p.id),f=face(p);return `<div class="pkr"><input type="checkbox" data-fid="${esc(p.id)}" ${k>=0?'checked':''}>${f?`<i style="background:url('${f}') center/cover"></i>`:`<i style="${paint(cardCol(p))}"></i>`}<span><b>${esc(titleOf(p)||'이름 없음')}</b></span>${k>=0?`${f?`<button class="lnk fpb" data-fps="${esc(p.id)}">사진 위치</button>`:''}${k>0?`<button class="lnk fpb" data-fup="${esc(p.id)}" aria-label="앞으로">↑</button>`:''}<small class="pk p">${k+1}</small>`:''}</div>`}).join('')||'<p class="hint" style="text-align:center;padding:24px 0">서재에 공개한 페어가 없어요.</p>'}</div>
+    <div class="btns"><button class="btn" data-c="auto">자동으로</button><button class="btn pri" data-c="ok">완료</button></div>`,e=>{
+      const b=e.target.closest('[data-far],[data-fid],[data-fps],[data-fup],[data-c]');if(!b)return;
+      if(b.dataset.far){d.featAr=b.dataset.far;save(true);soon();decoRef();return}
+      if(b.dataset.fid){const id=b.dataset.fid;sel=sel.includes(id)?sel.filter(x=>x!==id):[...sel,id];d.feats=sel.slice();d.feat='';save(true);soon();decoRef();return}
+      if(b.dataset.fup){const id=b.dataset.fup,k=sel.indexOf(id);if(k>0){sel.splice(k,1);sel.splice(k-1,0,id);d.feats=sel.slice();save(true);soon();decoRef()}return}
+      if(b.dataset.fps){const p=byId(b.dataset.fps),f=p&&face(p);if(!f)return;const A=FAR[d.featAr||'1/1'];posEdit(f,{title:'사진 위치 · '+(titleOf(p)||''),fa:A,init:fpOf(d,p.id)},(st2,im,a)=>{d.fpos=d.fpos||{};d.fpos[p.id]={x:st2.x,y:st2.y,z:st2.z,a};save(true);soon();featSheet()});return}
+      const c=b.dataset.c;if(c==='auto'){d.feats=[];d.feat='';sel=[];save(true);soon();decoRef();return}if(c==='ok')decoSheet()});
+  const decoRef=()=>{const y=document.getElementById('sheet').scrollTop;draw();document.getElementById('sheet').scrollTop=y};draw()}
 function dragInit(){const box=document.getElementById('pdk');if(!box)return;let T=null;
   box.addEventListener('pointerdown',e=>{const h=e.target.closest('.hd');if(!h)return;e.preventDefault();const row=h.closest('.pdk');T={row,id:e.pointerId,y:e.clientY};row.classList.add('drag');h.setPointerCapture(e.pointerId)});
   box.addEventListener('pointermove',e=>{if(!T||e.pointerId!==T.id)return;const rows=[...box.children],i=rows.indexOf(T.row);const pv=rows[i-1],nx=rows[i+1];
@@ -180,9 +194,10 @@ function draw(C){C=C||pubCtx();const b=C.box,PR=C.PR,PT=C.PT;if(!b||!PR)return;c
   const card=i=>`<button class="pcd" data-open="${esc(i.id)}">${cov(i,'c')}<b>${esc(titleOf(i)||'이름 없음')}</b>${i.sub?`<small>${esc(i.sub)}</small>`:''}</button>`;
   let body='';
   if(PT==='home'){const S={};
-    const fp=pr.find(i=>i.id===PR.deco.feat)||pr.slice().sort((a,c)=>c.updated-a.updated)[0];
-    if(fp){const ms=fp.members.map(m=>m.ref&&byId(m.ref)).filter(Boolean),q=lg.flatMap(m=>m.refs.includes(fp.id)?m.quotes:[])[0],n=C.all.filter(m=>m.refs.includes(fp.id)).length,f=face(fp);
-      S.feat=sec('대표 페어',pr.length>1?'pair':'',`<button class="pft" data-open="${esc(fp.id)}"><span class="im" style="${f?'':`background:linear-gradient(120deg,${cardCol(ms[0]||fp)} 0 50%,${cardCol(ms[1]||fp)} 50% 100%)`}">${f?(()=>{const fpz=PR.deco.featPos;return fpz&&fpz.id===fp.id&&fpz.a?`<img src="${esc(f)}" alt="" style="position:absolute;max-width:none;object-fit:fill;${fpCss(fpz,fpz.a,16/9)}">`:`<img src="${esc(f)}" alt="">`})():fp.members.map(m=>`<em>${esc((memName(m)||'').slice(-2))}</em>`).join('')}</span><span class="tx"><b>${esc(titleOf(fp)||'이름 없음')}</b><small>${esc([fp.sub,n?'로그 '+n+'편':''].filter(Boolean).join(' · '))}</small>${q?`<q>${esc(q.t.length>80?q.t.slice(0,80)+'…':q.t)}</q>`:''}</span></button>`)}
+    const fps=featList(PR.deco,pr),AR=FAR[PR.deco.featAr]||1;
+    if(fps.length){const sl=fp=>{const ms=fp.members.map(m=>m.ref&&byId(m.ref)).filter(Boolean),q=lg.flatMap(m=>m.refs.includes(fp.id)?m.quotes:[])[0],n=C.all.filter(m=>m.refs.includes(fp.id)).length,f=face(fp),fz=fpOf(PR.deco,fp.id);
+        return `<button class="bsl" data-open="${esc(fp.id)}" style="${f?'':`background:linear-gradient(120deg,${cardCol(ms[0]||fp)} 0 50%,${cardCol(ms[1]||fp)} 50% 100%)`}">${f?(fz&&fz.a?`<img src="${esc(f)}" alt="" style="position:absolute;max-width:none;object-fit:fill;${fpCss(fz,fz.a,AR)}">`:`<img src="${esc(f)}" alt="">`):`<span class="bini">${fp.members.map(m=>`<em>${esc((memName(m)||'').slice(-2))}</em>`).join('')}</span>`}<span class="btx"><small>대표 페어</small><b>${esc(titleOf(fp)||'이름 없음')}</b><span>${esc([fp.sub,n?'로그 '+n+'편':''].filter(Boolean).join(' · '))}</span>${q?`<q>${esc(q.t.length>80?q.t.slice(0,80)+'…':q.t)}</q>`:''}</span></button>`};
+      S.feat=`<div class="psec pbnr2"><div class="bnc" style="--bar:${AR}">${fps.map(sl).join('')}</div>${fps.length>1?`<div class="bnd">${fps.map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div><div class="bnn">1 / ${fps.length}</div>`:''}</div>`}
     if(ss.length)S.shelf=sec('책장',ss.length>3?'sr':'',`<div class="pshelf">${ss.map(book).join('')}</div>`);
     if(ch.length)S.people=sec('사람들',ch.length>8?'char':'',`<div class="ppl">${ch.slice(0,8).map(i=>`<button data-open="${esc(i.id)}">${cov(i,'a')}<b>${esc(titleOf(i)||'이름 없음')}</b></button>`).join('')}</div>`);
     if(lg.length)S.recent=sec('최근 로그',lg.length>4?'log':'',lg.slice(0,4).map(logRow).join(''));
@@ -248,6 +263,15 @@ body.pub #pg [data-a=edit],body.pub #pg [data-a=charlogs],body.pub #pg [data-a=m
 :is(#pub,#pubv) .pnv{display:flex;gap:18px;padding:18px 20px 0;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:2;overflow-x:auto;scrollbar-width:none}
 :is(#pub,#pubv) .pnv button{border:0;background:none;padding:0 0 10px;font-size:13.5px;color:var(--mute);white-space:nowrap}:is(#pub,#pubv) .pnv button.on{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--ink)}:is(#pub,#pubv) .pnv em{font-style:normal;font-size:11px;margin-left:3px}
 :is(#pub,#pubv) .psec h3{font-size:12px;letter-spacing:.14em;color:var(--mute);font-weight:500;margin:30px 20px 12px;display:flex;justify-content:space-between}:is(#pub,#pubv) .psec h3 button{border:0;background:none;letter-spacing:0;color:var(--ink);font-size:12px;padding:0}
+:is(#pub,#pubv) .pbnr2{position:relative;margin-top:0}
+.bnc{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}.bnc::-webkit-scrollbar{display:none}
+.bsl{flex:none;width:100%;aspect-ratio:var(--bar);position:relative;scroll-snap-align:start;overflow:hidden;color:#fff;border:0;padding:0;text-align:left;background:#222;display:block}
+.bsl>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.bsl:after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0) 40%,rgba(0,0,0,.78))}
+.bsl .bini{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font-size:54px;font-weight:700;color:rgba(255,255,255,.85)}.bsl .bini em{font-style:normal}
+.btx{position:absolute;left:22px;right:22px;bottom:42px;z-index:2;display:block}.btx small{display:block;font-size:11.5px;letter-spacing:.14em;opacity:.75;margin-bottom:8px}.btx b{display:block;font-size:26px;font-weight:700;letter-spacing:-.01em;line-height:1.25}.btx>span{display:block;font-size:13px;opacity:.82;margin-top:6px}.btx q{display:block;quotes:none;font-size:14px;margin-top:12px;opacity:.92;line-height:1.5}
+.bnd{position:absolute;left:22px;bottom:20px;z-index:3;display:flex;gap:6px;pointer-events:none}.bnd i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.45);transition:width .2s}.bnd i.on{width:18px;background:#fff}
+.bnn{position:absolute;right:20px;bottom:15px;z-index:3;font-size:12px;color:rgba(255,255,255,.85);pointer-events:none}
+#sheet .pkr .fpb{font-size:12px;color:var(--mute);padding:0 4px;flex:none;width:auto;display:inline-block;margin:0;border:0;background:none}
 :is(#pub,#pubv) .pft{display:block;width:calc(100% - 40px);margin:0 20px;border:0;padding:0;border-radius:14px;overflow:hidden;background:#111;color:#fff;text-align:left}
 :is(#pub,#pubv) .pft .im{display:flex;aspect-ratio:16/9;overflow:hidden;align-items:flex-end;justify-content:space-between;padding:14px;font-size:40px;font-weight:700;position:relative}:is(#pub,#pubv) .pft .im img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}:is(#pub,#pubv) .pft .im em{font-style:normal;color:rgba(255,255,255,.9);position:relative}
 :is(#pub,#pubv) .pft .tx{display:block;padding:14px 16px 16px}:is(#pub,#pubv) .pft b{font-size:17px}:is(#pub,#pubv) .pft small{display:block;color:#aaa;font-size:12px;margin-top:4px}:is(#pub,#pubv) .pft q{display:block;font-size:13.5px;line-height:1.6;margin-top:10px;color:#ddd;quotes:none}
@@ -319,6 +343,7 @@ async function preview(){if(!CUR){needAcct();return}const p=P();if(!p.h){profShe
 function pvClose(){const w=document.getElementById('pubv');if(w)w.remove();document.body.classList.remove('pvon')}
 function pvRedraw(){if(!document.getElementById('pubv'))return;const sc=document.querySelector('#pubv .pvin'),y=sc.scrollTop;draw(prevCtx());sc.scrollTop=y}
 window.addEventListener('popstate',()=>{if(document.getElementById('pubv')&&!(history.state&&history.state.pv))pvClose()});
+document.addEventListener('scroll',e=>{const c=e.target;if(!c.classList||!c.classList.contains('bnc'))return;const n=c.children.length,k=Math.round(c.scrollLeft/Math.max(1,c.clientWidth));const w=c.parentNode;w.querySelectorAll('.bnd i').forEach((x,i)=>x.classList.toggle('on',i===k));const t=w.querySelector('.bnn');if(t)t.textContent=(k+1)+' / '+n},true);
 window.PUBX={fb,preview,pvRedraw,bulk,pick,share,prof:profSheet,soon,run,eff,boot,link:linkOf};
 if(window.PUB)boot();
 })();
