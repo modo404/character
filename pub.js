@@ -196,7 +196,7 @@ function draw(C){C=C||pubCtx();const b=C.box,PR=C.PR,PT=C.PT;if(!b||!PR)return;c
   if(PT==='home'){const S={};
     const fps=featList(PR.deco,pr),AR=FAR[PR.deco.featAr]||1;
     if(fps.length){const sl=fp=>{const ms=fp.members.map(m=>m.ref&&byId(m.ref)).filter(Boolean),q=lg.flatMap(m=>m.refs.includes(fp.id)?m.quotes:[])[0],n=C.all.filter(m=>m.refs.includes(fp.id)).length,f=face(fp),fz=fpOf(PR.deco,fp.id);
-        return `<button class="bsl" data-open="${esc(fp.id)}" style="${f?'':`background:linear-gradient(120deg,${cardCol(ms[0]||fp)} 0 50%,${cardCol(ms[1]||fp)} 50% 100%)`}">${f?(fz&&fz.a?`<img class="fm" src="${esc(f)}" alt="" style="position:absolute;max-width:none;object-fit:fill;${fpCss(fz,fz.a,AR)}"><img class="fd" src="${esc(f)}" alt="" style="position:absolute;max-width:none;object-fit:fill;${fpCss(fz,fz.a,18/5)}">`:`<img src="${esc(f)}" alt="">`):`<span class="bini">${fp.members.map(m=>`<em>${esc((memName(m)||'').slice(-2))}</em>`).join('')}</span>`}<span class="btx"><b>${esc(titleOf(fp)||'이름 없음')}</b><span>${esc([fp.sub,n?'로그 '+n+'편':''].filter(Boolean).join(' · '))}</span>${q?`<q>${esc(q.t.length>80?q.t.slice(0,80)+'…':q.t)}</q>`:''}</span></button>`};
+        return `<button class="bsl" data-open="${esc(fp.id)}" style="${f?'':`background:linear-gradient(120deg,${cardCol(ms[0]||fp)} 0 50%,${cardCol(ms[1]||fp)} 50% 100%)`}">${f?(fz&&fz.a?`<img class="fm" src="${esc(f)}" alt="" style="position:absolute;max-width:none;object-fit:fill;${fpCss(fz,fz.a,AR)}"><img class="fd" src="${esc(f)}" alt="" style="position:absolute;max-width:none;object-fit:fill;${fpCss(fz,fz.a,3)}">`:`<img src="${esc(f)}" alt="">`):`<span class="bini">${fp.members.map(m=>`<em>${esc((memName(m)||'').slice(-2))}</em>`).join('')}</span>`}<span class="btx"><b>${esc(titleOf(fp)||'이름 없음')}</b><span>${esc([fp.sub,n?'로그 '+n+'편':''].filter(Boolean).join(' · '))}</span>${q?`<q>${esc(q.t.length>80?q.t.slice(0,80)+'…':q.t)}</q>`:''}</span></button>`};
       S.feat=`<div class="psec pbnr2"><div class="bnc" style="--bar:${AR}">${fps.map(sl).join('')}</div>${fps.length>1?`<div class="bnd">${fps.map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div><div class="bnn">1 / ${fps.length}</div>`:''}</div>`}
     if(ss.length)S.shelf=sec('책장',ss.length>3?'sr':'',`<div class="pshelf">${ss.map(book).join('')}</div>`);
     if(ch.length)S.people=sec('사람들',ch.length>8?'char':'',`<div class="ppl">${ch.slice(0,8).map(i=>`<button data-open="${esc(i.id)}">${cov(i,'a')}<b>${esc(titleOf(i)||'이름 없음')}</b></button>`).join('')}</div>`);
@@ -299,7 +299,7 @@ body.pub #pg [data-a=edit],body.pub #pg [data-a=charlogs],body.pub #pg [data-a=m
 :is(#pub,#pubv) .pin>.pbnr2{order:-2}
 :is(#pub,#pubv) .pin:has(>.pbnr2) .pbnr{display:none}
 :is(#pub,#pubv) .pbnr{height:220px}
-:is(#pub,#pubv) .bsl{aspect-ratio:18/5}.bsl .fm{display:none}.bsl .fd{display:block}
+:is(#pub,#pubv) .bsl{aspect-ratio:3/1}.bsl .fm{display:none}.bsl .fd{display:block}
 :is(#pub,#pubv) .btx{left:max(40px,calc((100% - 1140px) / 2));bottom:40px}:is(#pub,#pubv) .btx b{font-size:34px}:is(#pub,#pubv) .btx>span{font-size:14px}:is(#pub,#pubv) .btx q{font-size:15px}
 :is(#pub,#pubv) .bnd{left:auto;right:max(40px,calc((100% - 1140px) / 2) + 56px);bottom:44px}:is(#pub,#pubv) .bnn{right:max(40px,calc((100% - 1140px) / 2));bottom:39px}
 :is(#pub,#pubv) .phd{display:flex;align-items:center;gap:24px;padding:26px 20px;border-bottom:1px solid var(--line);order:-1}
