@@ -196,13 +196,14 @@ function draw(C){C=C||pubCtx();const b=C.box,PR=C.PR,PT=C.PT;if(!b||!PR)return;c
   if(PT==='home'){const S={};
     const fps=featList(PR.deco,pr),AR=FAR[PR.deco.featAr]||1;
     if(fps.length){const sl=fp=>{const ms=fp.members.map(m=>m.ref&&byId(m.ref)).filter(Boolean),q=lg.flatMap(m=>m.refs.includes(fp.id)?m.quotes:[])[0],n=C.all.filter(m=>m.refs.includes(fp.id)).length,f=face(fp),fz=fpOf(PR.deco,fp.id);
-        return `<button class="bsl" data-open="${esc(fp.id)}" style="${f?'':`background:linear-gradient(120deg,${cardCol(ms[0]||fp)} 0 50%,${cardCol(ms[1]||fp)} 50% 100%)`}">${f?(fz&&fz.a?`<img src="${esc(f)}" alt="" style="position:absolute;max-width:none;object-fit:fill;${fpCss(fz,fz.a,AR)}">`:`<img src="${esc(f)}" alt="">`):`<span class="bini">${fp.members.map(m=>`<em>${esc((memName(m)||'').slice(-2))}</em>`).join('')}</span>`}<span class="btx"><b>${esc(titleOf(fp)||'이름 없음')}</b><span>${esc([fp.sub,n?'로그 '+n+'편':''].filter(Boolean).join(' · '))}</span>${q?`<q>${esc(q.t.length>80?q.t.slice(0,80)+'…':q.t)}</q>`:''}</span></button>`};
+        return `<button class="bsl" data-open="${esc(fp.id)}" style="${f?'':`background:linear-gradient(120deg,${cardCol(ms[0]||fp)} 0 50%,${cardCol(ms[1]||fp)} 50% 100%)`}">${f?(fz&&fz.a?`<img class="fm" src="${esc(f)}" alt="" style="position:absolute;max-width:none;object-fit:fill;${fpCss(fz,fz.a,AR)}"><img class="fd" src="${esc(f)}" alt="" style="position:absolute;max-width:none;object-fit:fill;${fpCss(fz,fz.a,18/5)}">`:`<img src="${esc(f)}" alt="">`):`<span class="bini">${fp.members.map(m=>`<em>${esc((memName(m)||'').slice(-2))}</em>`).join('')}</span>`}<span class="btx"><b>${esc(titleOf(fp)||'이름 없음')}</b><span>${esc([fp.sub,n?'로그 '+n+'편':''].filter(Boolean).join(' · '))}</span>${q?`<q>${esc(q.t.length>80?q.t.slice(0,80)+'…':q.t)}</q>`:''}</span></button>`};
       S.feat=`<div class="psec pbnr2"><div class="bnc" style="--bar:${AR}">${fps.map(sl).join('')}</div>${fps.length>1?`<div class="bnd">${fps.map((_,k)=>`<i class="${k?'':'on'}"></i>`).join('')}</div><div class="bnn">1 / ${fps.length}</div>`:''}</div>`}
     if(ss.length)S.shelf=sec('책장',ss.length>3?'sr':'',`<div class="pshelf">${ss.map(book).join('')}</div>`);
     if(ch.length)S.people=sec('사람들',ch.length>8?'char':'',`<div class="ppl">${ch.slice(0,8).map(i=>`<button data-open="${esc(i.id)}">${cov(i,'a')}<b>${esc(titleOf(i)||'이름 없음')}</b></button>`).join('')}</div>`);
     if(lg.length)S.recent=sec('최근 로그',lg.length>4?'log':'',lg.slice(0,4).map(logRow).join(''));
     const fv=(PR.favs||[]).map(id=>byId(id)||C.srs.find(x=>x.id===id)).filter(Boolean);if(fv.length)S.favs=sec('즐겨찾기','',`<div class="pgr">${fv.map(i=>i.vers?card(i):`<button class="pcd" data-psr="${esc(i.id)}"><span class="c" style="${i.img?'':'background:'+L.srColor(i)}">${i.img?`<img src="${esc(i.img)}" alt="">`:''}</span><b>${esc(i.title||'시리즈')}</b><small>시리즈</small></button>`).join('')}</div>`);
     const qq=lg.flatMap(m=>m.r19?[]:m.quotes.map(q=>({q,m})));if(qq.length){const r=qq[Math.floor(Math.random()*qq.length)];S.quote=sec('한 줄 밑줄','',`<button class="pqt" data-plg="${esc(r.m.id)}"><q>${esc(r.q.t.length>200?r.q.t.slice(0,200)+'…':r.q.t)}</q><small>— ${esc(r.m.title||'로그')}</small></button>`)}
+    Object.keys(S).forEach(k=>{if(k!=='feat')S[k]=S[k].replace('<div class="psec">','<div class="psec s-'+k+'">')});if(S.recent)S.recent=S.recent.replace(/(<\/h3>)([\s\S]*)(<\/div>)$/,'$1<div class="plgw">$2</div>$3');
     body=PR.deco.order.filter(k=>!PR.deco.off[k]&&S[k]).map(k=>S[k]).join('')||'<div class="pnone">아직 서재에 꽂힌 게 없어요.</div>'}
   else if(PT==='char')body=ch.length?`<div class="pgr">${ch.map(card).join('')}</div>`:'<div class="pnone">공개한 캐릭터가 없어요.</div>';
   else if(PT==='pair')body=pr.length?`<div class="pgr">${pr.map(card).join('')}</div>`:'<div class="pnone">공개한 페어가 없어요.</div>';
@@ -210,8 +211,8 @@ function draw(C){C=C||pubCtx();const b=C.box,PR=C.PR,PT=C.PT;if(!b||!PR)return;c
   else body=lg.length?`<div class="plgs">${lg.map(logRow).join('')}</div>`:'<div class="pnone">공개한 로그가 없어요.</div>';
   const tabs=[['home','서재'],['char','캐릭터',ch.length],['pair','페어',pr.length],['sr','시리즈',ss.length],['log','로그',lg.length]];
   b.innerHTML=`<div class="pin"><div class="pbnr" style="${PR.banner?`background-image:url('${PR.banner}')`:''}"><div class="ptop"><span></span>${C.prev?'':'<button data-pc="cp">링크 복사</button>'}</div></div>
-  <div class="pme2"><span class="pav">${esc(nm.replace('@','').slice(0,1))}</span><h1>${esc(nm)}</h1><small>@${esc(PR.h)} · ${[ch.length&&'캐릭터 '+ch.length,ss.length&&'시리즈 '+ss.length,lg.length&&'로그 '+lg.length].filter(Boolean).join(' · ')}</small>${PR.intro?`<p>${esc(PR.intro)}</p>`:''}</div>
-  <nav class="pnv">${tabs.map(([k,l,n])=>`<button class="${PT===k?'on':''}" data-pt="${k}">${l}${n?`<em>${n}</em>`:''}</button>`).join('')}</nav>${body}
+  <div class="phd"><div class="pme2"><span class="pav">${esc(nm.replace('@','').slice(0,1))}</span><h1>${esc(nm)}</h1><small>@${esc(PR.h)} · ${[ch.length&&'캐릭터 '+ch.length,ss.length&&'시리즈 '+ss.length,lg.length&&'로그 '+lg.length].filter(Boolean).join(' · ')}</small>${PR.intro?`<p>${esc(PR.intro)}</p>`:''}</div>
+  <nav class="pnv">${tabs.map(([k,l,n])=>`<button class="${PT===k?'on':''}" data-pt="${k}">${l}${n?`<em>${n}</em>`:''}</button>`).join('')}</nav></div>${body}
   <div class="pend">${esc(nm)} · <a href="${location.pathname}">모노로그</a>로 만든 서재</div></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-pt],[data-psr],[data-plg],[data-pc],[data-pv]');if(!b)return;const pv=b.closest('#pubv');if(!pv&&!(window.PUB&&b.closest('#pub')))return;
   if(b.dataset.pv){const a=b.dataset.pv;if(a==='x')history.back();if(a==='cp')copy(linkOf(''));if(a==='deco')decoSheet();if(a==='set')profSheet();return}
@@ -288,6 +289,35 @@ body.pub #pg [data-a=edit],body.pub #pg [data-a=charlogs],body.pub #pg [data-a=m
 :is(#pub,#pubv) .pqt{display:block;width:calc(100% - 40px);margin:0 20px;border:0;border-left:2px solid var(--ink);background:none;padding:4px 0 4px 14px;text-align:left;color:var(--ink)}:is(#pub,#pubv) .pqt q{display:block;font-size:14px;line-height:1.7;quotes:none;white-space:pre-line}:is(#pub,#pubv) .pqt small{font-size:12px;color:var(--mute)}
 :is(#pub,#pubv) .pnone{text-align:center;color:var(--mute);font-size:13px;padding:60px 0}
 :is(#pub,#pubv) .pend{text-align:center;color:var(--mute);font-size:11px;padding:34px 0 10px}:is(#pub,#pubv) .pend a{color:inherit}
+#pub,#pubv .pvin{container-type:inline-size}
+:is(#pub,#pubv) .phd{display:contents}
+.bsl .fd{display:none}
+@container (min-width:900px){
+:is(#pub,#pubv) .pin{max-width:none;display:grid;grid-template-columns:minmax(20px,1fr) repeat(3,minmax(0,380px)) minmax(20px,1fr);grid-auto-flow:row dense;column-gap:0;padding-bottom:40px}
+:is(#pub,#pubv) .pin>*{grid-column:2/5;min-width:0}
+:is(#pub,#pubv) .pin>.pbnr,:is(#pub,#pubv) .pin>.pbnr2{grid-column:1/-1}
+:is(#pub,#pubv) .pin>.pbnr2{order:-2}
+:is(#pub,#pubv) .pin:has(>.pbnr2) .pbnr{display:none}
+:is(#pub,#pubv) .pbnr{height:220px}
+:is(#pub,#pubv) .bsl{aspect-ratio:18/5}.bsl .fm{display:none}.bsl .fd{display:block}
+:is(#pub,#pubv) .btx{left:max(40px,calc((100% - 1140px) / 2));bottom:40px}:is(#pub,#pubv) .btx b{font-size:34px}:is(#pub,#pubv) .btx>span{font-size:14px}:is(#pub,#pubv) .btx q{font-size:15px}
+:is(#pub,#pubv) .bnd{left:auto;right:max(40px,calc((100% - 1140px) / 2) + 56px);bottom:44px}:is(#pub,#pubv) .bnn{right:max(40px,calc((100% - 1140px) / 2));bottom:39px}
+:is(#pub,#pubv) .phd{display:flex;align-items:center;gap:24px;padding:26px 20px;border-bottom:1px solid var(--line);order:-1}
+:is(#pub,#pubv) .pin:not(:has(>.pbnr2)) .phd{order:0}
+:is(#pub,#pubv) .pme2{flex:1;margin-top:0;padding:0;display:grid;grid-template-columns:auto 1fr;column-gap:18px;align-items:center;min-width:0}
+:is(#pub,#pubv) .pme2 .pav{width:72px;height:72px;border:0;font-size:26px;grid-row:1/4}
+:is(#pub,#pubv) .pme2 h1{font-size:22px;margin:0}:is(#pub,#pubv) .pme2 small{font-size:12.5px}:is(#pub,#pubv) .pme2 p{margin:4px 0 0;font-size:14px;line-height:1.55;color:var(--mute)}
+:is(#pub,#pubv) .pnv{position:static;border:0;padding:0;gap:22px;flex:none;overflow:visible}:is(#pub,#pubv) .pnv button{padding:0;box-shadow:none}:is(#pub,#pubv) .pnv button.on{box-shadow:none}
+:is(#pub,#pubv) .psec h3{margin:40px 20px 16px}
+:is(#pub,#pubv) .psec.s-shelf{grid-column:2/4}:is(#pub,#pubv) .psec.s-quote{grid-column:4/5}
+:is(#pub,#pubv) .plgw .plg:nth-child(n+4){display:none}
+:is(#pub,#pubv) .ppl{grid-template-columns:repeat(8,1fr);gap:20px}
+:is(#pub,#pubv) .plgw{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding:0 20px}
+:is(#pub,#pubv) .plgw .plg,:is(#pub,#pubv) .plgs .plg{margin:0;width:auto;border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+:is(#pub,#pubv) .plgs{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;padding:24px 20px 0}
+:is(#pub,#pubv) .pgr{grid-template-columns:repeat(6,1fr);gap:20px 16px}
+:is(#pub,#pubv) .pend{grid-column:1/-1}
+}
 #pubv{position:fixed;inset:0;z-index:7;background:var(--bg);display:flex;flex-direction:column;color:var(--ink)}body.pvon .tabbar,body.pvon #selbar{display:none!important}
 #pubv .pvb{display:flex;align-items:center;gap:6px;height:52px;padding:0 8px;border-bottom:1px solid var(--line);flex:none}#pubv .pvb b{flex:1;font-size:14px}#pubv .pvb b small{display:block;font-size:11px;color:var(--mute);font-weight:400}
 #pubv .pvb button{border:0;background:none;color:var(--ink);height:36px;min-width:36px;padding:0 10px;border-radius:99px;font-size:13px;display:grid;place-items:center}#pubv .pvb button svg{width:20px;height:20px}#pubv .pvb .k{background:var(--soft)}
