@@ -797,15 +797,16 @@ function tourShow(i){tourI=Math.max(0,Math.min(i,TOUR.length-1));const T=TOUR[to
 function openTour(){try{localStorage.setItem(KEY+'.tour','1')}catch(e){}closeSheet();$('#drawer').classList.remove('open');tourShow(0);$('#tourOv').hidden=false}
 function maybeTour(){let seen='';try{seen=localStorage.getItem(KEY+'.tour')||''}catch(e){}if(seen)return;setTimeout(()=>{if(pg||$('#veil').classList.contains('open'))return;openTour()},600)}
 const DSV=p=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
-const DI={tpl:DSV('<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16M9 9v11"/>'),ex:DSV('<path d="M6 4h9l3 3v13H6z"/><path d="M9 11h6M9 15h4"/>'),sh:DSV('<path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v6.5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5V12"/>'),help:DSV('<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 014.8.8c0 1.7-2.4 2.2-2.4 3.7M12 17h.01"/>'),user:DSV('<circle cx="12" cy="9" r="3.5"/><path d="M5.5 19a6.5 6.5 0 0113 0"/>')};
+const DI={tpl:DSV('<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9h16M9 9v11"/>'),ex:DSV('<path d="M6 4h9l3 3v13H6z"/><path d="M9 11h6M9 15h4"/>'),sh:DSV('<path d="M12 15V4M8 8l4-4 4 4"/><path d="M5 12v6.5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5V12"/>'),help:DSV('<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.5a2.5 2.5 0 014.8.8c0 1.7-2.4 2.2-2.4 3.7M12 17h.01"/>'),user:DSV('<circle cx="12" cy="9" r="3.5"/><path d="M5.5 19a6.5 6.5 0 0113 0"/>'),lib:DSV('<path d="M5 4v16M10 4v16M15 5l4 15"/>').replace(/20/g,'15'),fb:DSV('<path d="M4 5h16v11H9l-5 4z"/>')};
 function renderDrawer(){const bk=st.kind==='npc'?'pair':st.kind,fc=f=>store.items.filter(i=>(i.kind==='pair'||kindOf(i)==='char')&&itemFolds(i).includes(f.id)).length,all=store.items.filter(i=>i.kind==='pair'||kindOf(i)==='char').length;
   $('#dpan').innerHTML=`<h2>모노로그</h2><button class="dnew" data-a="new"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg>새로 만들기</button>
   <div class="dseg">${[['char','캐릭터'],['pair','페어'],['log','로그']].map(([k,l])=>`<button class="${bk===k?'on':''}" data-a="kind" data-v="${k}">${l}</button>`).join('')}</div>
+  ${CUR&&store.pub&&store.pub.h?`<button class="dit dfav" data-a="libv"><span>${DI.lib}내 서재</span><em>보기</em></button>`:''}
   ${FAVS().length?`<button class="dit dfav ${st.fav?'on':''}" data-a="favv"><span>${FAVI(1,14)}즐겨찾기</span><em>${favList().length||''}</em></button>`:''}
   <div class="dlab dlf">폴더<span><button data-a="newfolder" aria-label="폴더 추가">+</button><button data-a="folders" aria-label="폴더 관리">⋯</button></span></div>
   <button class="dit ${!st.folder&&!st.fav?'on':''}" data-a="folder" data-v="">전체<em>${all||''}</em></button>
   ${store.folders.map(f=>`<button class="dit ${st.folder===f.id&&!st.fav?'on':''}" data-a="folder" data-v="${esc(f.id)}">${esc(f.name)}<em>${fc(f)||''}</em></button>`).join('')}
-  <div class="dtool"><div class="dsep"></div><div class="dico">${[['miniex','발췌기',DI.ex],['tpls','템플릿',DI.tpl],['backup','백업',DI.sh],['help','사용법',DI.help]].map(([a,l,ic])=>`<button data-a="${a}">${ic}${l}</button>`).join('')}</div></div>
+  <div class="dtool"><div class="dsep"></div><div class="dico">${[['miniex','발췌기',DI.ex],['tpls','템플릿',DI.tpl],['backup','백업',DI.sh],['help','사용법',DI.help],['fb','의견',DI.fb]].map(([a,l,ic])=>`<button data-a="${a}">${ic}${l}</button>`).join('')}</div></div>
   ${(()=>{const p=store.pub||{},sy=({ok:'동기화됨',busy:'동기화 중',err:'동기화 오류',off:''})[SY.state]||'';
     return CUR?`<button class="dcard" data-a="mylib"><i>${esc((p.name||p.h||CUR.email||'?').slice(0,1))}</i><span><b>${esc(p.name||(p.h?'@'+p.h:'내 서재 만들기'))}</b><small><span class="adot ${SY.state}"></span>${esc([p.h?'@'+p.h:CUR.email,sy].filter(Boolean).join(' · '))}</small></span><em>›</em></button>`
     :`<button class="dcard" data-a="acct"><i>${DI.user}</i><span><b>구글로 로그인</b><small>동기화하고 내 서재를 만들어요</small></span><em>›</em></button>`})()}`}
@@ -1505,6 +1506,8 @@ document.addEventListener('click',e=>{
       startNew(k)});break;
     case 'newk':if(st.kind==='npc'){prompt2('새 상대 이름','',n=>{const it=mkNpc(n);if(st.folder)it.folders.push(st.folder);save();render();npcSheet(it.id,true)})}else startNew(st.kind);break;
     case 'favv':if(!st.fav){if(!window._fret){window._fret=1;history.pushState({fret:1},'')}st.fav=true;st.folder='';}render();$('#drawer').classList.remove('open');scrollTo(0,0);break;
+    case 'libv':$('#drawer').classList.remove('open');window.PUBX&&PUBX.preview();break;
+    case 'fb':$('#drawer').classList.remove('open');window.PUBX&&PUBX.fb();break;
     case 'mylib':$('#drawer').classList.remove('open');window.PUBX&&PUBX.prof();break;
     case 'favsr':loadLogs().then(L=>L.openSr(b.dataset.v));break;
     case 'fav':{const i=curI&&pg?byId(pg.id):null;if(!i)break;const on=togFav(i.id);const bt=b;bt.classList.toggle('on',on);bt.innerHTML=FAVI(on);bt.setAttribute('aria-pressed',on);bt.setAttribute('aria-label',on?'즐겨찾기 빼기':'즐겨찾기');toast(on?'즐겨찾기에 넣었어요':'즐겨찾기에서 뺐어요');break}
@@ -1711,7 +1714,7 @@ function logsRender(){if(window.LOGS){LOGS.render();return}
   loadLogs().then(()=>{if(st.kind==='log')LOGS.render()}).catch(()=>{if(st.kind==='log')g.innerHTML='<div class="empty">로그를 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.</div>'})}
 
 load();applyHide();render();fbInit();
-{const s=document.createElement('script');s.src='pub.js?v=5';document.head.appendChild(s)}
+{const s=document.createElement('script');s.src='pub.js?v=6';document.head.appendChild(s)}
 if(!window.PUB)setTimeout(()=>{(window.requestIdleCallback||(f=>f()))(()=>loadLogs().catch(()=>{}))},1500);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>

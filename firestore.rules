@@ -4,6 +4,7 @@ match /databases/{database}/documents {
 
 function signedIn() { return request.auth != null; }
 function me() { return request.auth.uid; }
+function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/config/admin) && get(/databases/$(database)/documents/config/admin).data.uid == me(); }
 
 match /users/{uid}/{col}/{id} {
 allow read, write: if signedIn() && me() == uid && col in ['chars', 'charimg', 'charmeta', 'logs', 'logbody'];
@@ -36,6 +37,39 @@ match /monob/{id} {
 allow get: if true;
 allow create, update: if signedIn() && request.resource.data.uid == me() && id.matches(me() + '_.*');
 allow delete: if signedIn() && resource.data.uid == me();
+}
+
+match /config/admin {
+allow get: if signedIn();
+allow create: if signedIn() && request.resource.data.uid == me() && request.resource.data.keys().hasOnly(['uid']);
+}
+
+match /feedback/{id} {
+allow create: if signedIn()
+&& request.resource.data.keys().hasOnly(['uid','nick','kind','text','contact','env','at','read'])
+&& request.resource.data.uid == me()
+&& request.resource.data.kind in ['건의','오류','기타']
+&& request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 1000
+&& request.resource.data.contact is string && request.resource.data.contact.size() <= 100
+&& request.resource.data.env is string && request.resource.data.env.size() <= 300
+&& request.resource.data.nick is string && request.resource.data.nick.size() <= 40
+&& request.resource.data.read == false
+&& request.resource.data.at == request.time
+&& getAfter(/databases/$(database)/documents/fbt/$(me())).data.last == request.time
+&& (!exists(/databases/$(database)/documents/fbt/$(me()))
+|| get(/databases/$(database)/documents/fbt/$(me())).data.last < request.time - duration.value(60, 's'));
+allow read: if isAdmin() || (signedIn() && resource.data.uid == me());
+allow delete: if isAdmin();
+allow update: if isAdmin()
+&& request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read','reply','repliedAt'])
+&& (!('reply' in request.resource.data)
+|| (request.resource.data.reply is string && request.resource.data.reply.size() <= 1000));
+}
+
+match /fbt/{uid} {
+allow create, update: if signedIn() && me() == uid
+&& request.resource.data.keys().hasOnly(['last'])
+&& request.resource.data.last == request.time;
 }
 
 }
