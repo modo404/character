@@ -518,6 +518,7 @@ function listHtml(list){
   const keys=[...G.keys()].sort((a,b)=>!a?1:!b?-1:G.get(b).length-G.get(a).length||a.localeCompare(b));
   return keys.map(k=>{const ms=G.get(k).sort((a,b)=>b.created-a.created),P=k?pairInfo(ms[ms.length-1].refs):{its:[],lab:'연결 없음',sub:''},its=P.its,n=ms.length;
     return `<section class="lgrp"><div class="lgh"><span class="lavs">${its.slice(0,3).map(i=>av(i,26)).join('')}</span><b>${esc(P.lab)}</b>${P.sub?`<small class="shs">${esc(P.sub)}</small>`:''}<small>${n}</small></div>${ms.map((m,i)=>rowHtml(m,n-i)).join('')}</section>`}).join('')}
+function selMark(){if(typeof selOn==='undefined'||!selOn)return;$('#ltitle').textContent='여러 개 선택';window.selUpd&&selUpd()}
 function render(){ensureUI();LK=U.look;
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));
   if(U.ref&&!byId(U.ref))U.ref='';const it=U.ref&&byId(U.ref);
@@ -529,7 +530,7 @@ function render(){ensureUI();LK=U.look;
   if(sv){const xs=SR.filter(x=>(!U.ref||x.refs.some(r=>related(U.ref).has(r)))&&(!st.folder||x.folders.includes(st.folder)||inFold(x.refs,st.folder))&&(!st.q||[x.title,x.memo].join(' ').toLowerCase().includes(str(st.q).toLowerCase())));
     const SL=U.sv==='list';
     $('#r2').innerHTML=`<button class="ib svt" data-la="sview" aria-label="${SL?'서가로 보기':'목록으로 보기'}" title="${SL?'서가로 보기':'목록으로 보기'}">${SL?IC_SH:IC_LS}</button>${SL?'':`<select id="lshelf" aria-label="선반 묶기">${[['pair','페어별'],['folder','폴더별'],['one','한 선반']].map(([k,l])=>`<option value="${k}" ${(U.shelf||'pair')===k?'selected':''}>${l}</option>`).join('')}</select>`}<span class="sp2"></span>${seg}`;
-    const g=$('#grid');g.className='grid lgrid';$('#jump').hidden=true;g.innerHTML=SL?srLib(xs):shelfHtml(xs);renderDrawer();return}
+    const g=$('#grid');g.className='grid lgrid';$('#jump').hidden=true;g.innerHTML=SL?srLib(xs):shelfHtml(xs);renderDrawer();selMark();return}
   const list=visible(),qv=U.lv==='quote';
   const qs=qv?list.flatMap(m=>m.quotes.slice().sort((a,b)=>a.k-b.k).map(q=>({m,q}))):[];
   $('#r2').innerHTML=`<select id="lsort" aria-label="정렬">${[['date','등록순'],['upd','최근 수정순'],['name','제목순'],['group','페어별']].map(([k,l])=>`<option value="${k}" ${U.sort===k?'selected':''}>${l}</option>`).join('')}</select><span class="sp2"></span>${seg}`;
@@ -539,7 +540,7 @@ function render(){ensureUI();LK=U.look;
     if(hl)g.innerHTML=sw+(qs.length?qs.map(({m,q})=>`<button class="qcard" data-log="${esc(m.id)}" data-k="${q.k}"><p>${esc(q.t)}</p><small>${esc(m.title||'제목 없는 로그')}</small></button>`).join(''):`<div class="empty">${L.some(m=>m.quotes.length)?'찾는 밑줄이 없어요.':'아직 밑줄이 없어요.<br>로그를 읽다가 글자를 골라 밑줄을 그을 수 있어요.'+HLK('log')}</div>`);
     else g.innerHTML=sw+(st.length?st.map(m=>{const P=pairInfo(m.refs),x=SR.find(z=>z.logs.includes(m.id));return `<button class="lrow bmrow" data-log="${esc(m.id)}"><span class="ltx"><b>${esc(m.title||'제목 없는 로그')}</b><small>${esc([m.refs.length?P.lab:'',x?`${x.title||'제목 없는 시리즈'} · ${srLogs(x).indexOf(m.id)+1}화`:''].filter(Boolean).join(' · '))}</small></span><span class="bmst" aria-hidden="true">★</span></button>`}).join(''):`<div class="empty">${L.some(m=>m.star)?'찾는 로그가 없어요.':'아직 북마크한 로그가 없어요.<br>로그 위쪽 ☆나 ⋯ 메뉴에서 북마크할 수 있어요.'+HLK('log')}</div>`)}
   else g.innerHTML=list.length?listHtml(list):`<div class="empty">${L.length?'찾는 로그가 없어요.':'아직 로그가 없어요.<br>+ 버튼으로 채팅 로그를 붙여 넣어 보세요.'+HLK('log')}</div>`;
-  renderDrawer();backfillPre()}
+  renderDrawer();backfillPre();selMark()}
 function shelfHtml(xs){
   if(!xs.length)return `<div class="empty">${SR.length?'찾는 시리즈가 없어요.':'아직 시리즈가 없어요.<br>+ 버튼으로 시리즈를 만들고 로그를 꽂아 보세요.'+HLK('log')}</div>${nosRow()}`;
   const mode=U.shelf||'pair',G=new Map(),add=(k,lab,its,x,sub)=>{if(!G.has(k))G.set(k,{lab,its,xs:[],sub:sub||''});G.get(k).xs.push(x)};
@@ -1120,14 +1121,14 @@ function srFoldSheet(x){
   sheet(`<h2>‘${esc(x.title||'제목 없는 시리즈')}’ 폴더</h2>${store.folders.map(f=>`<label class="ck"><input type="checkbox" data-f="${esc(f.id)}" ${x.folders.includes(f.id)?'checked':''}>${esc(f.name)}${auto.includes(f.id)?'<small style="color:var(--mute);margin-left:6px">연결된 인물로 이미 들어 있음</small>':''}</label>`).join('')||'<p class="hint">아직 폴더가 없어요.</p>'}<p class="hint">연결된 페어·캐릭터의 폴더에는 저절로 들어가요. 여기서 고른 폴더는 거기에 더해져요.</p><div class="btns"><button class="btn pri" data-c="ok">완료</button></div>`,e=>{if((e.target.closest('[data-c]')||{}).dataset?.c==='ok'){closeSheet();render()}});
   $('#sheet').onchange=e=>{const c=e.target.closest('[data-f]');if(!c)return;const id=c.dataset.f;x.folders=c.checked?[...new Set([...x.folders,id])]:x.folders.filter(y=>y!==id);touchSr(x)}}
 function srPairLab(x){const pr=x.refs.map(byId).find(i=>i&&i.kind==='pair');if(!pr)return '';return pr.name||pr.members.map(mm=>{const c=mm.ref&&byId(mm.ref);return c?c.name:mm.name}).filter(Boolean).join(' × ')}
-function srPairSheet(x,isLog){const prs=store.items.filter(i=>i.kind==='pair').sort((a,b)=>(b.updated||0)-(a.updated||0)),cur=(x.refs.map(byId).find(i=>i&&i.kind==='pair')||{}).id||'';
+function srPairSheet(x,isLog,done){const xs=Array.isArray(x)?x:[x];x=xs[0];const prs=store.items.filter(i=>i.kind==='pair').sort((a,b)=>(b.updated||0)-(a.updated||0)),cur=xs.length>1?'':(x.refs.map(byId).find(i=>i&&i.kind==='pair')||{}).id||'';
   const lab=p=>p.name||p.members.map(mm=>{const c=mm.ref&&byId(mm.ref);return c?c.name:mm.name}).filter(Boolean).join(' × ')||'이름 없는 페어';
   const row=p=>`<button class="spr${p.id===cur?' on':''}" data-pr="${esc(p.id)}"><span class="lavs">${people([p]).slice(0,2).map(i=>av(i,22)).join('')}</span><span class="sprn"><b>${esc(lab(p))}</b>${p.name?`<small>${esc(p.members.map(mm=>{const c=mm.ref&&byId(mm.ref);return c?c.name:mm.name}).filter(Boolean).join(' × '))}</small>`:''}</span>${p.id===cur?'<i>✓</i>':''}</button>`;
   sheet(`<h2>페어 연결</h2>${prs.length>8?'<input class="in" id="sprq" placeholder="이름으로 찾기" autocomplete="off" style="margin-bottom:6px">':''}<div class="sprl" id="sprl">${prs.map(row).join('')||'<p class="hint">아직 페어가 없어요.</p>'}</div><div class="btns">${cur?'<button class="btn" data-c="none">연결 빼기</button>':''}<button class="btn" data-c="no">닫기</button></div>`,e=>{
     const b=e.target.closest('[data-pr]'),c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no'){closeSheet();return}
     if(!b&&c!=='none')return;const id=b?b.dataset.pr:'',p=id&&byId(id);
-    x.refs=x.refs.filter(r=>{const it=byId(r);return !it||it.kind!=='pair'});if(p){const mem=new Set(p.members.map(mm=>mm.ref).filter(Boolean));x.refs=[p.id,...x.refs.filter(r=>!mem.has(r))]}
-    if(isLog)touch(x);else touchSr(x);closeSheet();if(!isLog&&V&&V.kind==='s'&&V.sid===x.id&&!V.edit)drawSeries(true);else render();toast(p?`‘${lab(p)}’에 연결했어요`:'연결을 뺐어요')});
+    xs.forEach(x=>{x.refs=x.refs.filter(r=>{const it=byId(r);return !it||it.kind!=='pair'});if(p){const mem=new Set(p.members.map(mm=>mm.ref).filter(Boolean));x.refs=[p.id,...x.refs.filter(r=>!mem.has(r))]}
+    if(isLog)touch(x);else touchSr(x)});closeSheet();if(done){done();toast(p?`${xs.length}편을 ‘${lab(p)}’에 연결했어요`:'연결을 뺐어요');return}if(!isLog&&V&&V.kind==='s'&&V.sid===x.id&&!V.edit)drawSeries(true);else render();toast(p?`‘${lab(p)}’에 연결했어요`:'연결을 뺐어요')});
   const q=$('#sprq');if(q)q.oninput=()=>{const k=q.value.trim().toLowerCase();$('#sprl').innerHTML=prs.filter(p=>!k||(lab(p)+' '+allText(p)).toLowerCase().includes(k)).map(row).join('')}}
 function srMenu(sid){const x=bySr(sid);if(!x)return;
   sheet(`<h2>${esc(x.title||'제목 없는 시리즈')}</h2><div class="sh-l"><button data-c="pair">페어 연결<small>${esc((x.refs.map(byId).find(i=>i&&i.kind==='pair')||{}).name||srPairLab(x)||'없음')}</small></button><button data-c="fold">폴더 지정<small>${esc(x.folders.map(id=>(store.folders.find(f=>f.id===id)||{}).name).filter(Boolean).join(', ')||'없음')}</small></button><button data-c="edit">편집</button><button data-c="del" class="warn">시리즈 지우기</button></div>`,e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;closeSheet();
@@ -1147,7 +1148,12 @@ function miniEx(pre){ensureUI();if(typeof pre==='string'&&pre.trim()){U.mini={t:
   setTimeout(()=>{const ta=$('#mxT');if(ta&&!ta.value)ta.focus()},80)}
 function homeData(){const lg=[...L].sort((a,b)=>(b.updated||b.created)-(a.updated||a.created)).slice(0,4).map(m=>{const x=SR.find(s=>s.logs.includes(m.id));return {id:m.id,title:m.title||'제목 없는 로그',sub:x?`${x.title||'시리즈'} · ${srLogs(x).indexOf(m.id)+1}화`:(m.date||'')}});
   const qs=L.flatMap(m=>m.quotes.filter(q=>q.t).map(q=>({id:m.id,k:q.k,t:q.t,title:m.title})));const q=qs.length?qs[Math.floor(Math.random()*qs.length)]:null;return {logs:lg,quote:q}}
-window.LOGS={allLogs:()=>L,allSr:()=>SR,pubSr:id=>{const x=bySr(id);return x?JSON.parse(JSON.stringify(x)):null},pubLog:async id=>{const m=byLog(id);if(!m)return null;return {m:JSON.parse(JSON.stringify(m)),t:await getBody(m)}},
+function bulkSr(ids,done){const ms=ids.map(byLog).filter(Boolean).sort((a,b)=>a.created-b.created);if(!ms.length)return;
+  sheet(`<h2>${ms.length}편을 시리즈에 넣기</h2><div class="sh-l">${SR.map(x=>`<button data-s="${esc(x.id)}"><i class="srsw" style="background:${srCol(x)}"></i>${esc(x.title||'제목 없는 시리즈')}<small>${srLogs(x).length}화</small></button>`).join('')||'<p class="hint">아직 시리즈가 없어요.</p>'}</div><p class="hint">고른 순서와 상관없이 등록한 순서대로 맨 뒤에 붙어요.</p><div class="btns"><button class="btn" data-c="no">취소</button><button class="btn pri" data-c="new">새 시리즈로 묶기</button></div>`,e=>{
+    const b=e.target.closest('[data-s]'),c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no'){closeSheet();return}
+    if(c==='new'){const refs=[...new Set(ms.flatMap(m=>m.refs))],x=normSr({refs:refs.filter(r=>{const it=byId(r);return it&&it.kind==='pair'}).slice(0,1).concat(refs.filter(r=>{const it=byId(r);return it&&it.kind!=='pair'})).slice(0,6),folders:st.folder?[st.folder]:[]});x.logs=ms.map(m=>m.id);SR.unshift(x);saveSR();touchSr(x);closeSheet();done&&done();openSeries(x.id,true);return}
+    if(!b)return;const x=bySr(b.dataset.s);ms.forEach(m=>{if(!x.logs.includes(m.id))x.logs.push(m.id)});touchSr(x);closeSheet();done&&done();render();toast(`‘${x.title||'시리즈'}’에 넣었어요`)})}
+window.LOGS={bulkSr,bulkPair:(ids,done)=>{const ms=ids.map(byLog).filter(Boolean);if(ms.length)srPairSheet(ms,true,()=>{done&&done();render()})},delLogs:ids=>{ids.forEach(id=>delLog(id));render()},allLogs:()=>L,allSr:()=>SR,pubSr:id=>{const x=bySr(id);return x?JSON.parse(JSON.stringify(x)):null},pubLog:async id=>{const m=byLog(id);if(!m)return null;return {m:JSON.parse(JSON.stringify(m)),t:await getBody(m)}},
   pubLoad:(ls,ss)=>{L.length=0;ls.forEach(m=>L.push(Object.assign(normM(m),{parts:+m.parts||1,len:+m.len||0,pubm:m.pubm})));SR.length=0;ss.forEach(x=>SR.push(Object.assign(normSr(x),{pubm:x.pubm})))},
   srColor:x=>srCol(x),srKindOf:x=>srKind(x),textShare:id=>{const m=byLog(id);if(m)textShare(m)},srInfo:id=>{const x=bySr(id);if(!x)return null;return {id:x.id,title:x.title||'제목 없는 시리즈',sub:[srKind(x),srLogs(x).length+'화'].filter(Boolean).join(' · '),col:srCol(x),img:x.img}},homeData,newLogText:t=>newLog(t),curId:()=>V&&!V.kind?V.id:(V&&V.kind==='s'?'s:'+V.sid:''),miniEx,rowMenu,srMenu,listFor,openLg:id=>{ensureUI();openLog(id)},openSr:sid=>{ensureUI();openSeries(sid)},render,newLog:()=>st.kind==='log'&&U.lv==='series'?newSeries():newLog(),newSeries,filterSheet,filterBy,countFor,count:()=>L.length,pop,auth,open:openLog};
 if(CUR)auth(CUR);

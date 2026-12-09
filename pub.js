@@ -74,6 +74,31 @@ async function share(id){if(needAcct())return;let k=kindOfId(id);if(!k){await lo
       else if(b.dataset.pf){const f=b.dataset.pf;if(f==='ul')o.ul=o.ul?0:1;else o.memo=o.memo===0?1:0}
       else{const c=b.dataset.c;if(c==='no'){closeSheet();return}if(c==='cp'){copy(linkOf(id));return}if(c==='txt'){closeSheet();L&&L.textShare&&L.textShare(id);return}}
       save(true);soon();draw()})};draw()}
+/* ---------- 한꺼번에 ---------- */
+function setMode(id,v){const o=io(id),lg=kindOfId(id)==='log';if(v==='off'&&!lg)v='';if(v)o.m=v;else delete o.m}
+async function bulk(ids,done){if(needAcct())return;await loadLogs().catch(()=>{});const lg=ids.every(id=>kindOfId(id)==='log');let v='prof';
+  const draw=()=>sheet(`<h2>${ids.length}개 공개 설정</h2>${lg?opt('',v,'시리즈 설정 따르기','시리즈를 공개하면 같이 보여요'):''}${opt(lg?'off':'',v,'나만 보기','다른 사람은 못 봐요')}${opt('link',v,'링크로만','링크를 받은 사람만 볼 수 있어요')}${opt('prof',v,'서재에 공개','내 서재 목록에도 보여요')}
+    <p class="hint">${lg?'R18 로그도 여기서 고른 대로 바뀌어요.':'탭별로 숨기는 건 각 페이지 ⋯ → 링크로 공유에서 할 수 있어요.'}</p><div class="btns"><button class="btn" data-c="no">취소</button><button class="btn pri" data-c="ok">${ids.length}개 바꾸기</button></div>`,e=>{
+    const b=e.target.closest('[data-pm],[data-c]');if(!b)return;if(b.dataset.pm!=null){v=b.dataset.pm;draw();return}
+    if(b.dataset.c==='no'){closeSheet();return}ids.forEach(id=>setMode(id,v));save(true);soon();closeSheet();done&&done();toast(`${ids.length}개를 바꿨어요`)});draw()}
+let PK={t:'char',sel:new Set()};
+async function pick(){if(needAcct())return;await loadLogs().catch(()=>{});const L=LG();
+  const lists={char:store.items.filter(i=>i.kind==='char'&&!isNpc(i)).sort((a,b)=>(titleOf(a)||'~').localeCompare(titleOf(b)||'~','ko')),pair:store.items.filter(i=>i.kind==='pair').sort((a,b)=>b.updated-a.updated),sr:L?L.allSr().slice().sort((a,b)=>b.updated-a.updated):[],log:L?L.allLogs().slice().sort((a,b)=>b.created-a.created):[]};
+  const nm=(k,x)=>k==='sr'?(x.title||'제목 없는 시리즈'):k==='log'?(x.title||'제목 없는 로그'):(titleOf(x)||'이름 없음');
+  const th=(k,x)=>{if(k==='sr')return `<i style="${x.img?`background:url('${x.img}') center/cover`:'background:'+L.srColor(x)}"></i>`;if(k==='log')return '';const f=face(x);return `<i style="${f?`background:url('${f}') center/cover`:paint(cardCol(x))}"></i>`};
+  const sub=(k,x)=>{if(k!=='log')return '';const s=L.allSr().find(y=>y.logs.includes(x.id));return s?`<em>${esc((s.title||'시리즈')+' · '+(s.logs.indexOf(x.id)+1)+'화')}</em>`:''};
+  const chip=id=>{const e=eff(id);return `<small class="pk${e==='prof'?' p':e==='link'?' l':''}">${e==='prof'?'서재':e==='link'?'링크':'나만'}</small>`};
+  const draw=()=>{const t=PK.t,ls=lists[t],all=ls.length&&ls.every(x=>PK.sel.has(x.id));
+    sheet(`<h2>공개할 것 고르기</h2><div class="pkt">${[['char','캐릭터'],['pair','페어'],['sr','시리즈'],['log','로그']].map(([k,l])=>`<button class="${t===k?'on':''}" data-pt2="${k}">${l}<em>${lists[k].length}</em></button>`).join('')}</div>
+    <div class="pka"><span>${t==='char'?'상대는 빼고 보여요':t==='sr'?'시리즈를 공개하면 안의 로그도 함께 보여요':t==='log'?'‘나만’이어도 시리즈를 따라 공개될 수 있어요':''}</span>${ls.length?`<button data-pall="1">${all?'선택 해제':'전체 선택'}</button>`:''}</div>
+    <div class="pkl">${ls.map(x=>`<label class="pkr"><input type="checkbox" data-pid="${esc(x.id)}" ${PK.sel.has(x.id)?'checked':''}>${th(t,x)}<span><b>${x.r19?'<i class="r19">R18</i>':''}${esc(nm(t,x))}</b>${sub(t,x)}</span>${chip(x.id)}</label>`).join('')||'<p class="hint" style="text-align:center;padding:30px 0">아직 없어요.</p>'}</div>
+    <div class="pkb"><button data-pset="${t==='log'?'off':''}">나만 보기</button><button data-pset="link">링크로만</button><button class="pri" data-pset="prof">서재에 공개</button></div><p class="hint" style="text-align:center;margin-top:8px">${PK.sel.size?PK.sel.size+'개 고름':'바꿀 것을 골라 주세요'}</p>`,e=>{
+      const b=e.target.closest('[data-pt2],[data-pall],[data-pset]');if(!b)return;
+      if(b.dataset.pt2){PK.t=b.dataset.pt2;PK.sel.clear();draw();return}
+      if(b.dataset.pall){ls.forEach(x=>all?PK.sel.delete(x.id):PK.sel.add(x.id));draw();return}
+      if(b.dataset.pset!=null){if(!PK.sel.size){toast('먼저 골라 주세요');return}const n=PK.sel.size;PK.sel.forEach(id=>setMode(id,b.dataset.pset));PK.sel.clear();save(true);soon();draw();toast(`${n}개를 바꿨어요`)}});
+    const sh=document.getElementById('sheet');sh.onchange=e=>{const c=e.target.closest('[data-pid]');if(!c)return;c.checked?PK.sel.add(c.dataset.pid):PK.sel.delete(c.dataset.pid);const h=sh.querySelector('.pkb+.hint');if(h)h.textContent=PK.sel.size?PK.sel.size+'개 고름':'바꿀 것을 골라 주세요'}};
+  PK.sel.clear();draw()}
 /* ---------- 주인 화면: 내 서재 ---------- */
 function handleSheet(after){const p=P();prompt2('서재 주소 (영문 소문자·숫자·_)',p.h||'',v=>setHandle(v,()=>{(after||profSheet)()}),'예: moda')}
 function counts(){const p=P(),L=LG(),c={char:[0,0],pair:[0,0],sr:[0,0],log:[0,0]};
@@ -85,13 +110,13 @@ async function profSheet(){if(!CUR){needAcct();return}await loadLogs().catch(()=
   <button class="ptg" data-c="on"><span>서재 공개</span>${sw(p.on)}</button>${p.on?'':'<p class="hint">꺼 두면 서재 첫 화면은 닫히고, 링크로 공유한 것만 열려요.</p>'}
   <div class="psub">서재에 공개 중</div><div class="pcnt">${[['캐릭터','char'],['페어','pair'],['시리즈','sr'],['로그','log']].map(([l,k])=>`<span><b>${c[k][0]}</b><small>${l} / ${c[k][1]}</small></span>`).join('')}</div>
   <p class="hint">각 페이지의 ⋯ → 공유, 로그는 아래 공유 버튼에서 고를 수 있어요. 시리즈를 공개하면 안의 로그도 함께 보여요.</p>
-  <div class="sh-l"><button data-c="deco">서재 꾸미기<small>배너 · 보여 줄 칸 · 순서</small></button><button data-c="addr">주소 바꾸기<small>@${esc(p.h)}</small></button><button data-c="acct">계정 · 동기화<small>${esc(CUR.email||'')}</small></button></div>
+  <div class="sh-l"><button data-c="pick">공개할 것 고르기<small>한꺼번에 바꾸기</small></button><button data-c="deco">서재 꾸미기<small>배너 · 보여 줄 칸 · 순서</small></button><button data-c="addr">주소 바꾸기<small>@${esc(p.h)}</small></button><button data-c="acct">계정 · 동기화<small>${esc(CUR.email||'')}</small></button></div>
   <button class="plink" data-c="cp"><span>${esc(linkOf('').replace(/^https?:\/\//,''))}</span><b>복사</b></button>
   <div class="btns"><button class="btn" data-c="no">닫기</button><button class="btn pri" data-c="see">내 서재 보기</button></div>`,e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;
     if(c==='no')closeSheet();if(c==='cp')copy(linkOf(''));if(c==='see'){closeSheet();soon();run();window.open(linkOf(''),'_blank')}
     if(c==='nm')prompt2('서재 이름',p.name||'',v=>{p.name=v.trim().slice(0,40);save(true);soon();profSheet()},'예: 모도의 서재');
     if(c==='intro')prompt2('소개 한 줄',p.intro||'',v=>{p.intro=v.trim().slice(0,120);save(true);soon();profSheet()},'예: 드림 페어 정리하는 곳');
-    if(c==='on'){p.on=!p.on;save(true);soon();profSheet()}if(c==='acct')acctSheet();if(c==='addr')handleSheet();if(c==='deco')decoSheet()})}
+    if(c==='on'){p.on=!p.on;save(true);soon();profSheet()}if(c==='acct')acctSheet();if(c==='pick')pick();if(c==='addr')handleSheet();if(c==='deco')decoSheet()})}
 let bnIn=null;
 function decoSheet(){const p=P(),d=p.deco,L=LG(),prs=store.items.filter(i=>i.kind==='pair'&&eff(i.id)),fp=byId(d.feat);
   const sub={feat:fp&&eff(fp.id)?titleOf(fp):prs.length?'자동':'공개한 페어 없음',shelf:L?L.allSr().filter(x=>eff(x.id)==='prof').length+'권':'',people:store.items.filter(i=>i.kind==='char'&&!isNpc(i)&&eff(i.id)==='prof').length+'명',recent:'4편',favs:'★ 표시한 것',quote:'밑줄 공개한 로그에서'};
@@ -182,6 +207,13 @@ const css=document.createElement('style');css.textContent=`
 .pdk{display:flex;align-items:center;gap:10px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:14.5px;background:var(--bg)}.pdk.drag{box-shadow:0 4px 14px rgba(0,0,0,.15);position:relative;z-index:2}
 .pdk .hd{color:#bbb;font-style:normal;letter-spacing:-2px;width:22px;height:30px;display:grid;place-items:center;cursor:grab;touch-action:none}.pdk>span{flex:1}.pdk small{color:var(--mute);font-size:12px}.pdk .lnk{font-size:12px;color:var(--mute);padding:0}
 .pswb{border:0;background:none;padding:4px 0 4px 4px;display:flex}
+.pkt{display:flex;gap:16px;border-bottom:1px solid var(--line);margin:0 0 4px}.pkt button{border:0;background:none;padding:0 0 8px;font-size:13.5px;color:var(--mute)}.pkt button.on{color:var(--ink);font-weight:600;box-shadow:inset 0 -2px 0 var(--ink)}.pkt em{font-style:normal;font-size:11px;margin-left:2px}
+.pka{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:12px;color:var(--mute);margin:8px 0 2px;min-height:20px}.pka button{border:0;background:none;color:var(--ink);font-size:12.5px;padding:0;flex:none}
+.pkl{max-height:min(46vh,420px);overflow:auto;overscroll-behavior:contain}
+.pkr{display:flex;align-items:center;gap:10px;padding:9px 2px;border-bottom:1px solid var(--line);font-size:14.5px}.pkr input{width:18px;height:18px;accent-color:var(--ink);margin:0;flex:none}.pkr>i{width:30px;height:40px;border-radius:5px;flex:none}.pkr span{flex:1;min-width:0}.pkr b{display:block;font-weight:400;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pkr span em{display:block;font-style:normal;font-size:11.5px;color:var(--mute)}
+.pkr .r19{font-style:normal;display:inline-block;border:1px solid var(--ink);border-radius:4px;font-size:9.5px;padding:0 3px;margin-right:5px;vertical-align:2px}
+.pkr small.pk{flex:none;font-size:11px;border-radius:99px;padding:3px 8px;background:var(--soft);color:var(--mute)}.pkr small.pk.p{background:var(--ink);color:var(--bg)}.pkr small.pk.l{box-shadow:inset 0 0 0 1px var(--ink);background:none;color:var(--ink)}
+.pkb{display:flex;gap:6px;margin-top:12px}.pkb button{flex:1;height:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:13px;color:var(--ink)}.pkb button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 body.pub #list,body.pub #tabbar,body.pub #drawer,body.pub #hp,body.pub #selbar,body.pub #tourOv{display:none!important}
 body.pub #pg [data-a=edit],body.pub #pg [data-a=charlogs],body.pub #pg [data-a=more],body.pub #pg [data-a=fav],body.pub #pg .addt,body.pub .lfab,body.pub #lg [data-la=more],body.pub #lg [data-la=star],body.pub #lg [data-la=srfav],body.pub #lg .srpp,body.pub #lg .srnew,body.pub #lg .ladd,body.pub #lg .lsra,body.pub #lg [data-la=qtog],body.pub #lg .lsrl [data-la=srpick]{display:none!important}
 #pub{position:fixed;inset:0;z-index:5;background:var(--bg);overflow:auto;color:var(--ink)}
@@ -211,6 +243,6 @@ body.pub #pg [data-a=edit],body.pub #pg [data-a=charlogs],body.pub #pg [data-a=m
 #pub .pend{text-align:center;color:var(--mute);font-size:11px;padding:34px 0 10px}#pub .pend a{color:inherit}
 @media(min-width:1100px){body.pub #pub{right:var(--pw)}body.pub:not(:has(#pg.open)):not(:has(#lg.open)) #pub{right:0}}`;
 document.head.appendChild(css);
-window.PUBX={share,prof:profSheet,soon,run,eff,boot,link:linkOf};
+window.PUBX={bulk,pick,share,prof:profSheet,soon,run,eff,boot,link:linkOf};
 if(window.PUB)boot();
 })();

@@ -99,6 +99,8 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 .selbar{position:fixed;left:50%;bottom:calc(20px + var(--sb));transform:translateX(-50%);z-index:9;display:flex;align-items:center;gap:2px;padding:4px 4px 4px 14px;border-radius:999px;background:#111;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.2);white-space:nowrap;font-size:13px}
 .selbar[hidden]{display:none}.selbar span{margin-right:6px;font-weight:700}.selbar button{border:0;background:none;color:#ddd;height:36px;padding:0 11px;border-radius:999px;font-size:13px}.selbar button.warn{color:#ff8a80}
 body.selon .tabbar{display:none}
+body.selon #grid [data-log]:not([data-k]){position:relative;padding-right:40px}body.selon #grid [data-log]:not([data-k])::after{content:'';position:absolute;right:6px;top:50%;transform:translateY(-50%);width:20px;height:20px;border-radius:50%;border:1.5px solid #bbb;box-sizing:border-box}
+body.selon #grid [data-log].picked::after{border:0;background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3'%3E%3Cpath d='M6 12l4 4 8-8'/%3E%3C/svg%3E") center/14px no-repeat}
 body.selon #grid [data-open]{position:relative}
 body.selon #grid [data-open]::after{content:'';position:absolute;top:8px;left:8px;width:20px;height:20px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.25);box-shadow:0 0 0 1px rgba(0,0,0,.15)}
 body.selon #grid .picked::after{background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3'%3E%3Cpath d='M6 12l4 4 8-8'/%3E%3C/svg%3E") center/14px no-repeat}
@@ -549,7 +551,7 @@ body.selon .nrow>small{margin-right:10px}
   <div class="grid" id="grid"></div>
   <nav class="jump" id="jump" hidden aria-label="초성으로 이동"></nav>
 </main>
-<nav class="selbar" id="selbar" hidden><span id="selN">0개</span><button data-a="selFold">폴더에 넣기</button><button data-a="selUnfold">폴더에서 빼기</button><button data-a="selNpc" id="selNpcB">상대로</button><button data-a="selDel" class="warn">삭제</button></nav>
+<nav class="selbar" id="selbar" hidden><span id="selN">0개</span><button data-a="selFold" data-sk="it">폴더에 넣기</button><button data-a="selUnfold" data-sk="it">폴더에서 빼기</button><button data-a="selSr" data-sk="lg">시리즈에 넣기</button><button data-a="selPair" data-sk="lg">페어 연결</button><button data-a="selPub">공개</button><button data-a="selDel" class="warn">삭제</button></nav>
 <nav class="tabbar" id="tabbar" aria-label="종류"><button data-a="kind" data-v="char">캐릭터</button><button data-a="kind" data-v="pair">페어</button><button data-a="kind" data-v="log">로그</button><button class="plus" data-a="new" aria-label="새로 만들기"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6"><path d="M12 5v14M5 12h14"/></svg></button></nav>
 <section class="page" id="pg" aria-label="페이지"></section>
 <div id="tourOv" hidden><div class="tsh" role="dialog" aria-labelledby="tourT"><div class="tv" id="tourV"></div><div class="tb"><h2 id="tourT"></h2><div id="tourP"></div><div class="tdots" id="tourD"></div></div><div class="tfoot"><button type="button" class="lnk" id="tourSkip">건너뛰기</button><span class="gap"></span><button class="btn" id="tourPrev">이전</button><button class="btn pri" id="tourNext">다음</button></div></div></div>
@@ -713,7 +715,7 @@ function filterSheet(){const f=st.f;f.fold=f.fold||[];f.has=f.has||[];
     saveUI();render()})}
 const SEL=new Set();let selOn=false;
 function selMode(on){selOn=on;SEL.clear();document.body.classList.toggle('selon',on);$('#selbar').hidden=!on;render()}
-function selUpd(){const nb=$('#selNpcB');if(nb)nb.hidden=st.kind!=='char';$('#selN').textContent=SEL.size+'개';document.querySelectorAll('#grid [data-open]').forEach(c=>c.classList.toggle('picked',SEL.has(c.dataset.open)))}
+function selUpd(){const lg=st.kind==='log';document.querySelectorAll('#selbar [data-sk]').forEach(b=>b.hidden=b.dataset.sk!==(lg?'lg':'it'));$('#selN').textContent=SEL.size+'개';document.querySelectorAll('#grid [data-open]').forEach(c=>c.classList.toggle('picked',SEL.has(c.dataset.open)));document.querySelectorAll('#grid [data-log]:not([data-k])').forEach(c=>c.classList.toggle('picked',SEL.has(c.dataset.log)))}
 function selFold(rm){if(!SEL.size){toast('먼저 골라 주세요');return}const items=[...SEL].map(byId).filter(Boolean);
   const fl=rm?store.folders.filter(f=>items.some(i=>i.folders.includes(f.id))):store.folders;
   sheet(`<h2>${SEL.size}개를 ${rm?'폴더에서 빼기':'폴더에 넣기'}</h2>${fl.length?`<div class="sh-l">${fl.map(f=>`<button data-f="${esc(f.id)}">${esc(f.name)}<small>${items.filter(i=>i.folders.includes(f.id)).length}/${items.length} 들어 있음</small></button>`).join('')}</div>`:`<p class="hint">${rm?'고른 것 중 폴더에 든 게 없어요.':'아직 폴더가 없어요.'}</p>`}<div class="btns">${rm?'':'<button class="btn" data-c="new">+ 새 폴더</button>'}<button class="btn pri" data-c="no">닫기</button></div>`,e=>{
@@ -734,7 +736,7 @@ function favRender(){$('#selBtn').style.display='none';$('#fltBtn').style.displa
     :`<div class="empty">아직 즐겨찾기가 없어요.<br>캐릭터·페어·시리즈 페이지 위 ☆를 눌러 모아 보세요.${HLK('page')}</div>`;
   renderDrawer()}
 function render(){
-  $('#selBtn').style.display=st.kind==='log'?'none':'';$('#fltBtn').style.display=st.kind==='npc'?'none':'';
+  $('#selBtn').style.display=st.fav?'none':'';$('#fltBtn').style.display=st.kind==='npc'?'none':'';
   if(st.fav){favRender();return}
   if(st.kind==='log'){logsRender();return}
   if(st.kind==='npc'){npcRender();return}
@@ -1455,6 +1457,8 @@ $('#pg').addEventListener('pointerdown',e=>{const g=e.target.closest('[data-grip
 
 /* ---------- 클릭 ---------- */
 document.addEventListener('click',e=>{
+  if(selOn&&st.kind==='log'){const lr=e.target.closest('#grid [data-log]:not([data-k])');if(lr){e.stopImmediatePropagation();const id=lr.dataset.log;SEL.has(id)?SEL.delete(id):SEL.add(id);selUpd();return}
+    if(e.target.closest('#grid [data-sr],#grid [data-k]')){e.stopImmediatePropagation();toast('로그 목록에서 골라 주세요');return}}
   const o=e.target.closest('[data-open]');if(o&&selOn&&o.closest('#grid')){const id=o.dataset.open;SEL.has(id)?SEL.delete(id):SEL.add(id);selUpd();return}
   if(o){const id=o.dataset.open;if(isNpc(byId(id))){npcSheet(id);return}if(pg&&pg.edit&&pg.id!==id)finishEdit(true);if(byId(id))openPage(id);return}
   const b=e.target.closest('[data-a]');
@@ -1483,7 +1487,10 @@ document.addEventListener('click',e=>{
     case 'fclear':st.f={};saveUI();render();break;
     case 'selFold':selFold(false);break;case 'selUnfold':selFold(true);break;
     case 'selNpc':{const its=[...SEL].map(byId).filter(i=>i&&i.kind==='char'&&!i.npc);if(!its.length){toast('캐릭터를 골라 주세요');break}its.forEach(i=>{i.npc=true;i.updated=Date.now()});save(true);selMode(false);render();toast(`${its.length}명을 상대로 옮겼어요`);break}
-    case 'selDel':{if(!SEL.size){toast('먼저 골라 주세요');break}const n=SEL.size;ask(`${n}개를 지울까요?`,'지우기',()=>{store.items=store.items.filter(i=>!SEL.has(i.id));save(true);selMode(false);toast(`${n}개를 지웠어요`)},'되돌릴 수 없어요.');break}
+    case 'selPub':{if(!SEL.size){toast('먼저 골라 주세요');break}window.PUBX&&PUBX.bulk([...SEL],()=>selMode(false));break}
+    case 'selSr':{if(!SEL.size){toast('먼저 골라 주세요');break}loadLogs().then(L=>L.bulkSr([...SEL],()=>selMode(false)));break}
+    case 'selPair':{if(!SEL.size){toast('먼저 골라 주세요');break}loadLogs().then(L=>L.bulkPair([...SEL],()=>selMode(false)));break}
+    case 'selDel':{if(!SEL.size){toast('먼저 골라 주세요');break}if(st.kind==='log'){const ids=[...SEL];ask(`로그 ${ids.length}편을 지울까요?`,'지우기',()=>{loadLogs().then(L=>{L.delLogs(ids);selMode(false);toast(`${ids.length}편을 지웠어요`)})},'본문과 밑줄도 함께 지워지고, 되돌릴 수 없어요.');break}const n=SEL.size;ask(`${n}개를 지울까요?`,'지우기',()=>{store.items=store.items.filter(i=>!SEL.has(i.id));save(true);selMode(false);toast(`${n}개를 지웠어요`)},'되돌릴 수 없어요.');break}
     case 'search':{const s=$('#srch');s.hidden=!s.hidden;if(!s.hidden)$('#q').focus();else{st.q='';$('#q').value='';render()}break}
     case 'view':if(b.dataset.v==='album'&&st.view==='album'){st.cols=st.cols>=4?2:st.cols+1;setTimeout(()=>{const n=$('#colsN');toast((n?n.textContent:st.cols)+'열로 볼게요')},30)}st.view=b.dataset.v;saveUI();render();break;
     case 'nview':st.nview=b.dataset.v;saveUI();render();break;
@@ -1680,14 +1687,14 @@ window.addEventListener('online',()=>syncSoon());
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=154';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=155';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
   loadLogs().then(()=>{if(st.kind==='log')LOGS.render()}).catch(()=>{if(st.kind==='log')g.innerHTML='<div class="empty">로그를 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.</div>'})}
 
 load();applyHide();render();fbInit();
-{const s=document.createElement('script');s.src='pub.js?v=3';document.head.appendChild(s)}
+{const s=document.createElement('script');s.src='pub.js?v=4';document.head.appendChild(s)}
 if(!window.PUB)setTimeout(()=>{(window.requestIdleCallback||(f=>f()))(()=>loadLogs().catch(()=>{}))},1500);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
