@@ -317,6 +317,7 @@ button.srcov{cursor:pointer}.srcp{position:absolute;inset:auto 0 6px;text-align:
 .ltoc .tr{display:flex;width:100%;gap:12px;align-items:baseline;padding:11px 18px;border:0;background:none;text-align:left;font-size:14px;color:var(--ink)}.ltoc .tr em{font-style:normal;font-size:12px;color:var(--mute);width:20px;flex:none}.ltoc .tr span{flex:1;min-width:0}
 .ltoc .tr.cur{background:var(--soft);font-weight:600}.ltoc .tr small{font-size:11px;color:var(--mute);font-weight:400;flex:none}
 .ltoc .tq{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 18px;color:var(--ink)}.ltoc .tq p{margin:0;font-size:13.5px;line-height:1.6;white-space:pre-line}.ltoc .tq small{display:block;font-size:11px;color:var(--mute);margin-top:4px}
+#r2 .ib.svt{width:32px;height:32px;flex:none}
 .ltoc .tsw{display:flex;gap:6px;padding:10px 18px 4px}.ltoc .tsw button{font-size:12px;padding:5px 11px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--mute)}.ltoc .tsw button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ltoc .tep{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute);padding:14px 18px 2px}.ltoc .tep em{font-style:normal}
 .ltoc .tnone{text-align:center;color:var(--mute);font-size:13px;line-height:1.6;padding:40px 0}
