@@ -28,7 +28,9 @@ function itemSnap(id){const it=JSON.parse(JSON.stringify(byId(id))),hide=new Set
   it.vers=it.vers.filter(v=>!hide.has(v.id));if(!it.vers.length)return null;it.vers.forEach(v=>{v.tabs=v.tabs.filter(t=>!hide.has(t.id));if(!v.tabs.length)v.tabs=[{id:'t0',name:'기본',blocks:[]}];v.folders=[]});
   it.folders=[];it.wk='';if(it.kind==='pair')it.members=it.members.map(m=>({ref:m.ref,name:memName(m)||''}));return it}
 async function run(){if(window.PUB||!CUR||!fdb)return;const p=P();if(!p.h)return;if(busy){again=true;return}busy=true;
-  try{const need=Object.keys(p.items).some(id=>!byId(id))||true;if(need)await loadLogs().catch(()=>{});const L=LG();
+  try{if(SP.uid!==CUR.uid){SP={h:{},img:{},n:{},uid:CUR.uid};saveSP()}
+    if(SP.hreg!==p.h){const r=fdb.collection('monoh').doc(p.h),d=await r.get();if(d.exists&&d.data().uid!==CUR.uid){toast(`서재 주소 @${p.h}를 다른 사람이 쓰고 있어요. 내 서재에서 주소를 바꿔 주세요`);busy=false;return}if(!d.exists)await r.set({uid:CUR.uid});SP.hreg=p.h;saveSP()}
+    const need=Object.keys(p.items).some(id=>!byId(id))||true;if(need)await loadLogs().catch(()=>{});const L=LG();
     const want=new Map();Object.keys(p.items).forEach(id=>{const k=kindOfId(id);if(k&&eff(id))want.set(id,k)});
     if(L)L.allLogs().forEach(m=>{if(!want.has(m.id)&&eff(m.id))want.set(m.id,'log')});
     for(const [id,k] of want){const m=eff(id);let obj=null,body=null,t='';
@@ -48,7 +50,7 @@ async function run(){if(window.PUB||!CUR||!fdb)return;const p=P();if(!p.h)return
 async function setHandle(h,cb){h=String(h||'').trim().toLowerCase();if(!/^[a-z0-9_]{3,20}$/.test(h)){toast('영문 소문자·숫자·_ 3~20자로 정해 주세요');return}
   if(!CUR||!fdb){toast('로그인해야 정할 수 있어요');return}const p=P();if(h===p.h){cb&&cb();return}
   try{const r=fdb.collection('monoh').doc(h),d=await r.get();if(d.exists&&d.data().uid!==CUR.uid){toast('이미 누가 쓰는 주소예요');return}
-    await r.set({uid:CUR.uid});if(p.h)await fdb.collection('monoh').doc(p.h).delete().catch(()=>{});p.h=h;SP.h={};saveSP();save(true);toast('주소를 정했어요');cb&&cb();soon()}
+    await r.set({uid:CUR.uid});if(p.h)await fdb.collection('monoh').doc(p.h).delete().catch(()=>{});p.h=h;SP.h={};SP.hreg=h;saveSP();save(true);toast('주소를 정했어요');cb&&cb();soon()}
   catch(e){console.warn(e);toast(e&&e.code==='permission-denied'?'공개 저장소 권한이 아직 없어요 (Firestore 규칙 확인)':'주소를 정하지 못했어요')}}
 /* ---------- 주인 화면: 공유 시트 ---------- */
 const sw=on=>`<span class="psw ${on?'on':''}"></span>`;

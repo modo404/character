@@ -571,10 +571,12 @@ body.selon .nrow>small{margin-right:10px}
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-check-compat.js"></script>
 <script>
 /* ---------- 로그인·동기화 설정 ----------
-   OOC 서랍과 같은 Firebase 프로젝트(oocshelf)를 써서, 같은 주소(modo404.github.io)에서는 로그인이 함께 유지돼요.
+   모노로그 전용 Firebase 프로젝트(monolog-62191)를 써요. 예전 저장소(oocshelf)는 '예전 저장소에서 가져오기'와 나중의 OOC 연결에만 써요.
    데이터 자리: users/{uid}/chars (캐릭터·페어), users/{uid}/charimg (사진), users/{uid}/charmeta (폴더·템플릿) */
-const FB_CFG={apiKey:"AIzaSyCb_P-o_JbACqjSgNWc7v1vgHazQcynTXU",authDomain:"oocshelf.firebaseapp.com",projectId:"oocshelf",storageBucket:"oocshelf.firebasestorage.app",messagingSenderId:"160755037311",appId:"1:160755037311:web:ebb9ae3e0cdda3f030bb4a"};
-const RECAPTCHA_SITE_KEY="6LesXDcuAAAAAJqwwjOjfuejb-bbxGHT3StizF93";
+const FB_CFG={apiKey:"AIzaSyBR2Klwn3RqiDrw2LT4GL8VsC_bwAn6ozc",authDomain:"monolog-62191.firebaseapp.com",projectId:"monolog-62191",storageBucket:"monolog-62191.firebasestorage.app",messagingSenderId:"662628207060",appId:"1:662628207060:web:ef42322536d3fdc925ae41"};
+/* OOC 서랍 프로젝트: 예전 저장소에서 옮겨 오기 · 나중에 OOC 연결용 */
+const OOC_CFG={apiKey:"AIzaSyCb_P-o_JbACqjSgNWc7v1vgHazQcynTXU",authDomain:"oocshelf.firebaseapp.com",projectId:"oocshelf",storageBucket:"oocshelf.firebasestorage.app",messagingSenderId:"160755037311",appId:"1:160755037311:web:ebb9ae3e0cdda3f030bb4a"};
+const OOC_RECAPTCHA="6LesXDcuAAAAAJqwwjOjfuejb-bbxGHT3StizF93",RECAPTCHA_SITE_KEY="";
 </script>
 <script>
 /* ---------- 기본 도구 ---------- */
@@ -1646,9 +1648,9 @@ async function login(){if(!FB){toast(location.protocol==='https:'?'로그인 기
   try{await firebase.auth().signInWithPopup(p)}catch(e){const c=e&&e.code;if(c==='auth/popup-blocked'||c==='auth/operation-not-supported-in-this-environment'||c==='auth/cancelled-popup-request'){try{await firebase.auth().signInWithRedirect(p)}catch(e2){authErr(e2)}return}authErr(e)}}
 function authErr(e){const c=e&&e.code||'';if(!c||c==='auth/popup-closed-by-user'||c==='auth/cancelled-popup-request')return;toast('로그인하지 못했어요 ('+c.replace('auth/','')+')')}
 function acctSheet(){
-  if(!CUR){sheet(`<h2>구글로 로그인</h2><p class="hint" style="margin-top:-4px">로그인하면 캐릭터·페어·사진·폴더·템플릿이 계정에 저장돼서 다른 기기에서도 같이 볼 수 있어요. OOC 서랍과 같은 계정이라, 한쪽에서 로그인하면 다른 쪽도 로그인돼요.</p>${FB?'':`<p class="hint">${location.protocol==='https:'?'로그인 기능을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.':'이 화면에서는 로그인을 쓸 수 없어요. GitHub Pages 주소(modo404.github.io/character)에서 열어 주세요.'}</p>`}<div class="btns"><button class="btn" data-c="no">닫기</button><button class="btn pri" data-c="in">구글로 로그인</button></div>`,e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no')closeSheet();if(c==='in'){closeSheet();login()}});return}
-  sheet(`<h2>${esc(CUR.email||'내 계정')}</h2><p class="hint" style="margin-top:-4px">${({ok:'모든 내용이 계정에 저장돼 있어요.',busy:'동기화하는 중이에요.',err:'마지막 동기화에 실패했어요. 잠시 뒤 다시 시도해요.',off:''})[SY.state]||''}</p><div class="sh-l" style="margin-top:8px"><button data-c="now">지금 동기화</button><button data-c="out" class="warn">로그아웃<small>이 기기의 내용은 그대로 남아요</small></button></div><div class="btns"><button class="btn pri" data-c="no">닫기</button></div>`,e=>{
-    const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no')closeSheet();if(c==='now'){closeSheet();SM.metaHash='';syncNow(true)}if(c==='out'){closeSheet();firebase.auth().signOut();toast('로그아웃했어요')}})}
+  if(!CUR){sheet(`<h2>구글로 로그인</h2><p class="hint" style="margin-top:-4px">로그인하면 캐릭터·페어·사진·폴더·템플릿이 계정에 저장돼서 다른 기기에서도 같이 볼 수 있어요..</p>${FB?'':`<p class="hint">${location.protocol==='https:'?'로그인 기능을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.':'이 화면에서는 로그인을 쓸 수 없어요. GitHub Pages 주소(modo404.github.io/character)에서 열어 주세요.'}</p>`}<div class="btns"><button class="btn" data-c="no">닫기</button><button class="btn pri" data-c="in">구글로 로그인</button></div>`,e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no')closeSheet();if(c==='in'){closeSheet();login()}});return}
+  sheet(`<h2>${esc(CUR.email||'내 계정')}</h2><p class="hint" style="margin-top:-4px">${({ok:'모든 내용이 계정에 저장돼 있어요.',busy:'동기화하는 중이에요.',err:'마지막 동기화에 실패했어요. 잠시 뒤 다시 시도해요.',off:''})[SY.state]||''}</p><div class="sh-l" style="margin-top:8px"><button data-c="now">지금 동기화</button><button data-c="mig">예전 저장소에서 가져오기<small>OOC 서랍과 같이 쓰던 곳에 있던 내용</small></button><button data-c="out" class="warn">로그아웃<small>이 기기의 내용은 그대로 남아요</small></button></div><div class="btns"><button class="btn pri" data-c="no">닫기</button></div>`,e=>{
+    const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no')closeSheet();if(c==='now'){closeSheet();SM.metaHash='';syncNow(true)}if(c==='mig'){closeSheet();migrate()}if(c==='out'){closeSheet();firebase.auth().signOut();toast('로그아웃했어요')}})}
 function syncSoon(){if(!CUR)return;clearTimeout(syncT);syncT=setTimeout(()=>syncNow(),1500)}
 async function syncNow(loud){if(!CUR||!fdb)return;if(syncBusy){syncAgain=true;return}syncBusy=true;setSY('busy');
   try{const imgs={},batchItems=[];
@@ -1668,7 +1670,7 @@ async function applyRemote(id,d){const loc=byId(id);
   if(loc&&loc.updated===d.updated){SM.synced[id]=d.updated;if(packJ(loc,{})===d.j)return false} // 같은 시각인데 내용이 다르면(예전 버전이 고친 사본) 서버 쪽으로 맞춤
   if(pg&&pg.id===id&&pg.edit)return false;
   const it=normItem(await unpackJ(d.j));const k=store.items.findIndex(x=>x.id===id);if(k>=0)store.items[k]=it;else store.items.push(it);SM.synced[id]=d.updated;return true}
-function startSync(u){stopSync();if(SM.uid!==u.uid){SM.uid=u.uid;SM.synced={};SM.up={};SM.metaHash='';SM.metaAt=0;saveSM()}setSY('busy');
+function startSync(u){stopSync();setTimeout(()=>{if(CUR&&CUR.uid===u.uid)migAsk()},2500);if(SM.uid!==u.uid){SM.uid=u.uid;SM.synced={};SM.up={};SM.metaHash='';SM.metaAt=0;saveSM()}setSY('busy');
   let first=true;
   unsubs.push(fdb.collection('users').doc(u.uid).collection('chars').onSnapshot(async snap=>{let ch=false;
     for(const c of snap.docChanges()){if(c.type==='removed')continue;try{if(await applyRemote(c.doc.id,c.doc.data()))ch=true}catch(e){console.warn(e)}}
@@ -1684,6 +1686,21 @@ function startSync(u){stopSync();if(SM.uid!==u.uid){SM.uid=u.uid;SM.synced={};SM
 function stopSync(){unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];setSY('off')}
 window.addEventListener('online',()=>syncSoon());
 
+/* ---------- 예전 저장소(oocshelf) → 새 저장소(monolog) ---------- */
+function oocApp(){let a=firebase.apps.find(x=>x.name==='ooc');if(!a){a=firebase.initializeApp(OOC_CFG,'ooc');try{const EP=firebase.appCheck.ReCaptchaEnterpriseProvider;a.appCheck().activate(EP?new EP(OOC_RECAPTCHA):OOC_RECAPTCHA,true)}catch(e){console.warn('App Check',e)}}return a}
+let migBusy=false;
+async function migrate(){if(migBusy)return;if(!CUR||!fdb){toast('먼저 로그인해 주세요');return}migBusy=true;
+  try{const oa=oocApp(),au=oa.auth();if(!au.currentUser){toast('예전 계정으로 한 번 더 로그인해 주세요');await au.signInWithPopup(new firebase.auth.GoogleAuthProvider())}
+    const od=oa.firestore(),ou=au.currentUser.uid,mine=c=>fdb.collection('users').doc(CUR.uid).collection(c);let n=0,cp=0;
+    for(const col of ['charmeta','chars','charimg','logs','logbody']){const snap=await od.collection('users').doc(ou).collection(col).get();
+      for(const d of snap.docs){n++;if(n%20===0)toast(`옮기는 중… ${n}`);const v=d.data(),dst=mine(col).doc(d.id),cur=await dst.get();
+        if(cur.exists&&(['charimg','logbody'].includes(col)||(+cur.data().updated||0)>=(+v.updated||0)))continue;await dst.set(v);cp++}}
+    SM.mig=Date.now();saveSM();toast(cp?`${cp}개를 옮겼어요. 새로 불러올게요`:'옮길 게 없어요. 이미 다 있어요');if(cp)setTimeout(()=>location.reload(),1200)}
+  catch(e){console.warn(e);toast(e&&e.code==='auth/popup-blocked'?'팝업이 막혔어요. 다시 눌러 주세요':e&&e.code==='permission-denied'?'저장소 권한이 없어요 (새 프로젝트 규칙 확인)':'옮기지 못했어요 ('+((e&&e.code)||'오류')+')')}
+  migBusy=false}
+function migAsk(){if(SM.mig||SM.migAsked)return;SM.migAsked=1;saveSM();
+  sheet(`<h2>저장소를 옮겼어요</h2><p class="hint" style="margin-top:-4px">모노로그가 이제 OOC 서랍과 따로 된 저장소를 써요. 예전 저장소에 있던 캐릭터·사진·로그를 이쪽으로 가져올까요? 예전 계정으로 한 번 더 로그인하면 돼요. 예전 내용은 지워지지 않아요.</p><div class="btns"><button class="btn" data-c="no">나중에</button><button class="btn pri" data-c="go">가져오기</button></div><p class="hint">나중에 하려면 내 서재 → 계정 · 동기화 → ‘예전 저장소에서 가져오기’.</p>`,e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no')closeSheet();if(c==='go'){closeSheet();migrate()}})}
+
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
@@ -1694,7 +1711,7 @@ function logsRender(){if(window.LOGS){LOGS.render();return}
   loadLogs().then(()=>{if(st.kind==='log')LOGS.render()}).catch(()=>{if(st.kind==='log')g.innerHTML='<div class="empty">로그를 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.</div>'})}
 
 load();applyHide();render();fbInit();
-{const s=document.createElement('script');s.src='pub.js?v=4';document.head.appendChild(s)}
+{const s=document.createElement('script');s.src='pub.js?v=5';document.head.appendChild(s)}
 if(!window.PUB)setTimeout(()=>{(window.requestIdleCallback||(f=>f()))(()=>loadLogs().catch(()=>{}))},1500);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
