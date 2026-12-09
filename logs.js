@@ -512,12 +512,12 @@ function render(){ensureUI();LK=U.look;
   const g=$('#grid');g.className='grid lgrid';$('#jump').hidden=true;
   if(qv){const hl=U.bm==='hl',st=list.filter(m=>m.star).sort((a,b)=>(b.starAt||b.updated)-(a.starAt||a.updated));
     const sw=`<div class="bmsw"><button class="${hl?'':'on'}" data-la="bm" data-v="">북마크한 로그 <em>${L.filter(m=>m.star).length}</em></button><button class="${hl?'on':''}" data-la="bm" data-v="hl">밑줄 <em>${L.reduce((a,m)=>a+m.quotes.length,0)}</em></button></div>`;
-    if(hl)g.innerHTML=sw+(qs.length?qs.map(({m,q})=>`<button class="qcard" data-log="${esc(m.id)}" data-k="${q.k}"><p>${esc(q.t)}</p><small>${esc(m.title||'제목 없는 로그')}</small></button>`).join(''):`<div class="empty">${L.some(m=>m.quotes.length)?'찾는 밑줄이 없어요.':'아직 밑줄이 없어요.<br>로그를 읽다가 문단을 누르면 밑줄을 그을 수 있어요.'}</div>`);
-    else g.innerHTML=sw+(st.length?st.map(m=>{const P=pairInfo(m.refs),x=SR.find(z=>z.logs.includes(m.id));return `<button class="lrow bmrow" data-log="${esc(m.id)}"><span class="ltx"><b>${esc(m.title||'제목 없는 로그')}</b><small>${esc([m.refs.length?P.lab:'',x?`${x.title||'제목 없는 시리즈'} · ${srLogs(x).indexOf(m.id)+1}화`:''].filter(Boolean).join(' · '))}</small></span><span class="bmst" aria-hidden="true">★</span></button>`}).join(''):`<div class="empty">${L.some(m=>m.star)?'찾는 로그가 없어요.':'아직 북마크한 로그가 없어요.<br>로그 위쪽 ☆나 ⋯ 메뉴에서 북마크할 수 있어요.'}</div>`)}
-  else g.innerHTML=list.length?listHtml(list):`<div class="empty">${L.length?'찾는 로그가 없어요.':'아직 로그가 없어요.<br>+ 버튼으로 채팅 로그를 붙여 넣어 보세요.'}</div>`;
+    if(hl)g.innerHTML=sw+(qs.length?qs.map(({m,q})=>`<button class="qcard" data-log="${esc(m.id)}" data-k="${q.k}"><p>${esc(q.t)}</p><small>${esc(m.title||'제목 없는 로그')}</small></button>`).join(''):`<div class="empty">${L.some(m=>m.quotes.length)?'찾는 밑줄이 없어요.':'아직 밑줄이 없어요.<br>로그를 읽다가 글자를 골라 밑줄을 그을 수 있어요.'+HLK('log')}</div>`);
+    else g.innerHTML=sw+(st.length?st.map(m=>{const P=pairInfo(m.refs),x=SR.find(z=>z.logs.includes(m.id));return `<button class="lrow bmrow" data-log="${esc(m.id)}"><span class="ltx"><b>${esc(m.title||'제목 없는 로그')}</b><small>${esc([m.refs.length?P.lab:'',x?`${x.title||'제목 없는 시리즈'} · ${srLogs(x).indexOf(m.id)+1}화`:''].filter(Boolean).join(' · '))}</small></span><span class="bmst" aria-hidden="true">★</span></button>`}).join(''):`<div class="empty">${L.some(m=>m.star)?'찾는 로그가 없어요.':'아직 북마크한 로그가 없어요.<br>로그 위쪽 ☆나 ⋯ 메뉴에서 북마크할 수 있어요.'+HLK('log')}</div>`)}
+  else g.innerHTML=list.length?listHtml(list):`<div class="empty">${L.length?'찾는 로그가 없어요.':'아직 로그가 없어요.<br>+ 버튼으로 채팅 로그를 붙여 넣어 보세요.'+HLK('log')}</div>`;
   renderDrawer();backfillPre()}
 function shelfHtml(xs){
-  if(!xs.length)return `<div class="empty">${SR.length?'찾는 시리즈가 없어요.':'아직 시리즈가 없어요.<br>+ 버튼으로 시리즈를 만들고 로그를 꽂아 보세요.'}</div>${nosRow()}`;
+  if(!xs.length)return `<div class="empty">${SR.length?'찾는 시리즈가 없어요.':'아직 시리즈가 없어요.<br>+ 버튼으로 시리즈를 만들고 로그를 꽂아 보세요.'+HLK('log')}</div>${nosRow()}`;
   const mode=U.shelf||'pair',G=new Map(),add=(k,lab,its,x,sub)=>{if(!G.has(k))G.set(k,{lab,its,xs:[],sub:sub||''});G.get(k).xs.push(x)};
   xs.forEach(x=>{const its=x.refs.map(byId).filter(Boolean);
     if(mode==='one')add('*','모든 시리즈',[],x);
