@@ -660,7 +660,7 @@ const itemFolds=i=>i.kind==='pair'?[...new Set([...(i.folders||[]),...pairAuto(i
 const refsFolds=refs=>{const its=refs.map(byId).filter(Boolean);return commonF(its.map(i=>i.kind==='pair'?itemFolds(i):(i.folders||[])))};window.refsFolds=refsFolds;
 const vInF=i=>{if(!st.folder||i.folders.includes(st.folder))return '';return i.vers.filter(v=>(v.folders||[]).includes(st.folder)).map(v=>v.label).join(', ')};
 const vC=(i,n)=>{const v=i&&i.vers&&i.vers[n];return v&&v.cov?{...i,...v.cov}:i};const vCF=i=>{if(!st.folder||!i.vers||i.folders.includes(st.folder))return i;const k=i.vers.findIndex(v=>(v.folders||[]).includes(st.folder));return k>=0?vC(i,k):i};const covT=()=>{const i=curI(),v=i.vers[pg.ver];return v&&v.cov?v.cov:i};
-const face=i=>i&&i.tmode!=='color'&&(i.thumb||i.img)||'';
+const face=i=>!st.hideimg&&i&&i.tmode!=='color'&&(i.thumb||i.img)||'';
 function okFp(f){if(!f||typeof f!=='object')return null;const n=v=>+v,x=n(f.x),y=n(f.y),z=n(f.z),a=n(f.a);if(![x,y,z,a].every(isFinite)||a<=0)return null;return {x:Math.min(1,Math.max(0,x)),y:Math.min(1,Math.max(0,y)),z:Math.min(5,Math.max(1,z)),a}}
 function fpBox(s,a,fa){fa=fa||1;const W=(a>=fa?a/fa:1)*s.z,H=(a>=fa?1:fa/a)*s.z;return [W,H]}
 function fpCss(s,a,fa){const [W,H]=fpBox(s,a,fa);return `width:${(W*100).toFixed(2)}%;height:${(H*100).toFixed(2)}%;left:${((.5-s.x*W)*100).toFixed(2)}%;top:${((.5-s.y*H)*100).toFixed(2)}%`}
@@ -1441,7 +1441,7 @@ document.addEventListener('click',e=>{
     case 'miniex':$('#drawer').classList.remove('open');loadLogs().then(L=>L.miniEx()).catch(()=>toast('불러오지 못했어요'));break;
     case 'acct':acctSheet();break;
     case 'fold':folderSheet();break;
-    case 'hideimg':st.hideimg=!st.hideimg;saveUI();applyHide();toast(st.hideimg?'사진을 가렸어요':'사진을 다시 보여요');break;
+    case 'hideimg':st.hideimg=!st.hideimg;saveUI();applyHide();render();if(pg)drawPage(true);toast(st.hideimg?'사진을 가렸어요':'사진을 다시 보여요');break;
     case 'group':st.group=!st.group;saveUI();render();break;
     case 'selmode':selMode(!selOn);break;
     case 'filter':if(!window._shH){window._shH=true;history.pushState({sh:1},'')}if(st.kind==='log'){loadLogs().then(L=>L.filterSheet()).catch(()=>{});break}filterSheet();break;
