@@ -79,19 +79,19 @@ function handleSheet(after){const p=P();prompt2('서재 주소 (영문 소문자
 function counts(){const p=P(),L=LG(),c={char:[0,0],pair:[0,0],sr:[0,0],log:[0,0]};
   store.items.forEach(i=>{if(i.kind==='char'&&isNpc(i))return;const k=i.kind;c[k][1]++;if(eff(i.id)==='prof')c[k][0]++});
   if(L){L.allSr().forEach(x=>{c.sr[1]++;if(eff(x.id)==='prof')c.sr[0]++});L.allLogs().forEach(m=>{c.log[1]++;if(eff(m.id)==='prof')c.log[0]++})}return c}
-async function profSheet(){if(!CUR){needAcct();return}await loadLogs().catch(()=>{});const p=P();if(!p.h){handleSheet();return}const c=counts();
+async function profSheet(){if(!CUR){needAcct();return}await loadLogs().catch(()=>{});const p=P();if(!p.h){sheet(`<h2>내 서재</h2><p class="hint">서재 주소를 정하면 캐릭터·페어·로그를 링크로 공유하거나 서재에 모아 보여 줄 수 있어요.</p><div class="sh-l"><button data-c="h">서재 주소 정하기</button><button data-c="acct">계정 · 동기화<small>${esc(CUR.email||'')}</small></button></div>`,e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='h')handleSheet();if(c==='acct')acctSheet()});return}const c=counts();
   sheet(`<h2>내 서재</h2><div class="pme"><span class="pav">${esc((p.name||p.h||'?').slice(0,1))}</span><span><b>${esc(p.name||'이름 없음')}</b><small>@${esc(p.h)}</small></span><button class="btn" data-c="nm">바꾸기</button></div>
   <button class="pin2" data-c="intro">${p.intro?esc(p.intro):'<span>소개 한 줄 쓰기</span>'}</button>
   <button class="ptg" data-c="on"><span>서재 공개</span>${sw(p.on)}</button>${p.on?'':'<p class="hint">꺼 두면 서재 첫 화면은 닫히고, 링크로 공유한 것만 열려요.</p>'}
   <div class="psub">서재에 공개 중</div><div class="pcnt">${[['캐릭터','char'],['페어','pair'],['시리즈','sr'],['로그','log']].map(([l,k])=>`<span><b>${c[k][0]}</b><small>${l} / ${c[k][1]}</small></span>`).join('')}</div>
   <p class="hint">각 페이지의 ⋯ → 공유, 로그는 아래 공유 버튼에서 고를 수 있어요. 시리즈를 공개하면 안의 로그도 함께 보여요.</p>
-  <div class="sh-l"><button data-c="deco">서재 꾸미기<small>배너 · 보여 줄 칸 · 순서</small></button><button data-c="addr">주소 바꾸기<small>@${esc(p.h)}</small></button></div>
+  <div class="sh-l"><button data-c="deco">서재 꾸미기<small>배너 · 보여 줄 칸 · 순서</small></button><button data-c="addr">주소 바꾸기<small>@${esc(p.h)}</small></button><button data-c="acct">계정 · 동기화<small>${esc(CUR.email||'')}</small></button></div>
   <button class="plink" data-c="cp"><span>${esc(linkOf('').replace(/^https?:\/\//,''))}</span><b>복사</b></button>
   <div class="btns"><button class="btn" data-c="no">닫기</button><button class="btn pri" data-c="see">내 서재 보기</button></div>`,e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;
     if(c==='no')closeSheet();if(c==='cp')copy(linkOf(''));if(c==='see'){closeSheet();soon();run();window.open(linkOf(''),'_blank')}
     if(c==='nm')prompt2('서재 이름',p.name||'',v=>{p.name=v.trim().slice(0,40);save(true);soon();profSheet()},'예: 모도의 서재');
     if(c==='intro')prompt2('소개 한 줄',p.intro||'',v=>{p.intro=v.trim().slice(0,120);save(true);soon();profSheet()},'예: 드림 페어 정리하는 곳');
-    if(c==='on'){p.on=!p.on;save(true);soon();profSheet()}if(c==='addr')handleSheet();if(c==='deco')decoSheet()})}
+    if(c==='on'){p.on=!p.on;save(true);soon();profSheet()}if(c==='acct')acctSheet();if(c==='addr')handleSheet();if(c==='deco')decoSheet()})}
 let bnIn=null;
 function decoSheet(){const p=P(),d=p.deco,L=LG(),prs=store.items.filter(i=>i.kind==='pair'&&eff(i.id)),fp=byId(d.feat);
   const sub={feat:fp&&eff(fp.id)?titleOf(fp):prs.length?'자동':'공개한 페어 없음',shelf:L?L.allSr().filter(x=>eff(x.id)==='prof').length+'권':'',people:store.items.filter(i=>i.kind==='char'&&!isNpc(i)&&eff(i.id)==='prof').length+'명',recent:'4편',favs:'★ 표시한 것',quote:'밑줄 공개한 로그에서'};
