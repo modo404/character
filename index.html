@@ -1750,7 +1750,7 @@ function logsRender(){if(window.LOGS){LOGS.render();return}
   loadLogs().then(()=>{if(st.kind==='log')LOGS.render()}).catch(()=>{if(st.kind==='log')g.innerHTML='<div class="empty">로그를 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.</div>'})}
 
 load();applyHide();render();fbInit();
-{const s=document.createElement('script');s.src='pub.js?v=15';document.head.appendChild(s)}
+{const s=document.createElement('script');s.src='pub.js?v=16';document.head.appendChild(s)}
 {const s=document.createElement('script');s.src='coach.js?v=2';document.head.appendChild(s)}
 if(!window.PUB)setTimeout(()=>{(window.requestIdleCallback||(f=>f()))(()=>loadLogs().catch(()=>{}))},1500);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

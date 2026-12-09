@@ -373,6 +373,8 @@ async function preview(){if(!CUR){needAcct();return}const p=P();if(!p.h){profShe
 function pvClose(){const w=document.getElementById('pubv');if(w)w.remove();document.body.classList.remove('pvon')}
 function pvRedraw(){if(!document.getElementById('pubv'))return;const sc=document.querySelector('#pubv .pvin'),y=sc.scrollTop;draw(prevCtx());sc.scrollTop=y}
 window.addEventListener('popstate',()=>{if(document.getElementById('pubv')&&!(history.state&&history.state.pv))pvClose()});
+document.addEventListener('click',e=>{if(!document.getElementById('pubv'))return;const b=e.target.closest('#drawer [data-a],#tabbar [data-a],#dpan [data-a],[data-a=kind],[data-a=folder],[data-a=favv]');if(!b||b.dataset.a==='libv'||b.closest('#pubv'))return;
+  pvClose();if(history.state&&history.state.pv)history.replaceState(null,'')},true);
 document.addEventListener('scroll',e=>{const c=e.target;if(!c.classList||!c.classList.contains('bnc'))return;const n=c.children.length,k=Math.round(c.scrollLeft/Math.max(1,c.clientWidth));const w=c.parentNode;w.querySelectorAll('.bnd i').forEach((x,i)=>x.classList.toggle('on',i===k));const t=w.querySelector('.bnn');if(t)t.textContent=(k+1)+' / '+n},true);
 window.PUBX={fb,preview,pvRedraw,bulk,pick,share,prof:profSheet,soon,run,eff,boot,link:linkOf};
 if(window.PUB)boot();
