@@ -140,7 +140,7 @@ body.selon .drow::after{left:auto!important;right:4px;top:50%!important;transfor
 /* ---------- PC: 목록 + 보기 두 칸 ---------- */
 @media(min-width:1100px){
   :root{--pw:clamp(460px,40vw,660px)}
-  html body .page .hcap,html body .page .pbody{padding-left:54px;padding-right:54px}html body #lg .lghd,html body #lg .lgbody{padding-left:44px;padding-right:44px}html body #lg .lghd::after{left:44px;right:44px}
+  html body .page .hcap,html body .page .pbody{padding-left:54px;padding-right:54px}html body #lg .lghd,html body #lg .lgbody{padding-left:44px;padding-right:44px}html body #lg .lghd::after{left:44px;right:44px}html body #lg .lgin:not(.lged):not(.srv) .lghd,html body #lg .lgin:not(.lged):not(.srv) .lgbody{padding-left:60px;padding-right:60px}html body #lg .lgin:not(.lged):not(.srv) .lghd::after{left:60px;right:60px}
   html body .page,html body #lg{left:auto;right:0;width:var(--pw);border-left:1px solid var(--line);box-shadow:-10px 0 30px rgba(0,0,0,.05)}
   html,html body{overflow:hidden!important;height:100%}
   #list{height:100vh;overflow-y:auto;overscroll-behavior:contain}
@@ -1823,7 +1823,7 @@ function migAsk(){if(SM.mig||SM.migAsked)return;SM.migAsked=1;saveSM();
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=167';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=168';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
@@ -1837,7 +1837,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 </script>
 <script>
 /* PC: 스크롤바를 내용 위에 얹고, 움직일 때만 보이게 */
-(function(){const FINE=matchMedia('(pointer:fine)').matches,SEL='#list,#pg,#lg,#hp,.dpan,.sheet,.pkr,#pub,#pubv',ROOT=document.scrollingElement||document.documentElement;document.documentElement.classList.add('ovs');
+(function(){if(!matchMedia('(pointer:fine)').matches)return;const FINE=true,SEL='#list,#pg,#lg,#hp,.dpan,.sheet,.pkr,#pub,#pubv',ROOT=document.scrollingElement||document.documentElement;document.documentElement.classList.add('ovs');
 const B=new Map();
 function bar(el){let b=B.get(el);if(!b){b=document.createElement('div');b.className='ovb';document.body.appendChild(b);B.set(el,b);
   b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);const y0=e.clientY,s0=el.scrollTop,H=el.clientHeight,S=el.scrollHeight,th=b.offsetHeight;b.classList.add('drag');

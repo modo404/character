@@ -535,7 +535,8 @@ button.who{border:0;background:none;padding:0;color:inherit;text-align:left;curs
 .lghd,.lgbody{padding-left:16px;padding-right:16px}
 .lghd{position:relative;border-bottom:0}.lghd::after{content:'';position:absolute;left:16px;right:16px;bottom:0;border-bottom:1px solid var(--line)}
 .srhd.nob::after,.srhd.srhe::after,.lkpv .lghd::after{display:none}
-@media(min-width:800px){.lghd,.lgbody{padding-left:28px;padding-right:28px}.lghd::after{left:28px;right:28px}}
+.lgin:not(.lged):not(.srv) .lghd,.lgin:not(.lged):not(.srv) .lgbody{padding-left:30px;padding-right:30px}.lgin:not(.lged):not(.srv) .lghd::after{left:30px;right:30px}
+@media(min-width:800px){.lghd,.lgbody{padding-left:28px;padding-right:28px}.lghd::after{left:28px;right:28px}.lgin:not(.lged):not(.srv) .lghd,.lgin:not(.lged):not(.srv) .lgbody{padding-left:48px;padding-right:48px}.lgin:not(.lged):not(.srv) .lghd::after{left:48px;right:48px}}
 `;
 function ensureUI(){if(ready)return;ready=true;
   const s=document.createElement('style');s.textContent=CSS;document.head.appendChild(s);
