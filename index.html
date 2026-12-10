@@ -213,7 +213,7 @@ body.selon .drow::after{left:auto!important;right:4px;top:50%!important;transfor
 .hero.img{height:auto;aspect-ratio:3/4;max-height:86vh}
 .hero .hbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(28px);transform:scale(1.2);opacity:.9}
 .hero .hfg{position:relative;width:100%;height:100%;object-fit:cover;object-position:center 20%}
-@media(min-width:800px){.hero.img{aspect-ratio:auto;height:min(620px,74vh)}.hero.img .hfg{position:absolute;top:0;bottom:0;left:50%;height:100%;width:auto;max-width:none;aspect-ratio:3/4;margin:0;transform:translateX(-50%)}}
+@media(min-width:800px){.hero.img{aspect-ratio:auto;height:min(620px,74vh)}.hero.img .hbg{display:none}.hero.img .hfg{position:absolute;inset:0;width:100%;height:100%}}
 .hero>.ini{font-size:72px;font-weight:600;opacity:.5;transform:translateY(-40px)}
 .hbar{position:absolute;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:10px;z-index:2}
 .hbar .sp{flex:1}
@@ -1392,11 +1392,12 @@ function itemMenu(el,rc){
   if(el.dataset.log){window.LOGS&&LOGS.rowMenu(el.dataset.log);return}
   if(el.dataset.sr){window.LOGS&&LOGS.srMenu(el.dataset.sr);return}
   const i=byId(el.dataset.open);if(!i)return;
-  const isC=i.kind==='char'&&!isNpc(i);if(rc)sheet(`<h2>${esc(titleOf(i)||'이름 없음')}</h2><div class="sh-l rcm"><button data-c="edit">편집</button>${isNpc(i)?'':`<button data-c="fold">폴더 지정</button>`}${isC?`<button data-c="org">소속 지정</button>`:''}<button data-c="del" class="warn">삭제</button></div>`,itemAct);else
-  sheet(`<h2>${esc(titleOf(i)||'이름 없음')}</h2><div class="sh-l"><button data-c="open">열기</button>${i.kind==='char'&&!isNpc(i)?`<button data-c="org">소속 지정<small>${esc(i.org||'없음')}</small></button>`:''}<button data-c="sel">여러 개 선택</button>${i.kind==='char'&&!isNpc(i)?'<button data-c="tonpc">상대로 바꾸기<small>페이지 내용은 그대로 남아요</small></button>':''}<button data-c="del" class="warn">삭제</button></div>`,itemAct);
+  const isC=i.kind==='char'&&!isNpc(i);if(rc)sheet(`<h2>${esc(titleOf(i)||'이름 없음')}</h2><div class="sh-l rcm"><button data-c="edit">편집</button><button data-c="fav">${isFav(i.id)?'즐겨찾기 빼기':'즐겨찾기'}</button>${isNpc(i)?'':`<button data-c="fold">폴더 지정</button>`}${isC?`<button data-c="org">소속 지정</button>`:''}<button data-c="del" class="warn">삭제</button></div>`,itemAct);else
+  sheet(`<h2>${esc(titleOf(i)||'이름 없음')}</h2><div class="sh-l"><button data-c="open">열기</button><button data-c="fav">${isFav(i.id)?'즐겨찾기 빼기':'즐겨찾기'}</button>${i.kind==='char'&&!isNpc(i)?`<button data-c="org">소속 지정<small>${esc(i.org||'없음')}</small></button>`:''}<button data-c="sel">여러 개 선택</button>${i.kind==='char'&&!isNpc(i)?'<button data-c="tonpc">상대로 바꾸기<small>페이지 내용은 그대로 남아요</small></button>':''}<button data-c="del" class="warn">삭제</button></div>`,itemAct);
   function itemAct(e){
     const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;
     if(c==='edit'){closeSheet();isNpc(i)?npcEdit(i):openPage(i.id,true);return}
+    if(c==='fav'){const on=togFav(i.id);closeSheet();render();if(pg&&pg.id===i.id)drawPage(true);toast(on?'즐겨찾기했어요':'즐겨찾기를 뺐어요');return}
     if(c==='open'){closeSheet();isNpc(i)?npcSheet(i.id):openPage(i.id);return}
     if(c==='fold'){itemFolders(i);return}
     if(c==='org'){orgSheet(i);return}
@@ -1480,7 +1481,7 @@ document.addEventListener('click',e=>{
   if(selOn&&st.kind==='log'){const lr=e.target.closest('#grid [data-log]:not([data-k])');if(lr){e.stopImmediatePropagation();const id=lr.dataset.log;SEL.has(id)?SEL.delete(id):SEL.add(id);selUpd();return}
     if(e.target.closest('#grid [data-sr],#grid [data-k]')){e.stopImmediatePropagation();toast('로그 목록에서 골라 주세요');return}}
   const o=e.target.closest('[data-open]');if(o&&selOn&&o.closest('#grid')){const id=o.dataset.open;SEL.has(id)?SEL.delete(id):SEL.add(id);selUpd();return}
-  if(o){const id=o.dataset.open;if(isNpc(byId(id))){npcSheet(id);return}if(pg&&pg.edit&&pg.id!==id)finishEdit(true);if(byId(id))openPage(id);return}
+  if(o){const id=o.dataset.open;if(isNpc(byId(id))){npcSheet(id);return}if(pg&&pg.id===id&&o.closest('#grid')&&matchMedia('(min-width:1100px)').matches){closePage();return}if(pg&&pg.edit&&pg.id!==id)finishEdit(true);if(byId(id))openPage(id);return}
   const b=e.target.closest('[data-a]');
   if(!b){if(pg&&pg.edit){const bl=e.target.closest('#pg .blk');if(bl)selectBlk(bl.dataset.id);else if(e.target.closest('#pg'))selectBlk(null)}return}
   const a=b.dataset.a;
@@ -1757,7 +1758,7 @@ function migAsk(){if(SM.mig||SM.migAsked)return;SM.migAsked=1;saveSM();
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=165';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=166';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();

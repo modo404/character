@@ -1096,8 +1096,9 @@ function newSeries(){ensureUI();const x=normSr({refs:U.ref?[U.ref]:[],folders:st
 /* ---------- 누르기 ---------- */
 function onClick(e){
   const fp=e.target.closest('#lg [data-pic]');if(fp&&window.showPics){showPics(fp.dataset.pic);return}
-  const sp=e.target.closest('[data-sr]');if(sp){openSeries(sp.dataset.sr);return}
-  const lg=e.target.closest('[data-log]');if(lg){openLog(lg.dataset.log,lg.dataset.k!=null?+lg.dataset.k:null,false,lg.dataset.sid||'');return}
+  const WD=matchMedia('(min-width:1100px)').matches,inG=x=>x.closest('#grid');
+  const sp=e.target.closest('[data-sr]');if(sp){if(WD&&inG(sp)&&V&&V.kind==='s'&&V.sid===sp.dataset.sr){closeAll();return}openSeries(sp.dataset.sr);return}
+  const lg=e.target.closest('[data-log]');if(lg){if(WD&&inG(lg)&&V&&V.kind!=='s'&&V.id===lg.dataset.log){closeAll();return}openLog(lg.dataset.log,lg.dataset.k!=null?+lg.dataset.k:null,false,lg.dataset.sid||'');return}
   const b=e.target.closest('[data-la]');
   if(!b&&Date.now()-(window._lgDrag||0)<450)return;
   if(!b){if(V&&V.kind!=='s'&&!V.edit&&e.target.closest('#lg')&&!e.target.closest('button,a,input,textarea,select')){const ln=e.target.closest('.ln');
@@ -1204,8 +1205,8 @@ function srPairSheet(x,isLog,done){const xs=Array.isArray(x)?x:[x];x=xs[0];const
     if(isLog)touch(x);else touchSr(x)});closeSheet();if(done){done();toast(p?`${xs.length}편을 ‘${lab(p)}’에 연결했어요`:'연결을 뺐어요');return}if(!isLog&&V&&V.kind==='s'&&V.sid===x.id&&!V.edit)drawSeries(true);else render();toast(p?`‘${lab(p)}’에 연결했어요`:'연결을 뺐어요')});
   const q=$('#sprq');if(q)q.oninput=()=>{const k=q.value.trim().toLowerCase();$('#sprl').innerHTML=prs.filter(p=>!k||(lab(p)+' '+allText(p)).toLowerCase().includes(k)).map(row).join('')}}
 function srMenu(sid){const x=bySr(sid);if(!x)return;
-  sheet(`<h2>${esc(x.title||'제목 없는 시리즈')}</h2><div class="sh-l"><button data-c="pair">페어 연결<small>${esc((x.refs.map(byId).find(i=>i&&i.kind==='pair')||{}).name||srPairLab(x)||'없음')}</small></button><button data-c="fold">폴더 지정<small>${esc(x.folders.map(id=>(store.folders.find(f=>f.id===id)||{}).name).filter(Boolean).join(', ')||'없음')}</small></button><button data-c="edit">편집</button><button data-c="del" class="warn">시리즈 지우기</button></div>`,e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;closeSheet();
-    if(c==='open')openSeries(sid);if(c==='edit')openSeries(sid,true);if(c==='pair'){srPairSheet(x);return}if(c==='fold'){srFoldSheet(x);return}
+  sheet(`<h2>${esc(x.title||'제목 없는 시리즈')}</h2><div class="sh-l"><button data-c="fav">${isFav(sid)?'즐겨찾기 빼기':'즐겨찾기'}</button><button data-c="pair">페어 연결<small>${esc((x.refs.map(byId).find(i=>i&&i.kind==='pair')||{}).name||srPairLab(x)||'없음')}</small></button><button data-c="fold">폴더 지정<small>${esc(x.folders.map(id=>(store.folders.find(f=>f.id===id)||{}).name).filter(Boolean).join(', ')||'없음')}</small></button><button data-c="edit">편집</button><button data-c="del" class="warn">시리즈 지우기</button></div>`,e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;closeSheet();
+    if(c==='fav'){const on=togFav(sid);closeSheet();render();toast(on?'즐겨찾기했어요':'즐겨찾기를 뺐어요');return}if(c==='open')openSeries(sid);if(c==='edit')openSeries(sid,true);if(c==='pair'){srPairSheet(x);return}if(c==='fold'){srFoldSheet(x);return}
     if(c==='del')ask(`‘${esc(x.title||'제목 없는 시리즈')}’ 시리즈를 지울까요?`,'지우기',()=>{delSr(sid);render();toast('지웠어요')},'안에 든 로그는 지워지지 않고 그대로 남아요.')})}
 function miniEx(pre){ensureUI();if(typeof pre==='string'&&pre.trim()){U.mini={t:pre,f:''};saveU()}const D=U.mini||{t:'',f:''};
   sheet(`<h2>발췌기</h2><p class="hint" style="margin-top:-4px">로그에 저장하지 않고, 붙여 넣은 글로 바로 발췌 이미지를 만들어요. 로그처럼 <b>*나레이션*</b>, <b>이름 | 대사</b>, &lt;br&gt;, &lt;sub&gt;번역&lt;/sub&gt;을 알아서 나눠 그려요.</p>
