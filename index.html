@@ -48,7 +48,8 @@ svg{display:block}
 .cov img{width:100%;height:100%;object-fit:cover}
 .card b{font-size:14px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card small{font-size:12px;color:var(--mute);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.card>span{display:flex;flex-direction:column;gap:3px}
+.card>span{display:flex;flex-direction:column;gap:3px;position:relative;padding:0 6px}.card>span>b{padding-right:24px}
+.cmk{position:absolute;right:5px;top:0;width:20px;height:18px;display:grid;place-items:center;color:var(--mute);font-style:normal;border-radius:4px}.cmk svg{display:block}@media (hover:hover){.cmk:hover{color:var(--ink);background:var(--soft)}}
 .sp2{flex:1;min-width:0}
 .grpb{border:1px solid var(--line);background:none;border-radius:999px;height:26px;padding:0 10px;font-size:12px;color:var(--mute)}.grpb.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .grid.v-grouped{display:block}
@@ -666,6 +667,7 @@ const isNpc=i=>!!(i&&i.kind==='char'&&i.npc);
 const kindOf=i=>isNpc(i)?'npc':i.kind;
 const pairsOf=id=>store.items.filter(p=>p.kind==='pair'&&p.members.some(m=>m.ref===id));
 const memName=m=>{const c=m.ref&&byId(m.ref);return c?c.name:m.name};
+const CMKI='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>';
 const titleOf=i=>i.kind==='pair'?(i.name||i.members.map(m=>memName(m)||'?').join(' × ')):i.name;
 
 /* ---------- 화면 상태 ---------- */
@@ -762,7 +764,7 @@ function render(){
   const ogrouped=st.ogrp&&st.folder&&st.kind==='char'&&list.length,grouped=!ogrouped&&st.group&&!st.folder&&store.folders.length&&list.length;
   $('#jump').hidden=!(st.view==='doc'&&list.length>6&&!grouped&&!ogrouped);
   const drow=i=>`<button class="drow" data-open="${esc(i.id)}"><span class="dini">${ini(titleOf(i))}</span><span class="dtx"><b>${isFav(i.id)?`<i class="fvd" aria-label="즐겨찾기">${FAVI(1,12)}</i>`:''}${esc(titleOf(vCF(i))||'이름 없음')}${!vInF(i)&&i.vers.length>1?`<em>${i.vers.length}버전</em>`:''}</b>${vCF(i).sub?`<small>${esc(vCF(i).sub)}</small>`:''}</span></button>`;
-  const albumH=L=>L.map(i=>`<button class="card" data-open="${esc(i.id)}"><div class="cov" style="${cvar(cardCol(vCF(i)))}${face(vCF(i))?'':paint(cardCol(vCF(i)))}">${coverHtml(vCF(i))}${isFav(i.id)?`<span class="fvst" aria-label="즐겨찾기">${FAVI(1,14)}</span>`:''}</div><span><b>${esc(titleOf(vCF(i))||'이름 없음')}</b>${vCF(i).sub?`<small>${esc(vCF(i).sub)}</small>`:''}</span></button>`).join('');
+  const albumH=L=>L.map(i=>`<button class="card" data-open="${esc(i.id)}"><div class="cov" style="${cvar(cardCol(vCF(i)))}${face(vCF(i))?'':paint(cardCol(vCF(i)))}">${coverHtml(vCF(i))}${isFav(i.id)?`<span class="fvst" aria-label="즐겨찾기">${FAVI(1,14)}</span>`:''}</div><span><b>${esc(titleOf(vCF(i))||'이름 없음')}</b>${vCF(i).sub?`<small>${esc(vCF(i).sub)}</small>`:''}<i class="cmk" role="button" aria-label="메뉴">${CMKI}</i></span></button>`).join('');
   const cardH=L=>{const n=innerWidth>=1000?4:2,cols=Array.from({length:n},()=>({h:0,html:''}));L.forEach(i=>{const c=cols.reduce((a,b)=>b.h<a.h?b:a);c.html+=cardHtml(i);c.h+=face(i)?2.2:.9+Math.min(5,(i.sub||'').length/30)*.25});return `<div class="mas">${cols.map(c=>`<div class="mcol">${c.html}</div>`).join('')}</div>`};
   const byName=L=>[...L].sort((a,b)=>(titleOf(a)||'~').localeCompare(titleOf(b)||'~','ko'));
   if(!list.length){if(st.q||fCount()){g.innerHTML='<div class="empty">찾는 내용이 없어요.</div>'}else{g.className='grid v-doc';g.innerHTML=`<div class="empty">아직 ${st.kind==='pair'?'페어가':'캐릭터가'} 없어요.<br>아래 + 로 만들어 보세요.${HLK('page')}</div>`}}
@@ -1042,7 +1044,7 @@ let ANC=null;document.addEventListener('pointerdown',e=>{const b=e.target.closes
 function sheet(html,onClick){const sh=$('#sheet'),vl=$('#veil'),AOK=ANC&&Date.now()-ANC.t<1500&&(ANC.pt||document.body.contains(ANC.el)),AR=AOK?(ANC.pt?{left:ANC.pt.x,right:ANC.pt.x,top:ANC.pt.y,bottom:ANC.pt.y}:ANC.el.getBoundingClientRect()):null,AIN=AOK&&!ANC.pt&&!!ANC.el.closest('#lg'),APT=AOK&&ANC.pt;sh.innerHTML=html;sh.classList.remove('pop','rc');vl.classList.remove('popm');sh.style.top=sh.style.left='';
   const pop=AOK&&(matchMedia('(min-width:700px) and (pointer:fine)').matches||AIN)&&/class="sh-l[ "]/.test(html)&&!/<input|<textarea/.test(html);
   vl.classList.add('open');sh.onclick=onClick||null;
-  if(pop){const r=AR;sh.classList.add('pop');sh.classList.toggle('rc',!!APT);vl.classList.add('popm');const w=sh.offsetWidth,h=sh.offsetHeight;
+  if(pop){const r=AR;sh.classList.add('pop');sh.classList.toggle('rc',!!APT||/sh-l rcm/.test(html));vl.classList.add('popm');const w=sh.offsetWidth,h=sh.offsetHeight;
     let x=Math.min(window.innerWidth-w-8,Math.max(8,APT?r.left:(r.left+r.right)/2<window.innerWidth/2?r.left:r.right-w)),y=r.bottom+(APT?2:6);if(y+h>window.innerHeight-8)y=Math.max(8,r.top-h-(APT?2:6));sh.style.left=x+'px';sh.style.top=y+'px'}
   ANC=null;const f=sh.querySelector('[autofocus]');f&&setTimeout(()=>f.focus(),60)}
 function closeSheet(){if(window._shH){window._shH=false;window._shSkip=true;history.back()}subClose();$('#veil').classList.remove('open','popm');$('#sheet').classList.remove('pop')}
@@ -1403,7 +1405,8 @@ function itemFolders(i){
   sheet(`<h2>폴더 지정</h2>${store.folders.map(f=>`<label class="ck"><input type="checkbox" data-f="${esc(f.id)}" ${i.folders.includes(f.id)?'checked':''}>${esc(f.name)}${i.kind==='pair'&&pairAuto(i).includes(f.id)?'<small style="color:var(--mute);margin-left:6px">캐릭터 폴더로 이미 들어 있음</small>':''}</label>`).join('')||'<p class="hint">아직 폴더가 없어요.</p>'}${i.kind==='pair'?`<p class="hint">${pairAuto(i).length?'페어는 두 인물의 공통 폴더에 저절로 들어가요. 여기서 고른 폴더는 거기에 더해져요.':'두 인물의 공통 폴더가 없어서 저절로 들어가는 폴더가 없어요. 넣을 폴더를 여기서 골라 주세요.'}</p>`:''}<div class="btns"><button class="btn" data-c="new">+ 새 폴더</button><button class="btn pri" data-c="no">완료</button></div>`,e=>{
     const f=e.target.closest('[data-f]');if(f){const id=f.dataset.f;i.folders=f.checked?[...new Set([...i.folders,id])]:i.folders.filter(x=>x!==id);i.updated=Date.now();save();return}
     const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no'){closeSheet();render()}if(c==='new')prompt2('새 폴더 이름','',n=>{const nf={id:uid(),name:n};store.folders.push(nf);i.folders.push(nf.id);save();itemFolders(i)})})}
-document.addEventListener('pointerdown',e=>{const el=e.target.closest(LPSEL);if(!el||e.button>0||selOn)return;lpFired=false;
+document.addEventListener('click',e=>{const k=e.target.closest('.cmk');if(!k||selOn)return;const el=k.closest(LPSEL);if(!el)return;e.stopPropagation();e.preventDefault();ANC={el:k,t:Date.now()};itemMenu(el,true)},true);
+document.addEventListener('pointerdown',e=>{const el=e.target.closest(LPSEL);if(!el||e.button>0||selOn||e.target.closest('.cmk'))return;lpFired=false;
   lp={x:e.clientX,y:e.clientY,t:setTimeout(()=>{lpFired=true;lp=null;navigator.vibrate&&navigator.vibrate(10);itemMenu(el)},480)}});
 document.addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-lp.x,e.clientY-lp.y)>9){clearTimeout(lp.t);lp=null}});
 ['pointerup','pointercancel','scroll'].forEach(t=>document.addEventListener(t,()=>{if(lp){clearTimeout(lp.t);lp=null}},true));
