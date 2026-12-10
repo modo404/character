@@ -539,7 +539,8 @@ body.selon .nrow>small{margin-right:10px}
 .viewer p{position:absolute;left:0;right:0;bottom:calc(20px + var(--sb));text-align:center;color:#fff;font-size:14px;margin:0;padding:0 20px}
 html.ovs #list,html.ovs #pg,html.ovs #lg,html.ovs #hp,html.ovs .dpan{scrollbar-width:none}html.ovs #list::-webkit-scrollbar,html.ovs #pg::-webkit-scrollbar,html.ovs #lg::-webkit-scrollbar,html.ovs #hp::-webkit-scrollbar,html.ovs .dpan::-webkit-scrollbar{display:none}
 .ovb{position:fixed;width:6px;border-radius:3px;background:rgba(128,128,128,.5);z-index:80;opacity:0;transition:opacity .3s,width .15s;display:none;cursor:default}.ovb.on,.ovb:hover,.ovb.drag{opacity:1}.ovb:hover,.ovb.drag{width:8px;background:rgba(128,128,128,.7)}
-::-webkit-scrollbar{width:12px;height:12px}::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}::-webkit-scrollbar-thumb{background:rgba(128,128,128,.32);border:2px solid transparent;background-clip:padding-box;border-radius:0}::-webkit-scrollbar-thumb:hover{background-color:rgba(128,128,128,.5)}::-webkit-scrollbar-button{display:none}@supports (-moz-appearance:none){*{scrollbar-width:thin;scrollbar-color:rgba(128,128,128,.35) transparent}}
+@media (pointer:fine){::-webkit-scrollbar{width:12px;height:12px}::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}::-webkit-scrollbar-thumb{background:rgba(128,128,128,.32);border:2px solid transparent;background-clip:padding-box;border-radius:0}::-webkit-scrollbar-thumb:hover{background-color:rgba(128,128,128,.5)}::-webkit-scrollbar-button{display:none}@supports (-moz-appearance:none){*{scrollbar-width:thin;scrollbar-color:rgba(128,128,128,.35) transparent}}}
+
 
 /* 페이지 글자 한 단계 작게 */
 .page .pttl{font-size:22px}.page .psub{font-size:13.5px}
