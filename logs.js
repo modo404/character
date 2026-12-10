@@ -264,7 +264,8 @@ const CSS=`
 .ltx b{font-size:14px;line-height:1.4}
 .ltx small{font-size:12px;color:var(--mute);line-height:1.4}
 .ltx .lmemo{color:var(--ink);opacity:.8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-wrap}
-.lpv{align-items:center;gap:12px;padding:6px 0;border-bottom:0}
+.lpv{align-items:center;gap:12px;padding:6px 0;border-bottom:0;position:relative}.lpv .rib{left:auto;right:2px;top:-2px;width:16px;height:22px;padding-top:4px}.lpv .rib svg{width:9px;height:9px}.lpv.bk .ltx{padding-right:24px}
+.spine{position:relative}.spine .rib{left:auto;right:5px;top:-9px;width:12px;height:22px;padding:0;clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)}.spine:has(.rib){overflow:visible}
 .lbig{position:relative;width:40px;height:40px;flex:none;display:grid;place-items:center}
 .lbig.two .lav{position:absolute}.lbig.two .lav:first-child{left:0;top:0}.lbig.two .lav:last-child{right:0;bottom:0;border:2px solid var(--bg)}
 .lt1{display:flex;align-items:baseline;gap:8px;min-width:0}.lt1 b{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lt1 small{flex:none;font-size:11px}
@@ -556,11 +557,11 @@ const gkey=m=>pairInfo(m.refs).key;
 function bigAv(its){its=people(its);if(!its.length)return `<span class="lbig"><i class="lav" style="width:38px;height:38px;${paint('')}"></i></span>`;
   if(its.length===1)return `<span class="lbig">${av(its[0],38)}</span>`;
   return `<span class="lbig two">${av(its[0],28)}${av(its[1],28)}</span>`}
-function rowHtml(m,no){const vp=viaPair(m.refs),its=m.refs.filter(r=>!vp.has(r)).map(byId).filter(Boolean),tit=esc(m.title||'제목 없는 로그'),q=m.quotes.length?`밑줄 ${m.quotes.length}`:'';
-  const line=m.pre?esc(qx(m.pre)):m.memo?esc(m.memo):m.tags.length?esc(m.tags.map(t=>'#'+t).join(' ')):'';
+function rowHtml(m,no){const vp=viaPair(m.refs),its=m.refs.filter(r=>!vp.has(r)).map(byId).filter(Boolean),tit=esc(m.title||'제목 없는 로그'),q='';
+  const line=m.memo?esc(m.memo):m.pre?esc(qx(m.pre)):m.tags.length?esc(m.tags.map(t=>'#'+t).join(' ')):'';
   if(false){const meta=[its.map(i=>titleOf(i)||'이름 없음').join(' · '),m.tags.map(t=>'#'+t).join(' '),q].filter(Boolean).join(' · ');
     return `<button class="lrow lnum" data-log="${esc(m.id)}"><span class="lno">${String(no).padStart(2,'0')}</span><span class="ltx"><b>${tit}</b>${m.pre||m.memo?`<small class="lpre2">${esc(qx(m.pre||m.memo))}</small>`:''}${meta?`<small>${esc(meta)}</small>`:''}</span></button>`}
-  return `<button class="lrow lpv" data-log="${esc(m.id)}">${bigAv(its)}<span class="ltx"><span class="lt1"><b>${tit}</b>${m.r19?R19:''}${q?`<small>${q}</small>`:''}</span>${line?`<small class="lpre1">${line}</small>`:''}</span></button>`}
+  return `<button class="lrow lpv${m.star?' bk':''}" data-log="${esc(m.id)}">${bigAv(its)}<span class="ltx"><span class="lt1"><b>${tit}</b>${m.r19?R19:''}${q?`<small>${q}</small>`:''}</span>${line?`<small class="lpre1">${line}</small>`:''}</span>${m.star?RIBH:''}</button>`}
 function listHtml(list){
   if(U.sort!=='group'){const asc=list.slice().sort((a,b)=>a.created-b.created),no=new Map(asc.map((m,i)=>[m.id,i+1]));return list.map(m=>rowHtml(m,no.get(m.id))).join('')}
   const G=new Map();list.forEach(m=>{const k=gkey(m);if(!G.has(k))G.set(k,[]);G.get(k).push(m)});
@@ -608,7 +609,7 @@ function shelfHtml(xs){
   const GW=12+16,WW=W-8;let rows=[],row=[],w=0;
   grp.forEach(g=>{const tot=GW+g.its.reduce((a,it)=>a+it.sw,0);if(row.length&&w+tot>WW&&tot<=WW){rows.push(row);row=[];w=0}let cur=null;
     g.its.forEach(it=>{if(!cur){if(row.length&&w+GW+it.sw>WW){rows.push(row);row=[];w=0}cur={g,its:[]};w+=GW}else if(w+it.sw>WW){row.push(cur);rows.push(row);row=[];w=GW;cur={g,its:[]}}cur.its.push(it);w+=it.sw});if(cur)row.push(cur)});if(row.length)rows.push(row);
-  const sp=({x,n,sw})=>`<button class="spine" data-sr="${esc(x.id)}" style="width:${sw}px;height:${(srKind(x)?132:116)+Math.min(n,24)*2.2}px;background:${srCol(x)}${lightC(srCol(x))?';color:#141414':''}" aria-label="${esc((srKind(x)?srKind(x)+' ':'')+(x.title||'제목 없는 시리즈')+' '+n+'화')}">${srKind(x)?`<span class="spk">${esc(srKind(x))}</span>`:''}<span class="spt">${esc(x.title||'제목 없음')}</span>${srR19(x)?'<span class="sp19">R18</span>':''}<small>${n}</small></button>`;
+  const sp=({x,n,sw})=>`<button class="spine" data-sr="${esc(x.id)}" style="width:${sw}px;height:${(srKind(x)?132:116)+Math.min(n,24)*2.2}px;background:${srCol(x)}${lightC(srCol(x))?';color:#141414':''}" aria-label="${esc((srKind(x)?srKind(x)+' ':'')+(x.title||'제목 없는 시리즈')+' '+n+'화')}">${srKind(x)?`<span class="spk">${esc(srKind(x))}</span>`:''}<span class="spt">${esc(x.title||'제목 없음')}</span>${srR19(x)?'<span class="sp19">R18</span>':''}<small>${n}</small>${isFav(x.id)?'<i class="rib"></i>':''}</button>`;
   const lab=g=>`<span class="sfa">${g.pp.map(i=>av(i,13)).join('')}</span><span class="sbn">${esc(g.lab)}</span>`;
   return `<div class="shv">${rows.map(r=>`<div class="shr">${r.map(c=>{const bw=c.its.reduce((a,it)=>a+it.sw,0)+8;return `<div class="shc${bw<84?' nar':''}" style="width:${bw}px"><div class="shb">${c.its.map(sp).join('')}</div>${c.g.pr?`<button class="shl" data-open="${esc(c.g.pr.id)}" title="${esc(c.g.lab)}">${lab(c.g)}</button>`:`<span class="shl" title="${esc(c.g.lab)}">${lab(c.g)}</span>`}</div>`}).join('')}</div>`).join('')}</div>`+nosRow()}
 const IC_LS='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>',IC_SH='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4v15M10 4v15M15 6l3.5 13M3 20h18"/></svg>';

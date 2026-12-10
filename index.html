@@ -48,8 +48,9 @@ svg{display:block}
 .cov img{width:100%;height:100%;object-fit:cover}
 .card b{font-size:14px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .card small{font-size:12px;color:var(--mute);line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.card>span{display:flex;flex-direction:column;gap:3px;position:relative;padding:0 6px}.card>span>b{padding-right:24px}
-.cmk{position:absolute;right:5px;top:0;width:20px;height:18px;display:grid;place-items:center;color:var(--mute);font-style:normal;border-radius:4px}.cmk svg{display:block}@media (hover:hover){.cmk:hover{color:var(--ink);background:var(--soft)}}
+.card>span{display:flex;flex-direction:column;gap:3px}.card{position:relative}
+.cmk{position:absolute;right:5px;top:4px;width:30px;height:26px;display:grid;place-items:center;color:#fff;font-style:normal;border-radius:6px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.55));z-index:2}.cmk svg{display:block}@media (hover:hover){.cmk:hover{background:rgba(0,0,0,.18)}}
+.rib{position:absolute;left:10px;top:-3px;width:20px;height:28px;background:#111;color:#fff;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%);display:grid;justify-items:center;align-content:start;padding-top:6px;z-index:2;font-style:normal;pointer-events:none}.rib svg{display:block}
 .sp2{flex:1;min-width:0}
 .grpb{border:1px solid var(--line);background:none;border-radius:999px;height:26px;padding:0 10px;font-size:12px;color:var(--mute)}.grpb.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .grid.v-grouped{display:block}
@@ -668,6 +669,7 @@ const kindOf=i=>isNpc(i)?'npc':i.kind;
 const pairsOf=id=>store.items.filter(p=>p.kind==='pair'&&p.members.some(m=>m.ref===id));
 const memName=m=>{const c=m.ref&&byId(m.ref);return c?c.name:m.name};
 const CMKI='<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>';
+window.RIBH='<i class="rib" aria-label="즐겨찾기"><svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3 6.1 20.6l1.3-6.6L2.5 9.4l6.6-.8z"/></svg></i>';
 const titleOf=i=>i.kind==='pair'?(i.name||i.members.map(m=>memName(m)||'?').join(' × ')):i.name;
 
 /* ---------- 화면 상태 ---------- */
@@ -764,7 +766,7 @@ function render(){
   const ogrouped=st.ogrp&&st.folder&&st.kind==='char'&&list.length,grouped=!ogrouped&&st.group&&!st.folder&&store.folders.length&&list.length;
   $('#jump').hidden=!(st.view==='doc'&&list.length>6&&!grouped&&!ogrouped);
   const drow=i=>`<button class="drow" data-open="${esc(i.id)}"><span class="dini">${ini(titleOf(i))}</span><span class="dtx"><b>${isFav(i.id)?`<i class="fvd" aria-label="즐겨찾기">${FAVI(1,12)}</i>`:''}${esc(titleOf(vCF(i))||'이름 없음')}${!vInF(i)&&i.vers.length>1?`<em>${i.vers.length}버전</em>`:''}</b>${vCF(i).sub?`<small>${esc(vCF(i).sub)}</small>`:''}</span></button>`;
-  const albumH=L=>L.map(i=>`<button class="card" data-open="${esc(i.id)}"><div class="cov" style="${cvar(cardCol(vCF(i)))}${face(vCF(i))?'':paint(cardCol(vCF(i)))}">${coverHtml(vCF(i))}${isFav(i.id)?`<span class="fvst" aria-label="즐겨찾기">${FAVI(1,14)}</span>`:''}</div><span><b>${esc(titleOf(vCF(i))||'이름 없음')}</b>${vCF(i).sub?`<small>${esc(vCF(i).sub)}</small>`:''}<i class="cmk" role="button" aria-label="메뉴">${CMKI}</i></span></button>`).join('');
+  const albumH=L=>L.map(i=>`<button class="card" data-open="${esc(i.id)}"><div class="cov" style="${cvar(cardCol(vCF(i)))}${face(vCF(i))?'':paint(cardCol(vCF(i)))}">${coverHtml(vCF(i))}<i class="cmk" role="button" aria-label="메뉴">${CMKI}</i></div>${isFav(i.id)?RIBH:''}<span><b>${esc(titleOf(vCF(i))||'이름 없음')}</b>${vCF(i).sub?`<small>${esc(vCF(i).sub)}</small>`:''}</span></button>`).join('');
   const cardH=L=>{const n=innerWidth>=1000?4:2,cols=Array.from({length:n},()=>({h:0,html:''}));L.forEach(i=>{const c=cols.reduce((a,b)=>b.h<a.h?b:a);c.html+=cardHtml(i);c.h+=face(i)?2.2:.9+Math.min(5,(i.sub||'').length/30)*.25});return `<div class="mas">${cols.map(c=>`<div class="mcol">${c.html}</div>`).join('')}</div>`};
   const byName=L=>[...L].sort((a,b)=>(titleOf(a)||'~').localeCompare(titleOf(b)||'~','ko'));
   if(!list.length){if(st.q||fCount()){g.innerHTML='<div class="empty">찾는 내용이 없어요.</div>'}else{g.className='grid v-doc';g.innerHTML=`<div class="empty">아직 ${st.kind==='pair'?'페어가':'캐릭터가'} 없어요.<br>아래 + 로 만들어 보세요.${HLK('page')}</div>`}}
@@ -1755,7 +1757,7 @@ function migAsk(){if(SM.mig||SM.migAsked)return;SM.migAsked=1;saveSM();
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=164';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=165';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
