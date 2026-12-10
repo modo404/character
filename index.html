@@ -286,7 +286,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.88em;background:var(--s
 .av img{width:100%;height:100%;object-fit:cover}
 .av,.lav{position:relative}.av img.fp,.lav img.fp{position:absolute;max-width:none;object-fit:fill}
 .pe{position:relative;overflow:hidden;width:min(100%,320px);margin:4px auto 10px;background:var(--soft);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
-.pe img{position:absolute;max-width:none;pointer-events:none}
+.pe img{position:absolute;max-width:none;pointer-events:none}.hpe img{inset:0;width:100%;height:100%;object-fit:cover}
 .pe::after{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 0 1px rgba(128,128,128,.35)}
 .pe.rd::after{border-radius:50%;box-shadow:0 0 0 999px rgba(0,0,0,.45),inset 0 0 0 1.5px rgba(255,255,255,.8)}
 .pez{display:flex;align-items:center;gap:10px;width:min(100%,320px);margin:0 auto;color:var(--mute);font-size:14px}.pez input{flex:1;accent-color:var(--ink)}
@@ -467,6 +467,7 @@ mark{background:light-dark(#fff1a8,#5a4d00);color:inherit}
 .pkr .ph{width:26px;height:26px;border-radius:50%;border:1px dashed var(--mute);display:grid;place-items:center;font-size:13px;color:var(--mute);flex:none}
 .av.npc{border:1px dashed var(--mute);background:none!important;color:var(--mute)!important}
 .nph{display:flex;align-items:center;gap:12px;margin:2px 0 4px}
+.nph2{display:flex;gap:18px;align-items:flex-start;margin:2px 0 6px}.npa{flex:none;display:flex;flex-direction:column;align-items:center;gap:6px;width:96px}.npav{border:0;background:none;padding:0;border-radius:50%;line-height:0}.npav .av{width:96px;height:96px;font-size:30px}.npl{display:flex;gap:8px;justify-content:center}#sheet .npl button{border:0!important;background:none;padding:2px 0;font-size:12px;color:var(--mute);width:auto;flex:none;white-space:nowrap;margin:0;min-height:0;border-radius:0}.npl button.warn{color:var(--mute)}.npl button:hover{color:var(--ink)}.npn{flex:1;min-width:0}.npe .npn label:first-child{margin-top:0}
 .nph .av{width:52px;height:52px;font-size:18px}.nph .btns{flex-wrap:nowrap;justify-content:flex-start}.nph .btn{white-space:nowrap;flex:0 0 auto;padding-left:14px;padding-right:14px}
 .nph b{font-size:17px;display:block}.nph small{font-size:13px;color:var(--mute)}
 .npp{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:13px;margin-top:12px;padding:10px 12px;background:var(--soft);border-radius:10px}
@@ -646,9 +647,9 @@ window.isFav=isFav;window.togFav=togFav;
 const FAVI=(on,w)=>`<svg viewBox="0 0 24 24" width="${w||18}" height="${w||18}" fill="${on?'currentColor':'none'}" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3.8l2.5 5.2 5.6.7-4.1 3.9 1 5.6L12 16.5l-5 2.7 1-5.6-4.1-3.9 5.6-.7z"/></svg>`;window.FAVI=FAVI;
 function normItem(i){
   const k=i.kind==='pair'?'pair':'char';
-  return {id:str(i.id)||uid(),kind:k,name:str(i.name),sub:str(i.sub),img:str(i.img),thumb:str(i.thumb),tmode:i.tmode==='color'?'color':'',tcol:okColor(str(i.tcol)),color:okColor(str(i.color)),folders:arr(i.folders).map(str),npc:k==='char'&&!!i.npc,wk:str(i.wk).slice(0,60),fp:okFp(i.fp),org:str(i.org).slice(0,60),pics:arr(i.pics).filter(x=>x&&x.img).map(x=>({img:str(x.img),w:+x.w||0,h:+x.h||0})),np:arr(i.np).filter(r=>r&&(r.k||r.v)).map(r=>({k:str(r.k),v:str(r.v)})),
+  return {id:str(i.id)||uid(),kind:k,name:str(i.name),sub:str(i.sub),img:str(i.img),thumb:str(i.thumb),tmode:i.tmode==='color'?'color':'',tcol:okColor(str(i.tcol)),color:okColor(str(i.color)),folders:arr(i.folders).map(str),npc:k==='char'&&!!i.npc,wk:str(i.wk).slice(0,60),fp:okFp(i.fp),hp:okHp(i.hp),org:str(i.org).slice(0,60),pics:arr(i.pics).filter(x=>x&&x.img).map(x=>({img:str(x.img),w:+x.w||0,h:+x.h||0})),np:arr(i.np).filter(r=>r&&(r.k||r.v)).map(r=>({k:str(r.k),v:str(r.v)})),
     members:k==='pair'?[0,1].map(n=>({ref:str((arr(i.members)[n]||{}).ref),name:str((arr(i.members)[n]||{}).name)})):[],
-    vers:(arr(i.vers).length?i.vers:[newVer()]).map(v=>({id:str(v.id)||uid(),label:str(v.label)||'기본',name:str(v.name),sub:str(v.sub),cov:v.cov&&typeof v.cov==='object'?{img:str(v.cov.img),thumb:str(v.cov.thumb),tmode:v.cov.tmode==='color'?'color':'',tcol:okColor(str(v.cov.tcol)),color:okColor(str(v.cov.color)),fp:okFp(v.cov.fp)}:null,folders:[...new Set(arr(v.folders).map(str).filter(Boolean))],tabs:(arr(v.tabs).length?v.tabs:[newTab()]).map(t=>({id:str(t.id)||uid(),name:str(t.name)||'기본',blocks:arr(t.blocks).filter(b=>b&&BT[b.t]).map(b=>({...BT[b.t].mk(),...b,id:str(b.id)||uid()}))}))})),
+    vers:(arr(i.vers).length?i.vers:[newVer()]).map(v=>({id:str(v.id)||uid(),label:str(v.label)||'기본',name:str(v.name),sub:str(v.sub),cov:v.cov&&typeof v.cov==='object'?{img:str(v.cov.img),thumb:str(v.cov.thumb),tmode:v.cov.tmode==='color'?'color':'',tcol:okColor(str(v.cov.tcol)),color:okColor(str(v.cov.color)),fp:okFp(v.cov.fp),hp:okHp(v.cov.hp)}:null,folders:[...new Set(arr(v.folders).map(str).filter(Boolean))],tabs:(arr(v.tabs).length?v.tabs:[newTab()]).map(t=>({id:str(t.id)||uid(),name:str(t.name)||'기본',blocks:arr(t.blocks).filter(b=>b&&BT[b.t]).map(b=>({...BT[b.t].mk(),...b,id:str(b.id)||uid()}))}))})),
     created:+i.created||Date.now(),updated:+i.updated||Date.now()}}
 function normTpl(t){if(!t||!t.name)return null;const it=normItem({kind:t.kind,vers:[{tabs:t.tabs}]});return {id:str(t.id)||uid(),name:str(t.name),kind:it.kind,tabs:it.vers[0].tabs}}
 function stripBlock(b){const x=JSON.parse(JSON.stringify(b));x.id=uid();
@@ -689,6 +690,8 @@ const refsFolds=refs=>{const its=refs.map(byId).filter(Boolean);return commonF(i
 const vInF=i=>{if(!st.folder||i.folders.includes(st.folder))return '';return i.vers.filter(v=>(v.folders||[]).includes(st.folder)).map(v=>v.label).join(', ')};
 const vC=(i,n)=>{const v=i&&i.vers&&n>0&&i.vers[n];if(!v)return i;let o=i;if(v.name||v.sub){o={...i};if(v.name)o.name=v.name;if(v.sub)o.sub=v.sub}return v.cov?{...o,...v.cov}:o};const vCF=i=>{if(!st.folder||!i.vers||i.folders.includes(st.folder))return i;const k=i.vers.findIndex(v=>(v.folders||[]).includes(st.folder));return k>=0?vC(i,k):i};const covT=()=>{const i=curI(),v=i.vers[pg.ver];return v&&v.cov?v.cov:i};
 const face=i=>!st.hideimg&&i&&i.tmode!=='color'&&(i.thumb||i.img)||'';
+function okHp(h){if(!h||typeof h!=='object')return null;const x=+h.x,y=+h.y,z=+h.z;if(![x,y,z].every(isFinite))return null;return {x:Math.min(100,Math.max(0,x)),y:Math.min(100,Math.max(0,y)),z:Math.min(4,Math.max(1,z))}}
+const hpCss=h=>h?`object-position:${h.x}% ${h.y}%;transform:scale(${h.z});transform-origin:${h.x}% ${h.y}%`:'';
 function okFp(f){if(!f||typeof f!=='object')return null;const n=v=>+v,x=n(f.x),y=n(f.y),z=n(f.z),a=n(f.a);if(![x,y,z,a].every(isFinite)||a<=0)return null;return {x:Math.min(1,Math.max(0,x)),y:Math.min(1,Math.max(0,y)),z:Math.min(5,Math.max(1,z)),a}}
 function fpBox(s,a,fa){fa=fa||1;const W=(a>=fa?a/fa:1)*s.z,H=(a>=fa?1:fa/a)*s.z;return [W,H]}
 function fpCss(s,a,fa){const [W,H]=fpBox(s,a,fa);return `width:${(W*100).toFixed(2)}%;height:${(H*100).toFixed(2)}%;left:${((.5-s.x*W)*100).toFixed(2)}%;top:${((.5-s.y*H)*100).toFixed(2)}%`}
@@ -844,7 +847,7 @@ function drawPage(keep){
     :i.members.map(m=>m.ref&&byId(m.ref)?`<button class="lnk" data-open="${esc(m.ref)}">${esc(memName(m))}</button>`:esc(memName(m)||'?')).join(' × ')):'';
   const showV=i.vers.length>1||E,C=vC(i,pg.ver);
   box.innerHTML=`<div class="pin ${E?'ed':''}">
-  <div class="hero ${C.img?'img':''}" style="${cvar(C.color)}${C.img?'':paint(C.color)}">${C.img?`<img class="hbg" src="${esc(C.img)}" alt="" aria-hidden="true"><img class="hfg" src="${esc(C.img)}" alt="">`:''}
+  <div class="hero ${C.img?'img':''}" style="${cvar(C.color)}${C.img?'':paint(C.color)}">${C.img?`<img class="hbg" src="${esc(C.img)}" alt="" aria-hidden="true"><img class="hfg" src="${esc(C.img)}" alt="" style="${hpCss(C.hp)}">`:''}
     <div class="hbar"><button class="cb" data-a="${E?'done':'close'}" aria-label="${E?'편집 끝내기':'뒤로'}">${IC.back}</button><span class="sp"></span>
       ${E?`<button class="svst" id="svst" data-a="snap">자동 저장 켜짐</button><button class="pb" data-a="cover">표지</button><button class="pb dk" data-a="done">완료</button>`:`<button class="cb fav ${isFav(i.id)?'on':''}" data-a="fav" aria-label="${isFav(i.id)?'즐겨찾기 빼기':'즐겨찾기'}" aria-pressed="${isFav(i.id)}">${FAVI(isFav(i.id))}</button><button class="cb" data-a="edit" aria-label="편집">${IC.pen}</button><button class="cb" data-a="more" aria-label="더 보기">${IC.more}</button>`}</div>
     <div class="hcap">
@@ -1118,7 +1121,7 @@ function cfBind(root,cur,set,redraw){let hsv=cur?rgb2hsv(...h2rgb(cur)):[0,0,.8]
   root.querySelector('#hexIn').oninput=e=>{const v=e.target.value.replace(/[^0-9a-f]/gi,'').slice(0,6);e.target.value=v;let h=v;if(h.length===3)h=[...h].map(c=>c+c).join('');if(h.length===6){const hx='#'+h.toLowerCase();const [hh,ss,vv]=rgb2hsv(...h2rgb(hx));hsv=[ss?hh:hsv[0],ss,vv];paint();apply(hx,true);redraw&&redraw(false)}}}
 function cfClick(e,set,again){const p=e.target.closest('[data-cf]');if(p){set(p.dataset.cf);again();return true}if(e.target.closest('[data-cfx]')){cfOpen=!cfOpen;again();return true}return false}
 function coverSheet(){const i=covT(),it=curI(),V=it.vers[pg.ver];
-  sheet(`<h2>표지</h2>${it.vers.length>1?`<div class="seg" style="margin:0 0 12px;display:inline-flex"><button class="${V.cov?'':'on'}" data-c="cs" data-v="all">모든 버전</button><button class="${V.cov?'on':''}" data-c="cs" data-v="one">‘${esc(V.label)}’만 따로</button></div>`:''}<div class="btns" style="margin-top:0"><button class="btn pri" data-c="img">${i.img?'이미지 바꾸기':'이미지 고르기'}</button>${i.img?'<button class="btn warn" data-c="noimg">이미지 빼기</button>':''}</div><p class="hint">페이지 위에 크게 보이는 사진이에요. 세로 3:4로 잘려서 저장돼요.</p>
+  sheet(`<h2>표지</h2>${it.vers.length>1?`<div class="seg" style="margin:0 0 12px;display:inline-flex"><button class="${V.cov?'':'on'}" data-c="cs" data-v="all">모든 버전</button><button class="${V.cov?'on':''}" data-c="cs" data-v="one">‘${esc(V.label)}’만 따로</button></div>`:''}<div class="btns" style="margin-top:0"><button class="btn pri" data-c="img">${i.img?'이미지 바꾸기':'이미지 고르기'}</button>${i.img?'<button class="btn" data-c="hpos">위치</button><button class="btn warn" data-c="noimg">이미지 빼기</button>':''}</div><p class="hint">페이지 위에 크게 보이는 사진이에요. 세로 3:4로 잘려서 저장돼요.</p>
     <p class="bsub">목록 카드</p><div class="seg" style="margin:0 0 10px;display:inline-flex">${[['same','위 사진 그대로'],['img','따로 사진'],['color','색']].map(([v,l])=>`<button class="${(i.tmode==='color'?'color':i.thumb?'img':'same')===v?'on':''}" data-c="tm" data-v="${v}">${l}</button>`).join('')}</div>
     ${i.tmode==='color'?`<div class="pal">${PAL.map(p=>`<button class="sw ${(i.tcol||i.color)===p?'on':''}" style="background:${p}" data-c="tc" data-v="${p}" aria-label="색 ${p}"></button>`).join('')}</div><label class="hex"><span class="sw" style="width:22px;height:22px;background:${i.tcol||i.color||'transparent'}" id="tcDot"></span>#<input id="tcHex" maxlength="6" value="${esc((i.tcol||'').slice(1).toUpperCase())}" placeholder="${i.color?'비우면 배경색과 같게':'직접 입력'}" autocomplete="off" spellcheck="false"></label>`
       :i.thumb||(i.tmode!=='color'&&(i.thumb))?'':''}
@@ -1129,8 +1132,9 @@ function coverSheet(){const i=covT(),it=curI(),V=it.vers[pg.ver];
     <div class="btns"><button class="btn" data-c="nocol">색 없음</button><button class="btn pri" data-c="no">완료</button></div>`,e=>{
     const setC=c=>{i.color=c;save();drawPage(true)};if(cfClick(e,setC,coverSheet))return;
     const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;
-    if(c==='cs'){if(b.dataset.v==='one'&&!V.cov){V.cov={img:it.img,thumb:it.thumb,tmode:it.tmode,tcol:it.tcol,color:it.color,fp:it.fp?{...it.fp}:null};save();drawPage(true);coverSheet()}else if(b.dataset.v==='all'&&V.cov){ask(`‘${esc(V.label)}’ 버전 표지를 지우고 모든 버전 표지를 쓸까요?`,'바꾸기',()=>{V.cov=null;save();drawPage(true);render();coverSheet()})}return}
+    if(c==='cs'){if(b.dataset.v==='one'&&!V.cov){V.cov={img:it.img,thumb:it.thumb,tmode:it.tmode,tcol:it.tcol,color:it.color,fp:it.fp?{...it.fp}:null,hp:it.hp?{...it.hp}:null};save();drawPage(true);coverSheet()}else if(b.dataset.v==='all'&&V.cov){ask(`‘${esc(V.label)}’ 버전 표지를 지우고 모든 버전 표지를 쓸까요?`,'바꾸기',()=>{V.cov=null;save();drawPage(true);render();coverSheet()})}return}
     if(c==='fpos'){posEdit(face(i),{fa:1,round:true,init:i.fp,title:'동그라미 위치'},(s,im,a)=>{i.fp={x:s.x,y:s.y,z:s.z,a};save();drawPage(true);render();coverSheet()});return}
+    if(c==='hpos'){hpEdit(i.img,i.hp,h=>{i.hp=h;it.updated=Date.now();save();drawPage(true);coverSheet()});return}
     if(c==='no'){closeSheet();return}if(c==='img'){closeSheet();imgTarget={k:'cover'};$('#imgIn').click();return}if(c==='thumb'){imgTarget={k:'thumb'};$('#imgIn').click();return}if(c==='nothumb'){i.thumb='';save();drawPage(true);coverSheet();return}
     if(c==='tm'){const v=b.dataset.v;if(v==='color'){i.tmode='color'}else if(v==='img'){i.tmode='';if(!i.thumb){imgTarget={k:'thumb'};$('#imgIn').click();return}}else{i.tmode='';i.thumb=''}save();drawPage(true);coverSheet();return}
     if(c==='tc'){i.tcol=b.dataset.v;save();drawPage(true);coverSheet();return}
@@ -1189,6 +1193,14 @@ $('#jsonIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!
 
 /* ---------- 이미지 ---------- */
 let imgTarget=null;
+function hpEdit(src,init,cb){const hr=document.querySelector('#pg .hero');const r=hr?hr.getBoundingClientRect():{width:4,height:3};const ar=Math.max(.5,Math.min(3,r.width/Math.max(1,r.height)));let h=Object.assign({x:50,y:50,z:1},init||{});
+  sheet(`<h2>표지 사진 위치</h2><div class="pe hpe" id="hpe" style="aspect-ratio:${ar.toFixed(3)};width:min(100%,${ar>=1?420:300}px)"><img src="${esc(src)}" alt="" draggable="false"></div><div class="pez"><span>−</span><input type="range" id="hpz" min="1" max="3" step="0.01" value="${h.z}" aria-label="확대"><span>+</span></div><p class="hint" style="text-align:center">지금 화면의 표지 모양이에요. 끌어서 옮기고 막대로 확대해요.</p><div class="btns"><button class="btn" data-c="rs">처음대로</button><button class="btn pri" data-c="ok">완료</button></div>`,e=>{
+    const b=e.target.closest('[data-c]');if(!b)return;if(b.dataset.c==='rs'){h={x:50,y:50,z:1};$('#hpz').value=1;draw();return}if(b.dataset.c==='ok'){closeSheet();cb(h.x===50&&h.y===50&&h.z===1?null:{x:+h.x.toFixed(1),y:+h.y.toFixed(1),z:+h.z.toFixed(2)})}});
+  const box=$('#hpe'),img=box.querySelector('img');const draw=()=>{img.style.cssText=hpCss(h)};draw();
+  $('#hpz').oninput=e=>{h.z=+e.target.value;draw()};
+  let d=null;box.onpointerdown=e=>{box.setPointerCapture(e.pointerId);d={x:e.clientX,y:e.clientY,h:{...h}}};
+  box.onpointermove=e=>{if(!d)return;const W=box.clientWidth,H=box.clientHeight;h.x=Math.min(100,Math.max(0,d.h.x-(e.clientX-d.x)/W*100/h.z*1.4));h.y=Math.min(100,Math.max(0,d.h.y-(e.clientY-d.y)/H*100/h.z*1.4));draw()};
+  box.onpointerup=box.onpointercancel=()=>{d=null}}
 function posEdit(src,o,cb){const im=new Image();im.onload=()=>{const a=im.naturalWidth/im.naturalHeight,fa=o.fa||1;let s=Object.assign({x:.5,y:.5,z:1},o.init?{x:o.init.x,y:o.init.y,z:o.init.z}:{});
   sheet(`<h2>${esc(o.title||'위치 조정')}</h2><div class="pe ${o.round?'rd':''}" id="pe" style="aspect-ratio:${fa}"><img src="${esc(src)}" alt="" draggable="false"></div><div class="pez"><span>−</span><input type="range" id="pez" min="1" max="4" step="0.01" value="${s.z}" aria-label="확대"><span>+</span></div><p class="hint" style="text-align:center">끌어서 옮기고, 막대나 두 손가락으로 확대해요.</p><div class="btns"><button class="btn" data-c="rs">처음대로</button><button class="btn pri" data-c="ok">완료</button></div>`,e=>{
     const b=e.target.closest('[data-c]');if(!b)return;if(b.dataset.c==='rs'){s={x:.5,y:.5,z:1};$('#pez').value=1;draw();return}
@@ -1325,12 +1337,10 @@ function npcEdit(i){
   const prow=(r,n)=>`<div class="npr"><input class="in" data-np="${n}.k" value="${esc(r.k)}" placeholder="항목"><input class="in" data-np="${n}.v" value="${esc(r.v)}" placeholder="내용"><button class="x" data-c="rdel" data-v="${n}" aria-label="줄 삭제">×</button></div>`;
   const again=()=>npcEdit(i);
   sheet(`<h2>상대 고치기</h2><div class="npe">
-    <div class="nph">${avOf(i)}<div class="btns" style="margin:0;flex:1"><button class="btn" data-c="img">${i.img?'바꾸기':'사진 고르기'}</button>${i.img?'<button class="btn" data-c="fpos">위치</button><button class="btn warn" data-c="noimg">빼기</button>':''}</div></div>
+    <div class="nph2"><div class="npa"><button class="npav" data-c="img" aria-label="${i.img?'사진 바꾸기':'사진 고르기'}">${avOf(i)}</button><div class="npl">${i.img?'<button data-c="img">바꾸기</button><button data-c="fpos">위치</button><button data-c="noimg" class="warn">빼기</button>':'<button data-c="img">사진 고르기</button>'}</div></div><div class="npn"><label>이름</label><input class="in" data-f="name" value="${esc(i.name)}" placeholder="이름"><label>한 줄 소개</label><input class="in" data-f="sub" value="${esc(i.sub)}" placeholder="예: 기사단장, 무뚝뚝함"></div></div>
     <label>사진 더 넣기 <span style="font-weight:400">· 로그에서 얼굴을 누르면 넘겨 볼 수 있어요</span></label><div class="nstrip">${arr(i.pics).map((x,n)=>`<button data-c="pv" data-v="${n}"><img src="${esc(x.img)}" alt=""><span class="rm" data-c="prm" data-v="${n}" aria-label="사진 빼기">×</span></button>`).join('')}<button class="mo" data-c="padd" aria-label="사진 넣기">+</button></div>
-    <label>이름</label><input class="in" data-f="name" value="${esc(i.name)}" placeholder="이름">
     <label>폴더 · 소속</label><div class="nfs"><button class="nfa" data-c="nfold">+ 새 폴더</button>${[...store.folders].sort((a,b)=>(i.folders.includes(b.id)?1:0)-(i.folders.includes(a.id)?1:0)).map(f=>`<button class="${i.folders.includes(f.id)?'on':''}" data-c="ftog" data-v="${esc(f.id)}">${esc(f.name)}</button>`).join('')}</div>
     <input class="in" data-f="org" id="nOrg" value="${esc(i.org)}" placeholder="소속 (선택)" autocomplete="off" style="margin-top:8px"><div class="nsug" id="nSug" hidden></div>
-    <label>한 줄 소개</label><input class="in" data-f="sub" value="${esc(i.sub)}" placeholder="예: 기사단장, 무뚝뚝함">
     <label>짧은 정보</label>${i.np.map(prow).join('')}<button class="addin" data-c="radd">+ 항목</button>
     <label>사진 없을 때 동그라미 색</label>${cfHtml(i.color)}
   </div><div class="btns"><button class="btn warn" data-c="del">지우기</button><span style="flex:1"></span><button class="btn pri" data-c="done">완료</button></div>`,e=>{
