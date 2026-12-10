@@ -1535,6 +1535,13 @@ function mdAll(){if(!pg||!pg.edit)return;document.querySelectorAll(MDSEL).forEac
 {const _dp=drawPage;drawPage=function(...a){const r=_dp.apply(this,a);try{mdAll()}catch(e){console.warn(e)}return r}}
 $('#pg').addEventListener('input',e=>{const t=e.target;if(t.matches&&t.matches(MDSEL))requestAnimationFrame(()=>mdSync(t))});
 window.addEventListener('resize',()=>{clearTimeout(window._mdT);window._mdT=setTimeout(mdAll,150)});
+/* 위아래 화살표로 입력칸 사이 오가기: 맨 윗줄 처음에서 ↑, 맨 아랫줄 끝에서 ↓ */
+$('#pg').addEventListener('keydown',e=>{if(!pg||!pg.edit||e.isComposing||e.shiftKey||e.altKey||e.ctrlKey||e.metaKey||(e.key!=='ArrowUp'&&e.key!=='ArrowDown'))return;
+  const t=e.target;if(!t.matches||!t.matches('textarea,input:not([type]),input[type=text]'))return;const a=t.selectionStart,z=t.selectionEnd;if(a!==z)return;
+  const up=e.key==='ArrowUp',cs=getComputedStyle(t),cx=(window._akc||(window._akc=document.createElement('canvas').getContext('2d')));cx.font=cs.font;const single=t.tagName==='INPUT'||(!t.value.includes('\n')&&cx.measureText(t.value).width<t.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-2);if(!single&&(up?a!==0:a!==t.value.length))return;
+  const all=[...document.querySelectorAll('#pg .pin textarea,#pg .pin input:not([type]),#pg .pin input[type=text]')].filter(x=>x.offsetParent&&!x.disabled&&!x.readOnly);
+  const k=all.indexOf(t),n=all[k+(up?-1:1)];if(!n)return;e.preventDefault();n.focus({preventScroll:false});const p=up?n.value.length:0;try{n.setSelectionRange(p,p)}catch(_){}
+  n.scrollIntoView({block:'nearest'})});
 /* 단축키: Ctrl/⌘ + B 굵게, I 기울임, U 밑줄, Shift+X 취소선, Shift+H 형광, E 코드 */
 $('#pg').addEventListener('keydown',e=>{if(!(e.ctrlKey||e.metaKey)||e.altKey||!pg||!pg.edit||e.target.tagName!=='TEXTAREA'||e.isComposing)return;const t=e.target;if(t.classList.contains('pttl')||t.classList.contains('psub'))return;
   const K=e.key.toLowerCase(),f=e.shiftKey?{x:'s',h:'m'}[K]:{b:'b',i:'i',u:'u',e:'c'}[K];if(!f)return;e.preventDefault();if(fmtT!==t)fmtShow(t);const b=$(`#fmt [data-fm="${f}"]`);b&&b.click()});
