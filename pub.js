@@ -126,7 +126,7 @@ function decoSheet(){const p=P(),d=p.deco,L=LG(),prs=store.items.filter(i=>i.kin
   sheet(`<h2>서재 꾸미기</h2><div class="psub">배너</div><button class="pbn" data-c="bn" style="${p.banner?`background-image:url('${p.banner}')`:''}"><span>${p.banner?'사진 바꾸기':'+ 배너 사진'}</span></button>${p.banner?'<button class="lnk" data-c="bnx" style="font-size:12px;margin-top:4px">배너 빼기</button>':''}
   <div class="psub">보여 줄 칸 · ⋮⋮ 끌어서 순서 바꾸기</div><div id="pdk">${d.order.map(k=>`<div class="pdk" data-k="${k}"><i class="hd" aria-label="끌어서 옮기기">⋮⋮</i><span>${SNM[k]}</span>${k==='feat'?`<button class="lnk" data-c="feat">${esc(sub[k])} ›</button>`:`<small>${esc(sub[k])}</small>`}<button class="pswb" data-c="t" data-k="${k}">${sw(!d.off[k])}</button></div>`).join('')}</div>
   <div class="btns"><button class="btn" data-c="see">미리 보기</button><button class="btn pri" data-c="ok">완료</button></div>`,e=>{const b=e.target.closest('[data-c]');if(!b)return;const c=b.dataset.c;
-    if(c==='ok'){closeSheet();soon();return}if(c==='see'){closeSheet();soon();if(document.getElementById('pubv'))pvRedraw();else preview();return}
+    if(c==='ok'){closeSheet();soon();if(document.getElementById('pubv'))pvRedraw();return}if(c==='see'){closeSheet();soon();if(document.getElementById('pubv'))pvRedraw();else preview();return}
     if(c==='t'){const k=b.dataset.k;if(d.off[k])delete d.off[k];else d.off[k]=1;save(true);decoSheet()}
     if(c==='bnx'){p.banner='';save(true);decoSheet()}
     if(c==='bn'){if(!bnIn){bnIn=document.createElement('input');bnIn.type='file';bnIn.accept='image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif';bnIn.hidden=true;document.body.appendChild(bnIn)}bnIn.onchange=async()=>{const f=bnIn.files[0];bnIn.value='';if(!f)return;const r=await shrink(f,2000);p.banner=r.img;save(true);decoSheet()};bnIn.click()}
@@ -141,12 +141,12 @@ function featSheet(){const d=P().deco,prs=store.items.filter(i=>i.kind==='pair'&
   const draw=()=>sheet(`<h2>대표 페어</h2><p class="hint" style="margin-top:-4px">여러 개 고르면 서재 맨 위에서 옆으로 넘겨 봐요. 고른 순서대로 나와요.</p>
     <div class="lkrow" style="display:flex;align-items:center;justify-content:space-between;margin:6px 0 8px"><span style="font-size:14px">모양</span><div class="seg">${[['16/9','가로'],['1/1','정사각'],['4/5','세로']].map(([v,t])=>`<button class="${(d.featAr||'1/1')===v?'on':''}" data-far="${v}">${t}</button>`).join('')}</div></div>
     <div class="pkl">${prs.map(p=>{const k=sel.indexOf(p.id),f=face(p);return `<div class="pbrow"><input type="checkbox" data-fid="${esc(p.id)}" ${k>=0?'checked':''}>${f?`<i style="background:url('${f}') center/cover"></i>`:`<i style="${paint(cardCol(p))}"></i>`}<span><b>${esc(titleOf(p)||'이름 없음')}</b></span>${k>=0?`${f?`<button class="lnk fpb" data-fps="${esc(p.id)}">모바일 위치</button><button class="lnk fpb" data-fpd="${esc(p.id)}">PC 위치</button>`:''}${k>0?`<button class="lnk fpb" data-fup="${esc(p.id)}" aria-label="앞으로">↑</button>`:''}<small class="pk p">${k+1}</small>`:''}</div>`}).join('')||'<p class="hint" style="text-align:center;padding:24px 0">서재에 공개한 페어가 없어요.</p>'}</div>
-    <div class="btns"><button class="btn" data-c="auto">자동으로</button><button class="btn pri" data-c="ok">완료</button></div>`,e=>{
-      const b=e.target.closest('[data-far],[data-fid],[data-fps],[data-fpd],[data-fup],[data-c]');if(!b)return;
+    <p class="hint">하나도 고르지 않으면 최근에 고친 페어 하나가 자동으로 나와요.</p><div class="btns"><button class="btn" data-c="auto">모두 풀기</button><button class="btn pri" data-c="ok">완료</button></div>`,e=>{
+      let b=e.target.closest('[data-far],[data-fid],[data-fps],[data-fpd],[data-fup],[data-c]');const rw=e.target.closest('.pbrow');if(!b&&rw){b=rw.querySelector('[data-fid]')}if(!b)return;
       if(b.dataset.far){d.featAr=b.dataset.far;save(true);soon();decoRef();return}
       if(b.dataset.fid){const id=b.dataset.fid;sel=sel.includes(id)?sel.filter(x=>x!==id):[...sel,id];d.feats=sel.slice();d.feat='';save(true);soon();decoRef();return}
       if(b.dataset.fup){const id=b.dataset.fup,k=sel.indexOf(id);if(k>0){sel.splice(k,1);sel.splice(k-1,0,id);d.feats=sel.slice();save(true);soon();decoRef()}return}
-      if(b.dataset.fps){const p=byId(b.dataset.fps),f=p&&face(p);if(!f)return;const A=FAR[d.featAr||'1/1'];posEdit(f,{title:'사진 위치 · '+(titleOf(p)||''),fa:A,init:fpOf(d,p.id)},(st2,im,a)=>{d.fpos=d.fpos||{};d.fpos[p.id]={x:st2.x,y:st2.y,z:st2.z,a};save(true);soon();featSheet()});return}
+      if(b.dataset.fps){const p=byId(b.dataset.fps),f=p&&face(p);if(!f)return;const A=FAR[d.featAr||'1/1'];posEdit(f,{title:'모바일 위치 · '+(titleOf(p)||''),fa:A,init:fpOf(d,p.id)},(st2,im,a)=>{d.fpos=d.fpos||{};d.fpos[p.id]={x:st2.x,y:st2.y,z:st2.z,a};save(true);soon();featSheet()});return}
       if(b.dataset.fpd){const p=byId(b.dataset.fpd),f=p&&face(p);if(!f)return;posEdit(f,{title:'PC 위치 · '+(titleOf(p)||''),fa:3,init:(d.fposd||{})[p.id]||fpOf(d,p.id)},(st2,im,a)=>{d.fposd=d.fposd||{};d.fposd[p.id]={x:st2.x,y:st2.y,z:st2.z,a};save(true);soon();featSheet()});return}
       const c=b.dataset.c;if(c==='auto'){d.feats=[];d.feat='';sel=[];save(true);soon();decoRef();return}if(c==='ok')decoSheet()});
   const decoRef=()=>{const y=document.getElementById('sheet').scrollTop;draw();document.getElementById('sheet').scrollTop=y};draw()}
@@ -189,7 +189,7 @@ function prevCtx(){const L=LOGS,p=P(),on=id=>eff(id)==='prof';
 function draw(C){C=C||pubCtx();const b=C.box,PR=C.PR,PT=C.PT;if(!b||!PR)return;const L=LOGS,{ch,pr,ss}=C,lg=C.lg.slice().sort((a,c)=>(c.date||'').localeCompare(a.date||'')||c.created-a.created);
   if(!PR.on){return}
   const nm=PR.name||('@'+PR.h),sec=(t,more,h)=>`<div class="psec"><h3>${t}${more?`<button data-pt="${more}">전체 ›</button>`:''}</h3>${h}</div>`;
-  const cov=(i,cls)=>{const f=face(i),c=cardCol(i);return `<span class="${cls}" style="${f?'':paint(c)}">${f?`<img src="${esc(f)}" alt="" loading="lazy">`:`<em>${esc((titleOf(i)||'?').slice(0,1))}</em>`}</span>`};
+  const cov=(i,cls)=>{const f=face(i),c=cardCol(i);return `<span class="${cls}" style="${f?'':paint(c)}">${f?`<img src="${esc(f)}" alt="" loading="lazy"${cls==='a'&&window.fpAttr?fpAttr(i):''}>`:`<em>${esc((titleOf(i)||'?').slice(0,1))}</em>`}</span>`};
   const book=x=>`<button class="pbk" data-psr="${esc(x.id)}"><span class="c" style="${x.img?'':'background:'+L.srColor(x)}">${x.img?`<img src="${esc(x.img)}" alt="">`:''}<b>${esc(x.title||'제목 없는 시리즈')}</b></span><small>${esc([L.srKindOf(x),x.logs.length+'화'].filter(Boolean).join(' · '))}</small></button>`;
   const logRow=m=>{const x=C.srs.find(s=>s.logs.includes(m.id));return `<button class="plg" data-plg="${esc(m.id)}"><small>${esc([x&&x.title,x&&(x.logs.indexOf(m.id)+1)+'화',m.date&&m.date.slice(5).replace('-','.')].filter(Boolean).join(' · '))}</small><b>${esc(m.title||'제목 없는 로그')}${m.r19?'<i class="r19">R18</i>':''}</b>${m.pre&&!m.r19?`<p>${esc(m.pre)}</p>`:''}</button>`};
   const card=i=>`<button class="pcd" data-open="${esc(i.id)}">${cov(i,'c')}<b>${esc(titleOf(i)||'이름 없음')}</b>${i.sub?`<small>${esc(i.sub)}</small>`:''}</button>`;
@@ -258,6 +258,7 @@ body.pub #pg [data-a=edit],body.pub #pg [data-a=charlogs],body.pub #pg [data-a=m
 #pub{position:fixed;inset:0;z-index:5;background:var(--bg);overflow:auto;color:var(--ink)}
 :is(#pub,#pubv) .pin{max-width:720px;margin:0 auto;padding-bottom:40px}
 :is(#pub,#pubv) .pmsg{text-align:center;color:var(--mute);font-size:14px;line-height:1.7;padding:120px 20px}:is(#pub,#pubv) .pmsg a{display:block;margin-top:16px;color:var(--ink);font-size:13px}
+:is(#pub,#pubv) .ppl .a{position:relative;overflow:hidden}:is(#pub,#pubv) .pbrow,#sheet .pbrow{cursor:pointer}
 :is(#pub,#pubv) .pbnr{height:190px;background:linear-gradient(160deg,#2a2a2a,#6a6a6a) center/cover}
 :is(#pub,#pubv) .ptop{display:flex;justify-content:space-between;padding:12px 14px}:is(#pub,#pubv) .ptop button{border:0;border-radius:99px;background:rgba(0,0,0,.35);color:#fff;font-size:12px;padding:6px 11px}
 :is(#pub,#pubv) .pme2{padding:0 20px;margin-top:-38px;position:relative}:is(#pub,#pubv) .pme2 .pav{width:76px;height:76px;border:3px solid var(--bg);font-size:26px}
