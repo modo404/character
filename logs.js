@@ -517,7 +517,7 @@ button.srcov{cursor:pointer}.srcp{position:absolute;inset:auto 0 6px;text-align:
 .lref .x{width:20px;height:20px;font-size:14px}
 .lpick{border:0;background:var(--soft);border-radius:999px;height:26px;padding:0 10px;font-size:12px;color:var(--ink);font-weight:600}
 .lsug{margin-top:6px;font-size:12px;color:var(--mute);display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center}
-.lsug:empty{display:none}.lsugw{display:flex;flex-direction:column;gap:2px}.lsugw:empty{display:none}
+.lsug:empty{display:none}.srrec{font-style:normal;font-size:11px;font-weight:700;padding:1px 6px;border-radius:99px;background:var(--ink);color:var(--bg);margin-left:6px;vertical-align:1px}.lsugw{display:flex;flex-direction:column;gap:2px}.lsugw:empty{display:none}
 .ladd{border:0;background:none;padding:0;font-size:12px;color:var(--ink);font-weight:600}
 .lged textarea.lgmemo{background:var(--soft);margin-top:12px;padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.7}
 .lged textarea.lgsub{font-size:14px;line-height:1.55;color:var(--mute);margin-top:3px}
@@ -962,7 +962,8 @@ function moreSheet(){const m=byLog(V.id);
 function speakers(B){return [...new Set(B.filter(b=>b.t==='d').map(b=>b.who))]}
 function nameKeys(n){const k=new Set(),f=nz(n);if(!f)return k;k.add(f);const t=String(n).trim().split(/\s+/).filter(x=>x.length>=2);if(t.length>1)t.forEach(x=>k.add(nz(x)));
   if(t.length===1&&/^[가-힣]{3,4}$/.test(t[0]))k.add(nz(t[0].slice(1)));return k}
-function sugHtml(m){if(!V||V.kind==='s'||V.text==null)return '';const all=store.items.filter(i=>i.kind==='char'),have=new Set();
+function srSugRow(m){if(SR.some(x=>x.logs.includes(m.id)))return '';const ms=srMatch(m).slice(0,3);return ms.length?`<div class="lsug">이 시리즈에 넣을까요${ms.map(x=>`<button class="ladd" data-la="sugsr" data-v="${esc(x.id)}">+ ${esc(x.title||'제목 없는 시리즈')}</button>`).join('')}</div>`:''}
+function sugHtml(m){if(!V||V.kind==='s')return '';if(V.text==null)return srSugRow(m);const all=store.items.filter(i=>i.kind==='char'),have=new Set();
   m.refs.forEach(r=>related(r).forEach(x=>have.add(x)));m.refs.forEach(r=>{const it=byId(r);if(it&&it.kind==='pair')it.members.forEach(x=>x.ref&&have.add(x.ref))});
   const K=all.map(c=>[c,nameKeys(c.name)]),hit=[],seen=new Set();
   speakers(parse(V.text)).forEach(w=>{const z=nz(w);if(!z)return;let c=(K.find(([x])=>nz(x.name)===z)||[])[0];if(!c){const m2=K.filter(([,ks])=>ks.has(z));if(m2.length===1)c=m2[0][0]}if(c){seen.add(c.id);if(!have.has(c.id)&&!hit.includes(c))hit.push(c)}});
@@ -971,7 +972,8 @@ function sugHtml(m){if(!V||V.kind==='s'||V.text==null)return '';const all=store.
   const ch=hit.filter(c=>!c.npc),np=hit.filter(c=>c.npc);
   const btn=(it,t)=>`<button class="ladd" data-la="sug" data-v="${esc(it.id)}">+ ${esc(t)}</button>`;
   const rows=[];if(ch.length)rows.push(`<div class="lsug">대사에 나온 캐릭터${ch.map(c=>btn(c,c.name)).join('')}</div>`);if(np.length)rows.push(`<div class="lsug">대사에 나온 상대${np.map(c=>btn(c,c.name)).join('')}</div>`);
-  if(prs.length)rows.push(`<div class="lsug">이 페어 같아요${prs.map(p=>btn(p,titleOf(p)||'페어')).join('')}</div>`);return rows.join('')}
+  if(prs.length)rows.push(`<div class="lsug">이 페어 같아요${prs.map(p=>btn(p,titleOf(p)||'페어')).join('')}</div>`);
+  rows.push(srSugRow(m));return rows.join('')}
 function refsHtml(m){const vp=viaPair(m.refs);return m.refs.filter(id=>!vp.has(id)).map(id=>{const it=byId(id);if(!it)return '';return `<span class="lref">${people([it]).slice(0,2).map(i=>av(i,20)).join('')}${esc(titleOf(it)||'이름 없음')}<button class="x" data-la="unref" data-v="${esc(id)}" aria-label="연결 풀기">×</button></span>`}).join('')+`<button class="lpick" data-la="pick">${m.refs.length?'+ 연결':'캐릭터 · 페어 연결 ▾'}</button>`}
 const curObj=()=>V&&(V.kind==='s'?bySr(V.sid):byLog(V.id));
 const touchCur=o=>V.kind==='s'?touchSr(o):touch(o);
@@ -982,7 +984,7 @@ async function drawEdit(){const m=byLog(V.id),box=$('#lg'),id=V.id;
   <header class="lghd">
     <textarea class="lgt" data-lf="title" rows="1" maxlength="200" placeholder="제목">${esc(m.title)}</textarea>
     <textarea class="lgsub" data-lf="memo" rows="1" placeholder="부제목 (선택)">${esc(m.memo)}</textarea>
-    <div class="lgm" id="lrefs" style="margin-top:12px">${refsHtml(m)}</div><div id="lsugw" class="lsugw"></div><div id="lgsr">${srEdLine(m)}</div><div id="lg19">${r19Line(m)}</div>
+    <div class="lgm" id="lrefs" style="margin-top:12px">${refsHtml(m)}</div><div id="lsugw" class="lsugw">${sugHtml(m)}</div><div id="lgsr">${srEdLine(m)}</div><div id="lg19">${r19Line(m)}</div>
   </header>
   <div class="lgbody">
     <div class="lgtool"><span class="seg lev"><button class="on" data-la="ev" data-v="raw">원문</button><button data-la="ev" data-v="view">보기</button></span><span id="lcnt">본문을 불러오는 중…</span><span class="sp"></span><button class="ladd" data-la="paste">붙여넣기</button><button class="ladd" data-la="clearraw">비우기</button></div>
@@ -1087,11 +1089,15 @@ function srAddSheet(){const x=bySr(V.sid),rel=new Set(x.refs.flatMap(r=>[...rela
   const q=$('#lpq');if(q)q.oninput=()=>{const v=nz(q.value);document.querySelectorAll('#sheet .lpk .ck').forEach(l=>{l.style.display=!v||l.dataset.nm.includes(v)?'':'none'})};
   $('#sheet').onchange=e=>{const c=e.target.closest('[data-addlog]');if(!c)return;const id=c.dataset.addlog;x.logs=x.logs.filter(y=>y!==id);if(c.checked)x.logs.push(id);touchSr(x)}}
 function r19Line(m){return `<button class="lgsr" data-la="r19"><span>R18</span><b class="${m.r19?'':'no'}">${m.r19?'R18 로그':'표시하기'}</b></button>`}
+/* 시리즈 ↔ 페어·인물 서로 이어 주기 */
+function srInherit(m,x){let ch=false;x.refs.forEach(r=>{if(byId(r)&&!m.refs.includes(r)){m.refs.push(r);ch=true}});if(ch){cleanRefs(m);touch(m)}return ch}
+function srMatch(m){const mine=new Set();m.refs.forEach(r=>{related(r).forEach(x=>mine.add(x));const it=byId(r);if(it&&it.kind==='pair')it.members.forEach(y=>y.ref&&mine.add(y.ref))});
+  if(!mine.size)return [];return SR.filter(x=>!x.logs.includes(m.id)&&x.refs.some(r=>{if(mine.has(r))return true;const it=byId(r);return it&&it.kind==='pair'&&m.refs.includes(r)})).map(x=>{let sc=0;x.refs.forEach(r=>{const it=byId(r);if(m.refs.includes(r))sc+=it&&it.kind==='pair'?3:2;else if(mine.has(r))sc+=1});return [x,sc]}).sort((a,b)=>b[1]-a[1]||b[0].updated-a[0].updated).map(a=>a[0])}
 function srEdLine(m){const xs=SR.filter(x=>x.logs.includes(m.id));return `<button class="lgsr" data-la="srpick"><span>시리즈</span>${xs.length?xs.map(x=>`<b>${esc(x.title||'제목 없는 시리즈')} ${srLogs(x).indexOf(m.id)+1}화</b>`).join('<i>·</i>'):'<b class="no">시리즈에 넣기</b>'}</button>`}
-function srPickSheet(m){const draw=()=>sheet(`<h2>시리즈에 넣기</h2><div class="lpk">${SR.length?SR.map(x=>`<label class="ck"><input type="checkbox" data-insr="${esc(x.id)}" ${x.logs.includes(m.id)?'checked':''}><i class="srsw" style="background:${srCol(x)}"></i><span>${esc(x.title||'제목 없는 시리즈')}</span><small>${srLogs(x).length}화</small></label>`).join(''):'<p class="hint">아직 시리즈가 없어요.</p>'}</div><p class="hint">한 로그를 여러 시리즈에 넣을 수 있어요. 새로 넣으면 맨 뒤 화로 붙어요.</p><div class="btns"><button class="btn" data-c="new">새 시리즈</button><button class="btn pri" data-c="no">확인</button></div>`,
+function srPickSheet(m){const MT=srMatch(m),ORD=[...SR.filter(x=>x.logs.includes(m.id)),...MT,...SR.filter(x=>!x.logs.includes(m.id)&&!MT.includes(x))];const draw=()=>sheet(`<h2>시리즈에 넣기</h2><div class="lpk">${SR.length?ORD.map(x=>`<label class="ck"><input type="checkbox" data-insr="${esc(x.id)}" ${x.logs.includes(m.id)?'checked':''}><i class="srsw" style="background:${srCol(x)}"></i><span>${esc(x.title||'제목 없는 시리즈')}${MT.includes(x)?' <em class="srrec">추천</em>':''}</span><small>${srLogs(x).length}화</small></label>`).join(''):'<p class="hint">아직 시리즈가 없어요.</p>'}</div><p class="hint">한 로그를 여러 시리즈에 넣을 수 있어요. 새로 넣으면 맨 뒤 화로 붙어요.</p><div class="btns"><button class="btn" data-c="new">새 시리즈</button><button class="btn pri" data-c="no">확인</button></div>`,
     e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no'){closeSheet();if(V&&V.id===m.id){if(V.edit){const el=$('#lgsr');if(el)el.innerHTML=srEdLine(m)}else paintLog(m)}}
       if(c==='new'){if(V&&V.edit){prompt2('새 시리즈 이름','',v=>{const x=normSr({refs:m.refs.slice(),logs:[m.id],title:(v||'').trim().slice(0,80)});SR.unshift(x);touchSr(x);const el=$('#lgsr');if(el)el.innerHTML=srEdLine(m);srPickSheet(m)});return}const x=normSr({refs:m.refs.slice(),logs:[m.id],title:''});SR.unshift(x);touchSr(x);closeSheet();openSeries(x.id,true)}});
-  draw();$('#sheet').onchange=e=>{const c=e.target.closest('[data-insr]');if(!c)return;const x=bySr(c.dataset.insr);x.logs=x.logs.filter(y=>y!==m.id);if(c.checked)x.logs.push(m.id);touchSr(x)}}
+  draw();$('#sheet').onchange=e=>{const c=e.target.closest('[data-insr]');if(!c)return;const x=bySr(c.dataset.insr);x.logs=x.logs.filter(y=>y!==m.id);if(c.checked){x.logs.push(m.id);if(srInherit(m,x)&&V&&V.id===m.id&&V.edit)drawRefs()}touchSr(x)}}
 function srMore(){const x=bySr(V.sid);
   sheet(`<div class="sh-l sm"><button data-c="link">링크로 공유</button><button data-c="edit">편집</button><button data-c="del" class="warn">지우기</button></div><div class="btns"><button class="btn" data-c="no">닫기</button></div>`,
     e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(!c)return;closeSheet();if(c==='link'){window.PUBX&&PUBX.share(x.id);return}if(c==='edit'){V.edit=true;drawSeries();return}if(c==='del')ask(`‘${esc(x.title||'제목 없는 시리즈')}’ 시리즈를 지울까요?`,'지우기',()=>{goBack();delSr(x.id);toast('지웠어요')},'안에 든 로그는 지워지지 않고 그대로 남아요.')})}
@@ -1183,6 +1189,7 @@ function onClick(e){
     case 'pick':pickSheet();break;
     case 'unref':{const o=curObj();o.refs=o.refs.filter(x=>x!==b.dataset.v);touchCur(o);drawRefs();break}
     case 'sug':if(!m.refs.includes(b.dataset.v))m.refs.push(b.dataset.v);cleanRefs(m);touch(m);drawRefs();break;
+    case 'sugsr':{const x=bySr(b.dataset.v);if(!x)break;if(!x.logs.includes(m.id))x.logs.push(m.id);srInherit(m,x);touchSr(x);touch(m);drawRefs();const el=$('#lgsr');if(el)el.innerHTML=srEdLine(m);toast(`‘${x.title||'시리즈'}’ ${srLogs(x).indexOf(m.id)+1}화로 넣었어요`);break}
     case 'paste':(async()=>{const ta=$('#lraw');if(!ta||ta.disabled)return;let t='';try{t=await navigator.clipboard.readText()}catch(err){}
       if(!t){ta.focus();toast('길게 눌러 직접 붙여 넣어 주세요');return}
       ta.value=ta.value.trim()?ta.value.replace(/\s+$/,'')+'\n\n'+t:t;ta.dispatchEvent(new Event('input',{bubbles:true}));flushBody();toast('붙여 넣었어요')})();break;
@@ -1235,7 +1242,7 @@ function bulkSr(ids,done){const ms=ids.map(byLog).filter(Boolean).sort((a,b)=>a.
   sheet(`<h2>${ms.length}편을 시리즈에 넣기</h2><div class="sh-l">${SR.map(x=>`<button data-s="${esc(x.id)}"><i class="srsw" style="background:${srCol(x)}"></i>${esc(x.title||'제목 없는 시리즈')}<small>${srLogs(x).length}화</small></button>`).join('')||'<p class="hint">아직 시리즈가 없어요.</p>'}</div><p class="hint">고른 순서와 상관없이 등록한 순서대로 맨 뒤에 붙어요.</p><div class="btns"><button class="btn" data-c="no">취소</button><button class="btn pri" data-c="new">새 시리즈로 묶기</button></div>`,e=>{
     const b=e.target.closest('[data-s]'),c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no'){closeSheet();return}
     if(c==='new'){const refs=[...new Set(ms.flatMap(m=>m.refs))],x=normSr({refs:refs.filter(r=>{const it=byId(r);return it&&it.kind==='pair'}).slice(0,1).concat(refs.filter(r=>{const it=byId(r);return it&&it.kind!=='pair'})).slice(0,6),folders:st.folder?[st.folder]:[]});x.logs=ms.map(m=>m.id);SR.unshift(x);saveSR();touchSr(x);closeSheet();done&&done();openSeries(x.id,true);return}
-    if(!b)return;const x=bySr(b.dataset.s);ms.forEach(m=>{if(!x.logs.includes(m.id))x.logs.push(m.id)});touchSr(x);closeSheet();done&&done();render();toast(`‘${x.title||'시리즈'}’에 넣었어요`)})}
+    if(!b)return;const x=bySr(b.dataset.s);ms.forEach(m=>{if(!x.logs.includes(m.id))x.logs.push(m.id);srInherit(m,x)});touchSr(x);closeSheet();done&&done();render();toast(`‘${x.title||'시리즈'}’에 넣었어요`)})}
 window.LOGS={bulkSr,bulkPair:(ids,done)=>{const ms=ids.map(byLog).filter(Boolean);if(ms.length)srPairSheet(ms,true,()=>{done&&done();render()})},delLogs:ids=>{ids.forEach(id=>delLog(id));render()},allLogs:()=>L,allSr:()=>SR,pubSr:id=>{const x=bySr(id);return x?JSON.parse(JSON.stringify(x)):null},pubLog:async id=>{const m=byLog(id);if(!m)return null;return {m:JSON.parse(JSON.stringify(m)),t:await getBody(m)}},
   pubLoad:(ls,ss)=>{L.length=0;ls.forEach(m=>L.push(Object.assign(normM(m),{parts:+m.parts||1,len:+m.len||0,pubm:m.pubm})));SR.length=0;ss.forEach(x=>SR.push(Object.assign(normSr(x),{pubm:x.pubm})))},
   srColor:x=>srCol(x),srKindOf:x=>srKind(x),textShare:id=>{const m=byLog(id);if(m)textShare(m)},srInfo:id=>{const x=bySr(id);if(!x)return null;return {id:x.id,title:x.title||'제목 없는 시리즈',sub:[srKind(x),srLogs(x).length+'화'].filter(Boolean).join(' · '),col:srCol(x),img:x.img}},homeData,newLogText:t=>newLog(t),curId:()=>V&&!V.kind?V.id:(V&&V.kind==='s'?'s:'+V.sid:''),miniEx,rowMenu,srMenu,listFor,openLg:id=>{ensureUI();openLog(id)},openSr:sid=>{ensureUI();openSeries(sid)},render,newLog:()=>st.kind==='log'&&U.lv==='series'?newSeries():newLog(),newSeries,filterSheet,filterBy,countFor,count:()=>L.length,pop,auth,open:openLog};
