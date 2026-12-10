@@ -517,7 +517,7 @@ button.srcov{cursor:pointer}.srcp{position:absolute;inset:auto 0 6px;text-align:
 .lref .x{width:20px;height:20px;font-size:14px}
 .lpick{border:0;background:var(--soft);border-radius:999px;height:26px;padding:0 10px;font-size:12px;color:var(--ink);font-weight:600}
 .lsug{margin-top:6px;font-size:12px;color:var(--mute);display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center}
-.lsug:empty{display:none}
+.lsug:empty{display:none}.lsugw{display:flex;flex-direction:column;gap:2px}.lsugw:empty{display:none}
 .ladd{border:0;background:none;padding:0;font-size:12px;color:var(--ink);font-weight:600}
 .lged textarea.lgmemo{background:var(--soft);margin-top:12px;padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.7}
 .lged textarea.lgsub{font-size:14px;line-height:1.55;color:var(--mute);margin-top:3px}
@@ -960,10 +960,18 @@ function moreSheet(){const m=byLog(V.id);
 
 /* ---------- 편집 ---------- */
 function speakers(B){return [...new Set(B.filter(b=>b.t==='d').map(b=>b.who))]}
+function nameKeys(n){const k=new Set(),f=nz(n);if(!f)return k;k.add(f);const t=String(n).trim().split(/\s+/).filter(x=>x.length>=2);if(t.length>1)t.forEach(x=>k.add(nz(x)));
+  if(t.length===1&&/^[가-힣]{3,4}$/.test(t[0]))k.add(nz(t[0].slice(1)));return k}
 function sugHtml(m){if(!V||V.kind==='s'||V.text==null)return '';const all=store.items.filter(i=>i.kind==='char'),have=new Set();
   m.refs.forEach(r=>related(r).forEach(x=>have.add(x)));m.refs.forEach(r=>{const it=byId(r);if(it&&it.kind==='pair')it.members.forEach(x=>x.ref&&have.add(x.ref))});
-  const hit=[];speakers(parse(V.text)).forEach(w=>{const c=all.find(x=>nz(x.name)===nz(w));if(c&&!have.has(c.id)&&!hit.includes(c))hit.push(c)});
-  return hit.length?`<div class="lsug">대사에 나온 캐릭터${hit.map(c=>`<button class="ladd" data-la="sug" data-v="${esc(c.id)}">+ ${esc(c.name)}</button>`).join('')}</div>`:''}
+  const K=all.map(c=>[c,nameKeys(c.name)]),hit=[],seen=new Set();
+  speakers(parse(V.text)).forEach(w=>{const z=nz(w);if(!z)return;let c=(K.find(([x])=>nz(x.name)===z)||[])[0];if(!c){const m2=K.filter(([,ks])=>ks.has(z));if(m2.length===1)c=m2[0][0]}if(c){seen.add(c.id);if(!have.has(c.id)&&!hit.includes(c))hit.push(c)}});
+  const inLog=new Set([...seen,...[...have].filter(x=>{const it=byId(x);return it&&it.kind==='char'})]);
+  const prs=store.items.filter(p=>p.kind==='pair'&&!have.has(p.id)&&p.members.filter(x=>x.ref).length>=2&&p.members.every(x=>!x.ref||inLog.has(x.ref)));
+  const ch=hit.filter(c=>!c.npc),np=hit.filter(c=>c.npc);
+  const btn=(it,t)=>`<button class="ladd" data-la="sug" data-v="${esc(it.id)}">+ ${esc(t)}</button>`;
+  const rows=[];if(ch.length)rows.push(`<div class="lsug">대사에 나온 캐릭터${ch.map(c=>btn(c,c.name)).join('')}</div>`);if(np.length)rows.push(`<div class="lsug">대사에 나온 상대${np.map(c=>btn(c,c.name)).join('')}</div>`);
+  if(prs.length)rows.push(`<div class="lsug">이 페어 같아요${prs.map(p=>btn(p,titleOf(p)||'페어')).join('')}</div>`);return rows.join('')}
 function refsHtml(m){const vp=viaPair(m.refs);return m.refs.filter(id=>!vp.has(id)).map(id=>{const it=byId(id);if(!it)return '';return `<span class="lref">${people([it]).slice(0,2).map(i=>av(i,20)).join('')}${esc(titleOf(it)||'이름 없음')}<button class="x" data-la="unref" data-v="${esc(id)}" aria-label="연결 풀기">×</button></span>`}).join('')+`<button class="lpick" data-la="pick">${m.refs.length?'+ 연결':'캐릭터 · 페어 연결 ▾'}</button>`}
 const curObj=()=>V&&(V.kind==='s'?bySr(V.sid):byLog(V.id));
 const touchCur=o=>V.kind==='s'?touchSr(o):touch(o);
@@ -974,7 +982,7 @@ async function drawEdit(){const m=byLog(V.id),box=$('#lg'),id=V.id;
   <header class="lghd">
     <textarea class="lgt" data-lf="title" rows="1" maxlength="200" placeholder="제목">${esc(m.title)}</textarea>
     <textarea class="lgsub" data-lf="memo" rows="1" placeholder="부제목 (선택)">${esc(m.memo)}</textarea>
-    <div class="lgm" id="lrefs" style="margin-top:12px">${refsHtml(m)}</div><div class="lsug" id="lsugw"></div><div id="lgsr">${srEdLine(m)}</div><div id="lg19">${r19Line(m)}</div>
+    <div class="lgm" id="lrefs" style="margin-top:12px">${refsHtml(m)}</div><div id="lsugw" class="lsugw"></div><div id="lgsr">${srEdLine(m)}</div><div id="lg19">${r19Line(m)}</div>
   </header>
   <div class="lgbody">
     <div class="lgtool"><span class="seg lev"><button class="on" data-la="ev" data-v="raw">원문</button><button data-la="ev" data-v="view">보기</button></span><span id="lcnt">본문을 불러오는 중…</span><span class="sp"></span><button class="ladd" data-la="paste">붙여넣기</button><button class="ladd" data-la="clearraw">비우기</button></div>
