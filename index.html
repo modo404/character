@@ -667,9 +667,25 @@ function stripBlock(b){const x=JSON.parse(JSON.stringify(b));x.id=uid();
 function tplFrom(V,name,keep){return {id:uid(),name,kind:curI().kind,tabs:V.tabs.map(t=>({id:uid(),name:t.name,blocks:t.blocks.map(b=>keep?{...JSON.parse(JSON.stringify(b)),id:uid()}:stripBlock(b))}))}}
 function tplApply(it,tp){it.vers[0].tabs=JSON.parse(JSON.stringify(tp.tabs)).map(t=>({...t,id:uid(),blocks:t.blocks.map(b=>({...b,id:uid()}))}))}
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){store={folders:arr(d.folders).filter(f=>f&&f.name).map(f=>({id:str(f.id)||uid(),name:str(f.name)})),items:arr(d.items).map(normItem),templates:arr(d.templates).map(normTpl).filter(Boolean),favs:[...new Set(arr(d.favs).map(str).filter(Boolean))],pub:d.pub&&typeof d.pub==='object'?d.pub:{}}}}catch(e){}}
+/* 사진은 IndexedDB(큰 저장소)에 따로 두고, localStorage에는 'lsimg:해시'만 남겨요 */
+const IDB={has:new Set(),pend:new Set()},IMH=new Map();
+const imH=v=>{let h=IMH.get(v);if(!h){h=hsh(v);IMH.set(v,h)}return h};
+function idbOpen(){return IDB.p||(IDB.p=new Promise((res,rej)=>{try{const r=indexedDB.open('characterDrawerImgs',1);r.onupgradeneeded=()=>r.result.createObjectStore('i');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}))}
+function idbPut(imgs){const ks=Object.keys(imgs).filter(h=>!IDB.has.has(h)&&!IDB.pend.has(h));if(!ks.length)return;ks.forEach(h=>IDB.pend.add(h));const fail=()=>ks.forEach(h=>IDB.pend.delete(h));
+  idbOpen().then(db=>{const tx=db.transaction('i','readwrite'),os=tx.objectStore('i');ks.forEach(h=>os.put(imgs[h],h));tx.oncomplete=()=>{ks.forEach(h=>{IDB.pend.delete(h);IDB.has.add(h)});try{lsPut()}catch(e){}};tx.onerror=tx.onabort=fail}).catch(fail)}
+function lsPut(){const imgs={};const j=JSON.stringify(store,(k,v)=>{if(typeof v==='string'&&v.length>3000&&v.startsWith('data:image')){const h=imH(v);if(IDB.has.has(h))return 'lsimg:'+h;imgs[h]=v}return v});
+  idbPut(imgs);try{localStorage.setItem(KEY,j)}catch(e){if(Object.keys(imgs).length&&window.indexedDB)return;throw e}}
+function lsWalk(o,f){if(Array.isArray(o)){for(let i=0;i<o.length;i++){const x=o[i];if(typeof x==='string'){if(x.startsWith('lsimg:'))f(o,i,x)}else if(x&&typeof x==='object')lsWalk(x,f)}}else if(o&&typeof o==='object'){for(const k in o){const x=o[k];if(typeof x==='string'){if(x.startsWith('lsimg:'))f(o,k,x)}else if(x&&typeof x==='object')lsWalk(x,f)}}}
+function lsHydrate(cb){const need=new Set();lsWalk(store,(o,k,x)=>need.add(x.slice(6)));let raw='';try{raw=localStorage.getItem(KEY)||''}catch(e){}const inl=raw.includes('"data:image');
+  const done=()=>{cb();if(inl)setTimeout(()=>{try{lsPut()}catch(e){}},400);idbGC()};
+  if(!need.size){done();return}
+  idbOpen().then(db=>new Promise(res=>{const got={},tx=db.transaction('i','readonly'),os=tx.objectStore('i');need.forEach(h=>{const r=os.get(h);r.onsuccess=()=>{if(r.result){got[h]=r.result;IDB.has.add(h)}}});tx.oncomplete=()=>res(got);tx.onerror=tx.onabort=()=>res(got)}))
+    .then(got=>{lsWalk(store,(o,k,x)=>{const v=got[x.slice(6)];if(v){o[k]=v;IMH.set(v,x.slice(6))}});done()}).catch(()=>done())}
+function idbGC(){setTimeout(()=>{if(!store.items.length)return;const keep=new Set();JSON.stringify(store,(k,v)=>{if(typeof v==='string'){if(v.startsWith('lsimg:'))keep.add(v.slice(6));else if(v.length>3000&&v.startsWith('data:image'))keep.add(imH(v))}return v});let raw='';try{raw=localStorage.getItem(KEY)||''}catch(e){}
+  idbOpen().then(db=>{const tx=db.transaction('i','readwrite'),os=tx.objectStore('i'),r=os.getAllKeys();r.onsuccess=()=>r.result.forEach(k=>{if(!keep.has(k)&&!IDB.pend.has(k)&&!raw.includes('lsimg:'+k)){os.delete(k);IDB.has.delete(k)}})}).catch(()=>{})},5000)}
 let saveT=0;
 function svst(t){const e=document.getElementById('svst');if(e)e.textContent=t}
-function save(now){clearTimeout(saveT);svst('저장 중…');const run=()=>{saveT=0;let LV=false;try{LV=!!pg&&matchMedia('(min-width:1100px)').matches}catch(e){}if(LV&&pg.edit){const ci=curI();if(ci)ci.updated=Date.now()}try{localStorage.setItem(KEY,JSON.stringify(store));if(LV){clearTimeout(window._lvT);window._lvT=setTimeout(()=>{if(!pg)return;render();window.markCur&&markCur()},400)}syncSoon();window.PUBX&&PUBX.soon();const d=new Date();svst('자동 저장됨 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'))}catch(e){svst('저장 못 함');toast('저장 공간이 꽉 찼어요. 사진을 줄여 주세요')}};if(now)run();else saveT=setTimeout(run,300)}
+function save(now){clearTimeout(saveT);svst('저장 중…');const run=()=>{saveT=0;let LV=false;try{LV=!!pg&&matchMedia('(min-width:1100px)').matches}catch(e){}if(LV&&pg.edit){const ci=curI();if(ci)ci.updated=Date.now()}try{lsPut();if(LV){clearTimeout(window._lvT);window._lvT=setTimeout(()=>{if(!pg)return;render();window.markCur&&markCur()},400)}syncSoon();window.PUBX&&PUBX.soon();const d=new Date();svst('자동 저장됨 '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'))}catch(e){svst('저장 못 함');toast('저장 공간이 꽉 찼어요. 사진을 줄여 주세요')}};if(now)run();else saveT=setTimeout(run,300)}
 const flush=()=>{if(saveT){save(true);saveT=0}};window.addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
 const byId=id=>store.items.find(x=>x.id===id);
 const chars=()=>store.items.filter(x=>x.kind==='char');
@@ -1230,7 +1246,7 @@ function cropOut(im,a,s,fa,W,q){const sw=(a>fa?im.naturalHeight*fa:im.naturalWid
 function pickCrop(file,o,cb){const u=URL.createObjectURL(file);posEdit(u,o,(s,im,a)=>{try{cb(cropOut(im,a,s,o.fa||1,o.w||720,o.q))}finally{URL.revokeObjectURL(u)}})}
 window.posEdit=posEdit;window.pickCrop=pickCrop;
 function readImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{res(im);setTimeout(()=>URL.revokeObjectURL(u),1000)};im.onerror=()=>{URL.revokeObjectURL(u);const r=new FileReader();r.onload=()=>{const i2=new Image();i2.onload=()=>res(i2);i2.onerror=rej;i2.src=r.result};r.onerror=rej;r.readAsDataURL(file)};im.src=u})}
-function trySave(){try{localStorage.setItem(KEY,JSON.stringify(store));return true}catch(e){return false}}
+function trySave(){try{lsPut();return true}catch(e){return false}}
 const usedMB=()=>(JSON.stringify(store).length*2/1048576).toFixed(1);
 async function cropCover(file){const im=await readImg(file),W=Math.min(1080,Math.round(Math.max(720,Math.min(im.width,im.height*3/4)))),H=Math.round(W*4/3),cv=document.createElement('canvas');cv.width=W;cv.height=H;let sw=im.width,sh=im.width*4/3;if(sh>im.height){sh=im.height;sw=im.height*3/4}
   hq(cv.getContext('2d')).drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,0,0,W,H);return encImg(cv,.86)}
@@ -1744,7 +1760,7 @@ function startSync(u){stopSync();setTimeout(()=>{if(CUR&&CUR.uid===u.uid)migAsk(
   let first=true;
   unsubs.push(fdb.collection('users').doc(u.uid).collection('chars').onSnapshot(async snap=>{let ch=false;
     for(const c of snap.docChanges()){if(c.type==='removed')continue;try{if(await applyRemote(c.doc.id,c.doc.data()))ch=true}catch(e){console.warn(e)}}
-    if(ch){try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}saveSM();if(!pg)render();else if(!pg.edit)drawPage(true)}
+    if(ch){try{lsPut()}catch(e){}saveSM();if(!pg)render();else if(!pg.edit)drawPage(true)}
     if(first){first=false;syncNow()}},e=>{console.warn(e);setSY('err');if(e.code==='permission-denied')toast('계정 저장소 권한이 아직 없어요 (Firestore 규칙 확인)')}));
   unsubs.push(udoc('charmeta','main').onSnapshot(async d=>{if(!d.exists)return;const v=d.data();if(v.updated<=SM.metaAt)return;
     try{const m=await unpackJ(v.j);const loc=metaObj();
@@ -1752,7 +1768,7 @@ function startSync(u){stopSync();setTimeout(()=>{if(CUR&&CUR.uid===u.uid)migAsk(
       store.folders=[...arr(m.folders).filter(f=>f&&f.name).map(f=>({id:str(f.id),name:str(f.name)})),...loc.folders.filter(f=>!arr(m.folders).some(x=>x.id===f.id)&&!SM.metaHash)];
       store.templates=[...arr(m.templates).map(normTpl).filter(Boolean),...loc.templates.filter(t=>!arr(m.templates).some(x=>x.id===t.id)&&!SM.metaHash)];
       store.favs=[...new Set([...arr(m.favs).map(str),...(SM.metaHash?[]:loc.favs)])];store.pub=m.pub&&typeof m.pub==='object'&&Object.keys(m.pub).length?m.pub:loc.pub;
-      SM.metaAt=v.updated;SM.metaHash=hsh(packJ(metaObj(),{}));saveSM();try{localStorage.setItem(KEY,JSON.stringify(store))}catch(e){}render();if(SM.metaHash!==hsh(v.j))syncSoon()}catch(e){console.warn(e)}}))}
+      SM.metaAt=v.updated;SM.metaHash=hsh(packJ(metaObj(),{}));saveSM();try{lsPut()}catch(e){}render();if(SM.metaHash!==hsh(v.j))syncSoon()}catch(e){console.warn(e)}}))}
 function stopSync(){unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];setSY('off')}
 window.addEventListener('online',()=>syncSoon());
 
@@ -1797,7 +1813,7 @@ async function delAccount(local){if(delBusy||!CUR||!fdb)return;delBusy=true;wind
     await fdb.collection('users').doc(uid).delete().catch(()=>{});
     try{await u.delete()}catch(e){if(e&&e.code==='auth/requires-recent-login'){toast('본인 확인을 위해 한 번 더 로그인해 주세요');await u.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());await u.delete()}else throw e}
     try{['characterDrawerBlocks.v1.sync','characterDrawerBlocks.v1.pubsync','characterDrawerBlocks.v1.fbsent','characterDrawerBlocks.v1.fbseen'].forEach(k=>localStorage.removeItem(k))}catch(e){}
-    if(local){try{Object.keys(localStorage).filter(k=>k.startsWith('characterDrawer')).forEach(k=>localStorage.removeItem(k))}catch(e){}try{indexedDB.deleteDatabase('characterDrawerLogs')}catch(e){}}
+    if(local){try{Object.keys(localStorage).filter(k=>k.startsWith('characterDrawer')).forEach(k=>localStorage.removeItem(k))}catch(e){}try{indexedDB.deleteDatabase('characterDrawerLogs');indexedDB.deleteDatabase('characterDrawerImgs')}catch(e){}}
     else{store.pub={};SM.synced={};SM.uid='';saveSM();save(true)}
     toast('계정을 지웠어요');setTimeout(()=>location.reload(),1500)}
   catch(e){console.warn(e);window._deleting=false;delBusy=false;toast('다 지우지 못했어요 ('+((e&&e.code)||'오류')+'). 다시 시도해 주세요');if(CUR)startSync(CUR)}}
@@ -1813,7 +1829,7 @@ function logsRender(){if(window.LOGS){LOGS.render();return}
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
   loadLogs().then(()=>{if(st.kind==='log')LOGS.render()}).catch(()=>{if(st.kind==='log')g.innerHTML='<div class="empty">로그를 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.</div>'})}
 
-load();applyHide();render();fbInit();
+load();applyHide();lsHydrate(()=>{render();fbInit()});
 {const s=document.createElement('script');s.src='pub.js?v=19';document.head.appendChild(s)}
 {const s=document.createElement('script');s.src='coach.js?v=2';document.head.appendChild(s)}
 if(!window.PUB)setTimeout(()=>{(window.requestIdleCallback||(f=>f()))(()=>loadLogs().catch(()=>{}))},1500);
