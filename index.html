@@ -426,10 +426,10 @@ mark{background:light-dark(#fff1a8,#5a4d00);color:inherit}mark.mk1{background:li
 .fmt .fs{width:1px;background:var(--line);margin:6px 4px;flex:none}
 .fmt .fmc{min-width:22px;padding:0 4px;margin-left:-4px;font-size:11px;color:var(--mute)}.fmt .mpal{display:flex;gap:2px;align-items:center;padding:0 4px;border-left:1px solid var(--line);border-right:1px solid var(--line);margin:0 4px}.fmt .mpal[hidden]{display:none}.fmt .mpal button{min-width:30px;padding:0 4px}.fmt .mpal mark{padding:1px 5px;border-radius:3px}
 .fmt.float{left:50%;right:auto;transform:translateX(-50%);max-width:calc(100vw - 24px);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.12);bottom:calc(84px + var(--sb));top:auto}
-.bmenu{position:fixed;z-index:25;width:220px;max-height:280px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.16);padding:4px;display:flex;flex-direction:column}
+.bmenu{position:fixed;z-index:25;width:240px;max-height:280px;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 28px rgba(0,0,0,.16);padding:4px;display:flex;flex-direction:column}
 .bmenu[hidden]{display:none}
 .bmenu button{display:flex;align-items:baseline;gap:8px;border:0;background:none;text-align:left;padding:8px 10px;border-radius:8px;font-size:14px;flex:none}
-.bmenu button small{font-size:11px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bmenu button b{white-space:nowrap;flex:none}.bmenu button small{min-width:0;font-size:11px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .bmenu button.on,.bmenu button:hover{background:var(--soft)}
 .tailpad{min-height:160px;cursor:text}
 .veil{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.42);display:none;align-items:flex-end;justify-content:center}
@@ -641,9 +641,9 @@ const BT={
   vo:{n:'인용',d:'말풍선·대본·세로줄·상자',mk:()=>({txt:'',who:'',to:'',ctx:'',s:'bubble'})},
   prof:{n:'프로필 표',d:'나이·키 같은 짧은 정보',mk:()=>({rows:[{k:'나이',v:''},{k:'성별',v:''},{k:'키',v:''}]})},
   rel:{n:'관계',d:'인물과 한 줄 설명',mk:()=>({rows:[{ref:'',name:'',d:'',b:'',c:''}],s:'list',noIni:false})},
+  mu:{n:'서로',d:'화살표·말풍선·거울 대칭',mk:()=>({rows:[{k:'부르는 호칭',a:'',b:''}],s:'mirror'}),pair:1},
   tl:{n:'연표',d:'시기와 사건',mk:()=>({rows:[{w:'',t:'',b:''}]})},
   gal:{n:'사진',d:'여러 장을 카드처럼 정렬',mk:()=>({imgs:[],s:'mas'})},
-  mu:{n:'서로',d:'화살표·말풍선·거울 대칭',mk:()=>({rows:[{k:'부르는 호칭',a:'',b:''}],s:'mirror'}),pair:1},
   pl:{n:'플레이리스트',d:'유튜브 링크로 곡 모으기',mk:()=>({title:'',img:'',s:'list',rows:[{url:'',id:'',title:'',memo:''}]})},
   hr:{n:'구분선',d:'가는 선 하나',mk:()=>({})}
 };
