@@ -1859,7 +1859,7 @@ const all=()=>{B.forEach((b,el)=>{if(!el.isConnected){b.remove();B.delete(el)}el
 const isV=el=>{if(!(el instanceof Element)||el.tagName==='TEXTAREA')return false;if(el.matches(SEL))return true;const o=getComputedStyle(el).overflowY;return (o==='auto'||o==='scroll')&&el.scrollHeight>el.clientHeight+2};
 document.addEventListener('scroll',e=>{const el=e.target===document?ROOT:e.target;if(el===ROOT||isV(el))upd(el,true)},true);
 addEventListener('resize',all);document.addEventListener('click',()=>setTimeout(all,60),true);
-document.addEventListener('pointermove',e=>{if(e.buttons||!FINE)return;document.querySelectorAll(SEL).forEach(el=>{const r=el.getBoundingClientRect();if(r.width&&e.clientX>r.right-16&&e.clientX<=r.right&&e.clientY>r.top&&e.clientY<r.bottom)upd(el,true)})},{passive:true});
+document.addEventListener('pointermove',e=>{if(e.buttons||!FINE)return;const hit=document.elementFromPoint(e.clientX,e.clientY);B.forEach((b,el)=>{if(el===ROOT||!el.isConnected)return;const r=el.getBoundingClientRect();if(r.width&&e.clientX>r.right-16&&e.clientX<=r.right&&e.clientY>r.top&&e.clientY<r.bottom&&hit&&(el.contains(hit)||hit===b))upd(el,true)})},{passive:true});
 new MutationObserver(()=>{clearTimeout(window._ovT);window._ovT=setTimeout(all,80)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});
 if(window.ResizeObserver){const ro=new ResizeObserver(()=>{clearTimeout(window._ovR);window._ovR=setTimeout(all,30)});const watch=()=>document.querySelectorAll(SEL).forEach(el=>{if(!el._ro){el._ro=1;ro.observe(el)}});watch();new MutationObserver(watch).observe(document.body,{childList:true})}
 document.addEventListener('transitionend',()=>{clearTimeout(window._ovR);window._ovR=setTimeout(all,30)},true);
