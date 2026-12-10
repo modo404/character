@@ -1838,7 +1838,7 @@ function logsRender(){if(window.LOGS){LOGS.render();return}
   loadLogs().then(()=>{if(st.kind==='log')LOGS.render()}).catch(()=>{if(st.kind==='log')g.innerHTML='<div class="empty">로그를 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.</div>'})}
 
 load();applyHide();lsHydrate(()=>{render();fbInit()});
-{const s=document.createElement('script');s.src='pub.js?v=20';document.head.appendChild(s)}
+{const s=document.createElement('script');s.src='pub.js?v=21';document.head.appendChild(s)}
 {const s=document.createElement('script');s.src='coach.js?v=2';document.head.appendChild(s)}
 if(!window.PUB)setTimeout(()=>{(window.requestIdleCallback||(f=>f()))(()=>loadLogs().catch(()=>{}))},1500);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
@@ -1851,7 +1851,7 @@ function bar(el){let b=B.get(el);if(!b){b=document.createElement('div');b.classN
   b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);const y0=e.clientY,s0=el.scrollTop,H=el.clientHeight,S=el.scrollHeight,th=b.offsetHeight;b.classList.add('drag');
     const mv=ev=>{el.scrollTop=s0+(ev.clientY-y0)*(S-H)/Math.max(1,H-th)},up=()=>{b.classList.remove('drag');b.removeEventListener('pointermove',mv);b.removeEventListener('pointerup',up);b.removeEventListener('pointercancel',up)};
     b.addEventListener('pointermove',mv);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up)})}return b}
-function upd(el,show){const b=bar(el),rt=el===ROOT,r=rt?{top:0,right:innerWidth,width:innerWidth,height:innerHeight}:el.getBoundingClientRect(),H=rt?innerHeight:el.clientHeight,S=el.scrollHeight,vis=r.width>0&&r.height>0&&(rt||getComputedStyle(el).visibility!=='hidden');
+function upd(el,show){const b=bar(el),rt=el===ROOT,r=rt?{top:0,right:innerWidth,width:innerWidth,height:innerHeight}:el.getBoundingClientRect(),H=rt?innerHeight:el.clientHeight,S=el.scrollHeight,vis=r.width>0&&r.height>0&&(rt||(r.left<innerWidth-4&&r.right>4&&r.top<innerHeight-4&&r.bottom>4&&getComputedStyle(el).visibility!=='hidden'&&!el.closest('[hidden]')));
   if(!vis||S<=H+2){b.style.display='none';return}const th=Math.max(36,H*H/S),top=r.top+(el.clientTop||0)+(H-th)*(el.scrollTop/(S-H));
   b.style.display='block';b.style.top=top+'px';b.style.height=th+'px';b.style.left=(r.right-(FINE?10:9))+'px';if(show){b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('on'),1000)}}
 const all=()=>{B.forEach((b,el)=>{if(!el.isConnected){b.remove();B.delete(el)}else upd(el,false)});document.querySelectorAll(SEL).forEach(el=>upd(el,false));upd(ROOT,false)};
@@ -1860,6 +1860,8 @@ document.addEventListener('scroll',e=>{const el=e.target===document?ROOT:e.targe
 addEventListener('resize',all);document.addEventListener('click',()=>setTimeout(all,60),true);
 document.addEventListener('pointermove',e=>{if(e.buttons||!FINE)return;document.querySelectorAll(SEL).forEach(el=>{const r=el.getBoundingClientRect();if(r.width&&e.clientX>r.right-16&&e.clientX<=r.right&&e.clientY>r.top&&e.clientY<r.bottom)upd(el,true)})},{passive:true});
 new MutationObserver(()=>{clearTimeout(window._ovT);window._ovT=setTimeout(all,80)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});
+if(window.ResizeObserver){const ro=new ResizeObserver(()=>{clearTimeout(window._ovR);window._ovR=setTimeout(all,30)});const watch=()=>document.querySelectorAll(SEL).forEach(el=>{if(!el._ro){el._ro=1;ro.observe(el)}});watch();new MutationObserver(watch).observe(document.body,{childList:true})}
+document.addEventListener('transitionend',()=>{clearTimeout(window._ovR);window._ovR=setTimeout(all,30)},true);
 setTimeout(all,500)})();
 </script>
 </body>
