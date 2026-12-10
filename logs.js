@@ -1090,7 +1090,7 @@ let srIn=null;
 function srPick(x){if(!srIn){srIn=document.createElement('input');srIn.type='file';srIn.accept='image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif';srIn.hidden=true;document.body.appendChild(srIn)}
   srIn.value='';srIn.onchange=async()=>{const f=srIn.files[0];if(!f)return;if(window.pickCrop){pickCrop(f,{fa:3/4,w:360,q:.8,title:'표지 위치'},d=>{x.img=d;touchSr(x);drawSeries(true)});return}try{const u=URL.createObjectURL(f),im=await new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=j;i.src=u});
     const W=360,H=480,cv=document.createElement('canvas');cv.width=W;cv.height=H;let sw=im.width,sh=im.width*4/3;if(sh>im.height){sh=im.height;sw=im.height*3/4}
-    cv.getContext('2d').drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,0,0,W,H);URL.revokeObjectURL(u);x.img=cv.toDataURL('image/jpeg',.8);touchSr(x);drawSeries(true)}catch(e){toast('이미지를 읽지 못했어요')}};srIn.click()}
+    (window.hq?hq(cv.getContext('2d')):cv.getContext('2d')).drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,0,0,W,H);URL.revokeObjectURL(u);x.img=window.encImg?encImg(cv,.84):cv.toDataURL('image/jpeg',.84);touchSr(x);drawSeries(true)}catch(e){toast('이미지를 읽지 못했어요')}};srIn.click()}
 function newSeries(){ensureUI();const x=normSr({refs:U.ref?[U.ref]:[],folders:st.folder?[st.folder]:[]});SR.unshift(x);saveSR();openSeries(x.id,true)}
 
 /* ---------- 누르기 ---------- */

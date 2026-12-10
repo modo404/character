@@ -1215,19 +1215,22 @@ function posEdit(src,o,cb){const im=new Image();im.onload=()=>{const a=im.natura
   const up=e=>{P.delete(e.pointerId);d0=0};box.addEventListener('pointerup',up);box.addEventListener('pointercancel',up);
   box.addEventListener('wheel',e=>{e.preventDefault();s.z=Math.min(4,Math.max(1,s.z*Math.exp(-e.deltaY*.002)));zr.value=s.z;draw()},{passive:false});
   zr.oninput=()=>{s.z=+zr.value;draw()};draw()};im.onerror=()=>toast('이미지를 읽지 못했어요');im.src=src}
-function cropOut(im,a,s,fa,W,q){const H=Math.round(W/fa),cv=document.createElement('canvas');cv.width=W;cv.height=H;const [bw,bh]=fpBox(s,a,fa),x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(im,(.5-s.x*bw)*W,(.5-s.y*bh)*H,bw*W,bh*H);return cv.toDataURL('image/jpeg',q||.84)}
+function encImg(cv,q){try{const w=cv.toDataURL('image/webp',q);if(w.startsWith('data:image/webp'))return w}catch(e){}return cv.toDataURL('image/jpeg',q)}
+function hq(x){x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';return x}
+window.encImg=encImg;window.hq=hq;
+function cropOut(im,a,s,fa,W,q){const sw=(a>fa?im.naturalHeight*fa:im.naturalWidth)/(s.z||1);W=Math.max(Math.min(W,360),Math.min(W,Math.round(sw)));const H=Math.round(W/fa),cv=document.createElement('canvas');cv.width=W;cv.height=H;const [bw,bh]=fpBox(s,a,fa),x=hq(cv.getContext('2d'));x.fillStyle='#fff';x.fillRect(0,0,W,H);x.drawImage(im,(.5-s.x*bw)*W,(.5-s.y*bh)*H,bw*W,bh*H);return encImg(cv,q||.86)}
 function pickCrop(file,o,cb){const u=URL.createObjectURL(file);posEdit(u,o,(s,im,a)=>{try{cb(cropOut(im,a,s,o.fa||1,o.w||720,o.q))}finally{URL.revokeObjectURL(u)}})}
 window.posEdit=posEdit;window.pickCrop=pickCrop;
 function readImg(file){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{res(im);setTimeout(()=>URL.revokeObjectURL(u),1000)};im.onerror=()=>{URL.revokeObjectURL(u);const r=new FileReader();r.onload=()=>{const i2=new Image();i2.onload=()=>res(i2);i2.onerror=rej;i2.src=r.result};r.onerror=rej;r.readAsDataURL(file)};im.src=u})}
 function trySave(){try{localStorage.setItem(KEY,JSON.stringify(store));return true}catch(e){return false}}
 const usedMB=()=>(JSON.stringify(store).length*2/1048576).toFixed(1);
-async function cropCover(file){const im=await readImg(file),W=720,H=960,cv=document.createElement('canvas');cv.width=W;cv.height=H;let sw=im.width,sh=im.width*4/3;if(sh>im.height){sh=im.height;sw=im.height*3/4}
-  cv.getContext('2d').drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,0,0,W,H);return cv.toDataURL('image/jpeg',.84)}
-async function shrink(file,max){const im=await readImg(file),k=Math.min(1,max/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);return {img:cv.toDataURL('image/jpeg',.82),w:cv.width,h:cv.height}}
+async function cropCover(file){const im=await readImg(file),W=Math.min(1080,Math.round(Math.max(720,Math.min(im.width,im.height*3/4)))),H=Math.round(W*4/3),cv=document.createElement('canvas');cv.width=W;cv.height=H;let sw=im.width,sh=im.width*4/3;if(sh>im.height){sh=im.height;sw=im.height*3/4}
+  hq(cv.getContext('2d')).drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,0,0,W,H);return encImg(cv,.86)}
+async function shrink(file,max){const im=await readImg(file),k=Math.min(1,max/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*k);cv.height=Math.round(im.height*k);hq(cv.getContext('2d')).drawImage(im,0,0,cv.width,cv.height);return {img:encImg(cv,.85),w:cv.width,h:cv.height}}
 $('#imgIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(f&&imgTarget&&imgTarget.k==='npc'){const it=byId(imgTarget.id),old=it&&it.img;if(!it)return;
     pickCrop(f,{fa:1,round:true,w:360,title:'사진 위치'},d=>{const of=it.fp;it.img=d;it.thumb='';it.tmode='';it.fp=null;it.updated=Date.now();if(!trySave()){it.img=old;it.fp=of;toast('저장 공간이 꽉 찼어요')}else save();npcSheet(it.id,true)});return}
   if(!f||!pg)return;const i=covT(),key=imgTarget&&imgTarget.k==='thumb'?'thumb':'img';
-  pickCrop(f,{fa:3/4,w:720,title:key==='thumb'?'목록 사진 위치':'표지 위치'},d=>{const old=i[key],of=i.fp;i[key]=d;if(key==='thumb'||!i.thumb)i.fp=null;if(!trySave()){i[key]=old;i.fp=of;toast(`저장 공간이 꽉 차서 사진을 못 바꿨어요 (지금 약 ${usedMB()}MB)`)}else save();drawPage(true);if(key==='thumb')coverSheet()})};
+  pickCrop(f,{fa:3/4,w:key==='thumb'?720:1080,title:key==='thumb'?'목록 사진 위치':'표지 위치'},d=>{const old=i[key],of=i.fp;i[key]=d;if(key==='thumb'||!i.thumb)i.fp=null;if(!trySave()){i[key]=old;i.fp=of;toast(`저장 공간이 꽉 차서 사진을 못 바꿨어요 (지금 약 ${usedMB()}MB)`)}else save();drawPage(true);if(key==='thumb')coverSheet()})};
 let galWait=0;const galIn=$('#galIn');try{if(localStorage.getItem(KEY+'.single')==='1')galIn.multiple=false}catch(e){}
 function openGal(id){imgTarget={id};galWait=Date.now();galIn.value='';galIn.click()}
 function galMissed(){if(!galWait)return;galWait=0;if(galIn.multiple){galIn.multiple=false;try{localStorage.setItem(KEY+'.single','1')}catch(e){}toast('이 화면에서는 여러 장 고르기가 안 돼요. ‘+ 사진’을 다시 눌러 한 장씩 골라 주세요')}else toast('사진을 받지 못했어요. 다른 사진으로 해 보거나 브라우저에서 열어 주세요')}
@@ -1245,7 +1248,7 @@ function viewer(b,n){vw={b,n};const v=$('#viewer'),g=b.imgs[n];v.querySelector('
 function vstep(d){if(!vw)return;const L=vw.b.imgs.length;viewer(vw.b,(vw.n+d+L)%L)}
 
 /* ---------- NPC ---------- */
-async function cropSq(file,W){const im=await readImg(file),s=Math.min(im.width,im.height),cv=document.createElement('canvas');cv.width=cv.height=W;cv.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,W,W);return cv.toDataURL('image/jpeg',.84)}
+async function cropSq(file,W){const im=await readImg(file),s=Math.min(im.width,im.height),cv=document.createElement('canvas');cv.width=cv.height=W;hq(cv.getContext('2d')).drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,W,W);return encImg(cv,.86)}
 function mkNpc(name){const it=newItem('char');it.npc=true;it.np=[];it.name=name;store.items.push(it);save();return it}
 function avOf(i){if(!face(i)&&!i.color&&isNpc(i))return `<div class="av npc"></div>`;return itemAv(i)}
 const RKEY=KEY+'.recent';
@@ -1768,14 +1771,14 @@ function migAsk(){if(SM.mig||SM.migAsked)return;SM.migAsked=1;saveSM();
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=166';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=167';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
   loadLogs().then(()=>{if(st.kind==='log')LOGS.render()}).catch(()=>{if(st.kind==='log')g.innerHTML='<div class="empty">로그를 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.</div>'})}
 
 load();applyHide();render();fbInit();
-{const s=document.createElement('script');s.src='pub.js?v=17';document.head.appendChild(s)}
+{const s=document.createElement('script');s.src='pub.js?v=18';document.head.appendChild(s)}
 {const s=document.createElement('script');s.src='coach.js?v=2';document.head.appendChild(s)}
 if(!window.PUB)setTimeout(()=>{(window.requestIdleCallback||(f=>f()))(()=>loadLogs().catch(()=>{}))},1500);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
