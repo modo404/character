@@ -1847,7 +1847,8 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 /* PC: 스크롤바를 내용 위에 얹고, 움직일 때만 보이게 */
 (function(){if(!matchMedia('(pointer:fine)').matches)return;const FINE=true,SEL='#list,#pg,#lg,#hp,.dpan,.sheet,.pkr,#pub,#pubv',ROOT=document.scrollingElement||document.documentElement;document.documentElement.classList.add('ovs');
 const B=new Map();
-function bar(el){let b=B.get(el);if(!b){b=document.createElement('div');b.className='ovb';document.body.appendChild(b);B.set(el,b);
+const RO=window.ResizeObserver?new ResizeObserver(()=>{clearTimeout(window._ovR);window._ovR=setTimeout(()=>{B.forEach((b,el)=>{if(el.isConnected)upd(el,false)})},30)}):null;
+function bar(el){let b=B.get(el);if(!b){b=document.createElement('div');b.className='ovb';document.body.appendChild(b);B.set(el,b);if(RO&&el!==ROOT)RO.observe(el);
   b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);const y0=e.clientY,s0=el.scrollTop,H=el.clientHeight,S=el.scrollHeight,th=b.offsetHeight;b.classList.add('drag');
     const mv=ev=>{el.scrollTop=s0+(ev.clientY-y0)*(S-H)/Math.max(1,H-th)},up=()=>{b.classList.remove('drag');b.removeEventListener('pointermove',mv);b.removeEventListener('pointerup',up);b.removeEventListener('pointercancel',up)};
     b.addEventListener('pointermove',mv);b.addEventListener('pointerup',up);b.addEventListener('pointercancel',up)})}return b}
