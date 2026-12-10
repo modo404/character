@@ -538,6 +538,7 @@ body.selon .nrow>small{margin-right:10px}
 .vnav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:64px;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:30px;border-radius:10px}.vnav.l{left:8px}.vnav.r{right:8px}.vnav[hidden]{display:none}
 .viewer p{position:absolute;left:0;right:0;bottom:calc(20px + var(--sb));text-align:center;color:#fff;font-size:14px;margin:0;padding:0 20px}
 html.ovs,html.ovs #list,html.ovs #pg,html.ovs #lg,html.ovs #hp,html.ovs .dpan,html.ovs .sheet,html.ovs .pkr,html.ovs #pub,html.ovs #pubv{scrollbar-width:none}html.ovs::-webkit-scrollbar,html.ovs body::-webkit-scrollbar,html.ovs #list::-webkit-scrollbar,html.ovs #pg::-webkit-scrollbar,html.ovs #lg::-webkit-scrollbar,html.ovs #hp::-webkit-scrollbar,html.ovs .dpan::-webkit-scrollbar,html.ovs .sheet::-webkit-scrollbar,html.ovs .pkr::-webkit-scrollbar,html.ovs #pub::-webkit-scrollbar,html.ovs #pubv::-webkit-scrollbar{display:none}
+html.ovs *::-webkit-scrollbar:vertical,html.ovs::-webkit-scrollbar:vertical{width:0!important;display:none}
 .ovb{position:fixed;width:8px;border-radius:0;background:rgba(128,128,128,.4);z-index:300;opacity:0;transition:opacity .3s,width .15s;display:none;cursor:default}.ovb.on,.ovb:hover,.ovb.drag{opacity:1}.ovb:hover,.ovb.drag{background:rgba(128,128,128,.6)}.sheet~.ovb,.ovb{touch-action:none}
 @media (pointer:fine){::-webkit-scrollbar{width:12px;height:12px}::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}::-webkit-scrollbar-thumb{background:rgba(128,128,128,.32);border:2px solid transparent;background-clip:padding-box;border-radius:0}::-webkit-scrollbar-thumb:hover{background-color:rgba(128,128,128,.5)}::-webkit-scrollbar-button{display:none}@supports (-moz-appearance:none){*{scrollbar-width:thin;scrollbar-color:rgba(128,128,128,.35) transparent}}}
 
@@ -1837,7 +1838,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 </script>
 <script>
 /* PC: 스크롤바를 내용 위에 얹고, 움직일 때만 보이게 */
-(function(){if(!matchMedia('(pointer:fine)').matches)return;const FINE=true,SEL='#list,#pg,#lg,#hp,.dpan,.sheet,.pkr,#pub,#pubv',ROOT=document.scrollingElement||document.documentElement;document.documentElement.classList.add('ovs');
+(function(){const FINE=matchMedia('(pointer:fine)').matches,SEL='#list,#pg,#lg,#hp,.dpan,.sheet,.pkr,#pub,#pubv',ROOT=document.scrollingElement||document.documentElement;document.documentElement.classList.add('ovs');
 const B=new Map();
 function bar(el){let b=B.get(el);if(!b){b=document.createElement('div');b.className='ovb';document.body.appendChild(b);B.set(el,b);
   b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);const y0=e.clientY,s0=el.scrollTop,H=el.clientHeight,S=el.scrollHeight,th=b.offsetHeight;b.classList.add('drag');
@@ -1846,8 +1847,9 @@ function bar(el){let b=B.get(el);if(!b){b=document.createElement('div');b.classN
 function upd(el,show){const b=bar(el),rt=el===ROOT,r=rt?{top:0,right:innerWidth,width:innerWidth,height:innerHeight}:el.getBoundingClientRect(),H=rt?innerHeight:el.clientHeight,S=el.scrollHeight,vis=r.width>0&&r.height>0&&(rt||getComputedStyle(el).visibility!=='hidden');
   if(!vis||S<=H+2){b.style.display='none';return}const th=Math.max(36,H*H/S),top=r.top+(el.clientTop||0)+(H-th)*(el.scrollTop/(S-H));
   b.style.display='block';b.style.top=top+'px';b.style.height=th+'px';b.style.left=(r.right-(FINE?10:9))+'px';if(show){b.classList.add('on');clearTimeout(b._t);b._t=setTimeout(()=>b.classList.remove('on'),1000)}}
-const all=()=>{document.querySelectorAll(SEL).forEach(el=>upd(el,false));upd(ROOT,false)};
-document.addEventListener('scroll',e=>{const el=e.target===document?ROOT:e.target;if(el===ROOT||el&&el.matches&&el.matches(SEL))upd(el,true)},true);
+const all=()=>{B.forEach((b,el)=>{if(!el.isConnected){b.remove();B.delete(el)}else upd(el,false)});document.querySelectorAll(SEL).forEach(el=>upd(el,false));upd(ROOT,false)};
+const isV=el=>{if(!(el instanceof Element)||el.tagName==='TEXTAREA')return false;if(el.matches(SEL))return true;const o=getComputedStyle(el).overflowY;return (o==='auto'||o==='scroll')&&el.scrollHeight>el.clientHeight+2};
+document.addEventListener('scroll',e=>{const el=e.target===document?ROOT:e.target;if(el===ROOT||isV(el))upd(el,true)},true);
 addEventListener('resize',all);document.addEventListener('click',()=>setTimeout(all,60),true);
 document.addEventListener('pointermove',e=>{if(e.buttons||!FINE)return;document.querySelectorAll(SEL).forEach(el=>{const r=el.getBoundingClientRect();if(r.width&&e.clientX>r.right-16&&e.clientX<=r.right&&e.clientY>r.top&&e.clientY<r.bottom)upd(el,true)})},{passive:true});
 new MutationObserver(()=>{clearTimeout(window._ovT);window._ovT=setTimeout(all,80)}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','hidden']});
