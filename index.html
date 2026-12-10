@@ -1838,7 +1838,7 @@ if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceW
 </script>
 <script>
 /* PC: 스크롤바를 내용 위에 얹고, 움직일 때만 보이게 */
-(function(){const FINE=matchMedia('(pointer:fine)').matches,SEL='#list,#pg,#lg,#hp,.dpan,.sheet,.pkr,#pub,#pubv',ROOT=document.scrollingElement||document.documentElement;document.documentElement.classList.add('ovs');
+(function(){if(!matchMedia('(pointer:fine)').matches)return;const FINE=true,SEL='#list,#pg,#lg,#hp,.dpan,.sheet,.pkr,#pub,#pubv',ROOT=document.scrollingElement||document.documentElement;document.documentElement.classList.add('ovs');
 const B=new Map();
 function bar(el){let b=B.get(el);if(!b){b=document.createElement('div');b.className='ovb';document.body.appendChild(b);B.set(el,b);
   b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);const y0=e.clientY,s0=el.scrollTop,H=el.clientHeight,S=el.scrollHeight,th=b.offsetHeight;b.classList.add('drag');
