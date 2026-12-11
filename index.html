@@ -221,7 +221,7 @@ body.selon .drow::after{left:auto!important;right:4px;top:50%!important;transfor
 .hero .hfg{position:relative;width:100%;height:100%;object-fit:cover;object-position:center 20%}
 @media(min-width:800px){.hero.img{aspect-ratio:auto;height:min(620px,74vh)}.hero.img .hbg{display:none}.hero.img .hfg{position:absolute;inset:0;width:100%;height:100%}}
 /* 표지 사진이 없으면 색 띠만 짧게: 빈 영역 없이 제목부터 */
-.hero:not(.img){height:auto;display:block;min-height:150px}.hero:not(.img) .hcap{position:relative;padding-top:72px}
+.hero:not(.img){height:auto;min-height:150px;place-items:end stretch}.hero:not(.img) .hcap{position:relative;width:100%;box-sizing:border-box;justify-self:stretch;align-self:end;padding-top:72px}
 .hero>.ini{font-size:72px;font-weight:600;opacity:.5;transform:translateY(-40px)}
 .hbar{position:sticky;top:0;left:0;right:0;display:flex;align-items:center;gap:8px;padding:10px;z-index:4;height:60px;box-sizing:border-box;margin-bottom:-60px;pointer-events:none}.hbar>*{pointer-events:auto}
 .hbar .sp{flex:1}
