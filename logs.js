@@ -1090,7 +1090,7 @@ function pageSheet(m){const its=[],seen=new Set(),add=it=>{if(it&&!seen.has(it.i
   else if(one){who=dispName(m,bs[0].who);txt=bs.map(b=>b.txt).join('\n')}
   else txt=bs.map(b=>b.t==='d'?dispName(m,b.who)+': '+b.txt:b.txt).join('\n');
   txt=txt.replace(/\*\*?([^*\n]+?)\*\*?/g,'$1');
-  sheet(`<h2>어느 페이지에 넣을까요?</h2><p class="hint" style="margin-top:0">${esc(txt.length>80?txt.slice(0,80)+'…':txt)}</p><div class="wls">${its.map(it=>`<button class="wrow" data-pg="${esc(it.id)}">${av(it,30)}<span><b>${esc(itemName(it))}</b><small>${it.kind==='pair'?'페어':it.npc?'NPC':'캐릭터'}</small></span></button>`).join('')}</div>
+  sheet(`<h2>어느 페이지에 넣을까요?</h2><p class="hint" style="margin-top:0">${esc(txt.length>80?txt.slice(0,80)+'…':txt)}</p><div class="wls">${its.map(it=>`<button class="wrow" data-pg="${esc(it.id)}">${it.kind==='pair'&&!face(it)?`<span style="display:inline-flex;width:30px;flex:none">${people([it]).slice(0,2).map((x,j)=>`<span style="margin-left:${j?-10:0}px">${av(x,20)}</span>`).join('')}</span>`:av(it,30)}<span><b>${esc(itemName(it))}</b><small>${it.kind==='pair'?'페어':it.npc?'NPC':'캐릭터'}</small></span></button>`).join('')}</div>
     <p class="hint">고른 페이지 첫 탭 맨 아래에 인용 블록으로 들어가고, 누르면 이 로그로 돌아와요.</p><div class="btns"><button class="btn" data-c="no">닫기</button></div>`,
     e=>{if((e.target.closest('[data-c]')||{}).dataset?.c==='no'){closeSheet();return}
       const p=e.target.closest('[data-pg]');if(!p)return;const it=byId(p.dataset.pg);if(!it)return;
