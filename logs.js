@@ -230,11 +230,18 @@ function parse(raw){
   const H=[];let t=pullHtml(stripCmd(str(raw).replace(/\r\n?/g,'\n')),H).replace(/<br\s*\/?>/gi,'\n');
   t=t.replace(/<sub>([\s\S]*?)<\/?sub>/gi,(_,x)=>'\n\u0001'+x.replace(/\s*\n\s*/g,' ').trim()+'\n');
   t=decodeEnt(t.replace(/<\/?[a-z][^>]*>/gi,''));
-  const B=[];
-  for(let line of t.split('\n')){line=line.trim();if(!line)continue;
+  const B=[],LS=t.split('\n').map(x=>x.trim()),NR=new Map();
+  /* *문단1 (빈 줄) 문단2* 처럼 여러 문단에 걸친 나레이션: 여는 줄과 닫는 줄 사이 문단을 모두 나레이션으로 */
+  const dlg=x=>x[0]!=='*'&&/^([^|｜*"“”「」『』]{1,40}?)\s*[|｜]\s*(.+)$/.test(x);
+  for(let i=0;i<LS.length;i++){const a=LS[i];if(!(a.length>1&&a[0]==='*'&&a[1]!=='*'&&!a.slice(1).includes('*')))continue;
+    for(let j=i+1,k=0;j<LS.length&&k<40;j++){const x=LS[j];if(!x||x[0]==='\u0001')continue;k++;
+      if(x.length>1&&x.endsWith('*')&&x[x.length-2]!=='*'&&!x.slice(0,-1).includes('*')){for(let y=i;y<=j;y++)NR.set(y,y===i?1:y===j?2:3);i=j;break}
+      if(x.includes('*')||x[0]==='\u0004'||/^(-{3,}|_{3,}|={3,})$/.test(x)||dlg(x))break}}
+  for(let li=0;li<LS.length;li++){let line=LS[li];if(!line)continue;
     {const hm=line.match(/^\u0004(\d+)\u0004$/);if(hm){const c=cleanHtml(H[+hm[1]]||'');if(c.html.trim())B.push({t:'h',html:c.html,txt:c.txt});continue}}
     if(line[0]==='\u0001'){let tr=line.slice(1).trim();const pm=tr.match(/^\(([\s\S]*)\)$/);if(pm)tr=pm[1].trim();if(!tr)continue;
       const p=B[B.length-1];if(p&&p.t!=='hr'){p.tr=p.tr?p.tr+'\n'+tr:tr}else B.push({t:'p',txt:tr});continue}
+    if(NR.has(li)){const r=NR.get(li),x=(r===1?line.slice(1):r===2?line.slice(0,-1):line).trim();if(x)B.push({t:'n',txt:x});continue}
     if(/^(-{3,}|\*{3,}|_{3,}|={3,})$/.test(line)){B.push({t:'hr'});continue}
     const dm=line[0]!=='*'&&line.match(/^([^|｜*"“”「」『』]{1,40}?)\s*[|｜]\s*(.+)$/);
     if(dm){B.push({t:'d',who:dm[1].replace(/\*\*/g,'').trim(),txt:dm[2].trim()});continue}
