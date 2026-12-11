@@ -258,6 +258,7 @@ function av(i,s){const f=face(i);return `<i class="lav" style="width:${s}px;heig
 /* ---------- 화면 준비 ---------- */
 let ready=false,V=null,VS=[],bT=0;
 const CSS=`
+.srq{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:4px 2px 12px;font-size:13px;color:var(--mute)}.srq .lnk{font-size:13px;color:var(--ink);font-weight:600}
 .lgrid{display:block!important;padding:0 16px 120px}
 .lrow{display:flex;gap:12px;align-items:flex-start;width:100%;border:0;background:none;text-align:left;padding:8px 0;border-bottom:1px solid var(--line)}
 .lavs{display:flex;flex:none;min-width:34px;padding-top:2px}
@@ -597,7 +598,10 @@ function render(){ensureUI();LK=U.look;
   if(sv){const xs=SR.filter(x=>(!U.ref||x.refs.some(r=>related(U.ref).has(r)))&&(!st.folder||x.folders.includes(st.folder)||inFold(x.refs,st.folder))&&(!st.q||[x.title,x.memo].join(' ').toLowerCase().includes(str(st.q).toLowerCase())));
     const SL=U.sv==='list';
     $('#r2').innerHTML=`<button class="ib svt" data-la="sview" aria-label="${SL?'서가로 보기':'목록으로 보기'}" title="${SL?'서가로 보기':'목록으로 보기'}">${SL?IC_SH:IC_LS}</button>${SL?'':`<select id="lshelf" aria-label="선반 묶기">${[['pair','페어별'],['folder','폴더별'],['one','한 선반']].map(([k,l])=>`<option value="${k}" ${(U.shelf||'pair')===k?'selected':''}>${l}</option>`).join('')}</select>`}<span class="sp2"></span>${seg}`;
-    const g=$('#grid');g.className='grid lgrid';$('#jump').hidden=true;g.innerHTML=SL?srLib(xs):shelfHtml(xs);renderDrawer();selMark();return}
+    const g=$('#grid');g.className='grid lgrid';$('#jump').hidden=true;
+    // 시리즈 보기 검색은 시리즈 이름·소개만 봐서, 로그 쪽 검색으로 가는 길을 같이 보여 줘요
+    const sq=st.q?`<div class="srq"><span>시리즈 이름·소개에서 찾은 결과예요</span><button class="lnk" data-la="lv" data-v="list">로그에서 ‘${esc(st.q)}’ 찾기 ›</button></div>`:'';
+    g.innerHTML=sq+(SL?srLib(xs):shelfHtml(xs));renderDrawer();selMark();return}
   const list=visible(),qv=U.lv==='quote';
   const qs=qv?list.flatMap(m=>m.quotes.slice().sort((a,b)=>a.k-b.k).map(q=>({m,q}))):[];
   $('#r2').innerHTML=`<select id="lsort" aria-label="정렬">${[['date','등록순'],['upd','최근 수정순'],['name','제목순'],['group','페어별']].map(([k,l])=>`<option value="${k}" ${U.sort===k?'selected':''}>${l}</option>`).join('')}</select><span class="sp2"></span>${seg}`;

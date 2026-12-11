@@ -28,9 +28,9 @@ const T={
     {s:'#pg [data-a=more]',t:'더 보기',d:'링크로 공유 · 템플릿으로 저장 · 복제는 ⋯ 에서 해요.',lt:1},
     {s:'#pg .tabs',t:'탭',d:'아래 탭으로 설정을 나눠 볼 수 있어요. 편집할 때 탭을 더하거나 이름을 바꿔요.',up:1}],
   viewer:[
-    {s:'#lgbody .ln.d,#lgbody .ln',t:'글자로 고르기',d:'글자를 길게 눌러 고르면 문장 일부만 밑줄 · 복사 · 발췌할 수 있어요.'},
+    {s:'#lgbody .ln.d,#lgbody .ln',nd:1,t:'글자로 고르기',d:'글자를 길게 눌러 고르면 문장 일부만 밑줄 · 복사 · 발췌할 수 있어요.'},
     {s:'#lgbody .ln.d,#lgbody .ln',t:'문단으로 고르기',d:'문단 아무 데나 톡 누르면 문단째 골라요. 다른 문단을 또 누르면 그 사이까지 범위가 늘어나요.'},
-    {s:'#lgbody .qp',t:'그은 밑줄',d:'밑줄을 톡 누르면 칠 / 형광펜과 색을 바꾸거나 지워요.',opt:1},
+    {s:'#lgbody .qp',nd:1,t:'그은 밑줄',d:'밑줄을 톡 누르면 칠 / 형광펜과 색을 바꾸거나 지워요.',opt:1},
     {s:'[data-la=toc]',t:'목차와 밑줄',d:'시리즈의 다른 화와 모아 둔 밑줄을 여기서 봐요.'},
     {s:'[data-la=look]',t:'보기 설정',d:'글꼴 · 줄 간격 · 말풍선 모양 · 밑줄 색을 바꿔요.'},
     {s:'#lpill',t:'아래 막대',d:'이전 · 다음 화, 북마크, 공유는 여기서. 연필은 편집이에요.',up:1}],
@@ -52,12 +52,16 @@ function screen(){
   const lgOn=q('#tabbar [data-a=kind][data-v=log].on');
   if(lgOn){if(q('[data-la=sview]'))return q('#grid [data-sr]')?'srshelf':'';return q('#lsort')&&q('#grid [data-log]')?'loglist':''}
   return q('#grid [data-open]')?'main':''}
+// 이미 직접 눌러 본 버튼은 안내에서 건너뛰어요 (seen.did에 선택자로 기록)
+const did=()=>seen.did||(seen.did={}),done=x=>!x.nd&&!!did()[x.s];
+document.addEventListener('click',e=>{if(cur||!e.target.closest)return;let ch=false;
+  Object.values(T).forEach(L=>L.forEach(x=>{if(!x.nd&&!did()[x.s]&&x.s.split(',').some(sel=>{try{return e.target.closest(sel)}catch(_){return false}})){did()[x.s]=1;ch=true}}));if(ch)saveSeen()},true);
 let cur=null;
 function close(){if(!cur)return;cur.els.forEach(e=>e.remove());cur=null}
-function show(key){const list=T[key].filter(x=>{const el=[...document.querySelectorAll(x.s)].find(vis);return !!el||!x.opt});if(!list.length){seen[key]=1;saveSeen();return}
+function show(key){const list=T[key].filter(x=>!done(x)).filter(x=>{const el=[...document.querySelectorAll(x.s)].find(vis);return !!el||!x.opt});if(!list.length){seen[key]=1;saveSeen();return}
   cur={key,list,i:0,els:[]};step()}
 function step(){const c=cur;c.els.forEach(e=>e.remove());c.els=[];
-  while(c.i<c.list.length&&![...document.querySelectorAll(c.list[c.i].s)].some(vis))c.i++;
+  while(c.i<c.list.length&&(done(c.list[c.i])||![...document.querySelectorAll(c.list[c.i].s)].some(vis)))c.i++;
   if(c.i>=c.list.length){seen[c.key]=1;if(c.key==='main')seen.main2=1;saveSeen();cur=null;return}
   const x=c.list[c.i],el=[...document.querySelectorAll(x.s)].find(vis),r=el.getBoundingClientRect(),pad=5;
   const ring=document.createElement('div');ring.className='cmr';Object.assign(ring.style,{left:r.left-pad+'px',top:r.top-pad+'px',width:r.width+pad*2+'px',height:r.height+pad*2+'px'});
@@ -69,12 +73,13 @@ function step(){const c=cur;c.els.forEach(e=>e.remove());c.els=[];
   const lx=Math.min(Math.max(12,r.left+r.width/2-bw/2),innerWidth-bw-12),ty=above?Math.max(8,r.top-pad-bh-12):r.bottom+pad+12;
   b.style.left=lx+'px';b.style.top=ty+'px';b.classList.add(above?'dn':'upa');b.style.setProperty('--ax',Math.min(bw-22,Math.max(10,r.left+r.width/2-lx-6))+'px')}
 document.addEventListener('click',e=>{if(!cur)return;const k=e.target.closest('[data-cm]');
-  if(k){e.stopPropagation();e.preventDefault();if(k.dataset.cm==='n'){cur.i++;step()}else{seen[cur.key]=1;if(cur.key==='main')seen.main2=1;saveSeen();close()}return}
+  if(k){e.stopPropagation();e.preventDefault();if(k.dataset.cm==='n'){cur.i++;step()}else{Object.keys(T).forEach(t=>seen[t]=1);seen.off=1;saveSeen();close();if(typeof toast==='function')toast('안내를 모두 껐어요 · 사용법에서 다시 볼 수 있어요')}return}
+  
   if(!e.target.closest('.cmb')){seen[cur.key]=1;if(cur.key==='main')seen.main2=1;saveSeen();close()}},true);
 addEventListener('resize',()=>{if(cur)step()});
 let scT=0;document.addEventListener('scroll',()=>{if(!cur)return;cancelAnimationFrame(scT);scT=requestAnimationFrame(()=>{if(cur)step()})},true);
 const keyNow=()=>{const k=screen();return k==='main'&&seen.main&&!seen.main2?'main2':k};
-setInterval(()=>{if(cur)return;const k=keyNow();if(!k||seen[k]||!T[k])return;
+setInterval(()=>{if(cur||seen.off)return;const k=keyNow();if(!k||seen[k]||!T[k])return;
   clearTimeout(window._cmT);window._cmT=setTimeout(()=>{if(!cur&&keyNow()===k&&!seen[k])show(k)},700)},900);
 window.COACH={reset(){seen={};saveSeen();close();if(typeof toast==='function')toast('말풍선 안내를 다시 보여 드릴게요')}};
 const css=document.createElement('style');css.textContent=`
