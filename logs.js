@@ -123,9 +123,14 @@ const idb=(()=>{let p=null;
   const open=()=>p||(p=new Promise((res,rej)=>{try{const r=indexedDB.open('characterDrawerLogs',1);r.onupgradeneeded=()=>r.result.createObjectStore('b');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}}));
   const run=(mode,fn)=>open().then(db=>new Promise((res,rej)=>{const t=db.transaction('b',mode),q=fn(t.objectStore('b'));t.oncomplete=()=>res(q.result);t.onerror=()=>rej(t.error)}));
   return {get:k=>MEM.has(k)?Promise.resolve(MEM.get(k)):run('readonly',s=>s.get(k)).then(v=>{if(v)MEM.set(k,v);return v}).catch(()=>undefined),
-    set:(k,v)=>{MEM.set(k,v);return run('readwrite',s=>s.put(v,k)).catch(()=>{})},
-    del:k=>{MEM.delete(k);return run('readwrite',s=>s.delete(k)).catch(()=>{})}}})();
+    set:(k,v)=>{MEM.set(k,v);BIDX.set(k,str(v&&v.t).toLowerCase());return run('readwrite',s=>s.put(v,k)).catch(()=>{})},
+    del:k=>{MEM.delete(k);BIDX.delete(k);return run('readwrite',s=>s.delete(k)).catch(()=>{})}}})();
 async function localBody(id){const r=await idb.get(id);return r?str(r.t):null}
+// 검색용 본문 사본(소문자). 처음 검색할 때 이 기기 본문을 한 번 읽어 채우고, 본문을 저장·삭제할 때마다 같이 바꿔요
+const BIDX=new Map();let bidxBusy=false;
+async function buildBidx(){if(bidxBusy||window.PUB)return;bidxBusy=true;let ch=false;
+  for(const m of L.slice()){if(BIDX.has(m.id))continue;const t=await localBody(m.id);if(!BIDX.has(m.id))BIDX.set(m.id,t==null?'':t.toLowerCase());ch=true}
+  bidxBusy=false;if(ch&&st.q&&st.kind==='log')render()}
 // null = 이 기기에도 없고 받아 올 수도 없음
 async function getBody(m){if(window.PUB){if(MEM.has(m.id))return MEM.get(m.id).t;try{const ds=await Promise.all(Array.from({length:m.parts||1},(_,n)=>fdb.collection('monob').doc(PUBUID+'_'+m.id+'_'+n).get()));const t=ds.map(d=>d.exists?str(d.data().t):'').join('');MEM.set(m.id,{t,upd:Date.now()});return t}catch(e){console.warn(e);return null}}
   const r=await idb.get(m.id);if(r&&(!m.bupd||r.upd>=m.bupd))return str(r.t);
@@ -558,8 +563,8 @@ function ensureUI(){if(ready)return;ready=true;
   window.addEventListener('pagehide',flushBody);document.addEventListener('visibilitychange',()=>{if(document.hidden)flushBody()});}
 
 /* ---------- 목록 ---------- */
-function visible(){const q=str(st.q).toLowerCase();
-  return L.filter(m=>(!U.nos||!inSeries(m.id))&&(!U.ref||linked(m,U.ref))&&(!U.tag||m.tags.includes(U.tag))&&(!st.folder||inFold(m.refs,st.folder))&&(!U.h19||!m.r19)&&(!q||[m.title,m.memo,...m.tags,...m.refs.map(r=>{const i=byId(r);return i?titleOf(i):''}),...m.quotes.map(x=>x.t)].join(' ').toLowerCase().includes(q)))
+function visible(){const q=str(st.q).toLowerCase();if(q&&!bidxBusy&&!window.PUB&&L.some(m=>!BIDX.has(m.id)))buildBidx();
+  return L.filter(m=>(!U.nos||!inSeries(m.id))&&(!U.ref||linked(m,U.ref))&&(!U.tag||m.tags.includes(U.tag))&&(!st.folder||inFold(m.refs,st.folder))&&(!U.h19||!m.r19)&&(!q||[m.title,m.memo,...m.tags,...m.refs.map(r=>{const i=byId(r);return i?titleOf(i):''}),...m.quotes.map(x=>x.t),m.pre||'',BIDX.get(m.id)||''].join(' ').toLowerCase().includes(q)))
     .sort((a,b)=>U.sort==='name'?(a.title||'~').localeCompare(b.title||'~','ko'):U.sort==='upd'?b.updated-a.updated:b.created-a.created)}
 function pairInfo(refs){const its=refs.map(byId).filter(Boolean),vp=viaPair(refs),pr=its.find(i=>i.kind==='pair'),cs=its.filter(i=>i.kind!=='pair'&&!vp.has(i.id)),nm=i=>i.name||'이름 없음';
   const key=[...(pr?[pr.id]:[]),...cs.map(i=>i.id).sort()].join('+');
@@ -601,10 +606,10 @@ function render(){ensureUI();LK=U.look;
     const sw=`<div class="bmsw"><button class="${hl?'':'on'}" data-la="bm" data-v="">북마크한 로그 <em>${L.filter(m=>m.star).length}</em></button><button class="${hl?'on':''}" data-la="bm" data-v="hl">밑줄 <em>${L.reduce((a,m)=>a+m.quotes.length,0)}</em></button></div>`;
     if(hl)g.innerHTML=sw+(qs.length?qs.map(({m,q})=>`<button class="qcard" data-log="${esc(m.id)}" data-k="${q.k}"><p>${esc(q.t)}</p><small>${esc(m.title||'제목 없는 로그')}</small></button>`).join(''):`<div class="empty">${L.some(m=>m.quotes.length)?'찾는 밑줄이 없어요.':'아직 밑줄이 없어요.<br>로그를 읽다가 글자를 골라 밑줄을 그을 수 있어요.'+HLK('log')}</div>`);
     else g.innerHTML=sw+(st.length?st.map(m=>{const P=pairInfo(m.refs),x=SR.find(z=>z.logs.includes(m.id));return `<button class="lrow bmrow" data-log="${esc(m.id)}"><span class="ltx"><b>${esc(m.title||'제목 없는 로그')}</b><small>${esc([m.refs.length?P.lab:'',x?`${x.title||'제목 없는 시리즈'} · ${srLogs(x).indexOf(m.id)+1}화`:''].filter(Boolean).join(' · '))}</small></span><span class="bmst" aria-hidden="true">★</span></button>`}).join(''):`<div class="empty">${L.some(m=>m.star)?'찾는 로그가 없어요.':'아직 북마크한 로그가 없어요.<br>로그 위쪽 ☆나 ⋯ 메뉴에서 북마크할 수 있어요.'+HLK('log')}</div>`)}
-  else g.innerHTML=list.length?listHtml(list):`<div class="empty">${L.length?'찾는 로그가 없어요.':'아직 로그가 없어요.<br>+ 버튼으로 채팅 로그를 붙여 넣어 보세요.'+HLK('log')}</div>`;
+  else g.innerHTML=list.length?listHtml(list):`<div class="empty">${L.length?'찾는 로그가 없어요.':'아직 로그가 없어요.<br>'+ADDBY('+ 버튼으로')+' 채팅 로그를 붙여 넣어 보세요.'+HLK('log')}</div>`;
   renderDrawer();backfillPre();selMark()}
 function shelfHtml(xs){
-  if(!xs.length)return `<div class="empty">${SR.length?'찾는 시리즈가 없어요.':'아직 시리즈가 없어요.<br>+ 버튼으로 시리즈를 만들고 로그를 꽂아 보세요.'+HLK('log')}</div>${nosRow()}`;
+  if(!xs.length)return `<div class="empty">${SR.length?'찾는 시리즈가 없어요.':'아직 시리즈가 없어요.<br>'+ADDBY('+ 버튼으로')+' 시리즈를 만들고 로그를 꽂아 보세요.'+HLK('log')}</div>${nosRow()}`;
   const mode=U.shelf||'pair',G=new Map(),add=(k,lab,its,x,sub)=>{if(!G.has(k))G.set(k,{lab,its,xs:[],sub:sub||''});G.get(k).xs.push(x)};
   xs.forEach(x=>{const its=x.refs.map(byId).filter(Boolean);
     if(mode==='one')add('*','모든 시리즈',[],x);
@@ -1261,7 +1266,7 @@ function bulkSr(ids,done){const ms=ids.map(byLog).filter(Boolean).sort((a,b)=>a.
     if(!b)return;const x=bySr(b.dataset.s);ms.forEach(m=>{if(!x.logs.includes(m.id))x.logs.push(m.id);srInherit(m,x)});touchSr(x);closeSheet();done&&done();render();toast(`‘${x.title||'시리즈'}’에 넣었어요`)})}
 window.LOGS={isSrView:()=>U.lv==='series',srBulkPair:(ids,done)=>{const xs=ids.map(bySr).filter(Boolean);if(xs.length)srPairSheet(xs,false,()=>{done&&done();render()})},delSrs:ids=>{ids.forEach(id=>delSr(id));render()},bulkSr,bulkPair:(ids,done)=>{const ms=ids.map(byLog).filter(Boolean);if(ms.length)srPairSheet(ms,true,()=>{done&&done();render()})},delLogs:ids=>{ids.forEach(id=>delLog(id));render()},allLogs:()=>L,allSr:()=>SR,pubSr:id=>{const x=bySr(id);return x?JSON.parse(JSON.stringify(x)):null},pubLog:async id=>{const m=byLog(id);if(!m)return null;return {m:JSON.parse(JSON.stringify(m)),t:await getBody(m)}},
   pubLoad:(ls,ss)=>{L.length=0;ls.forEach(m=>L.push(Object.assign(normM(m),{parts:+m.parts||1,len:+m.len||0,pubm:m.pubm})));SR.length=0;ss.forEach(x=>SR.push(Object.assign(normSr(x),{pubm:x.pubm})))},
-  srColor:x=>srCol(x),srKindOf:x=>srKind(x),textShare:id=>{const m=byLog(id);if(m)textShare(m)},srInfo:id=>{const x=bySr(id);if(!x)return null;return {id:x.id,title:x.title||'제목 없는 시리즈',sub:[srKind(x),srLogs(x).length+'화'].filter(Boolean).join(' · '),col:srCol(x),img:x.img}},homeData,newLogText:t=>newLog(t),curId:()=>V&&!V.kind?V.id:(V&&V.kind==='s'?'s:'+V.sid:''),miniEx,rowMenu,srMenu,listFor,openLg:id=>{ensureUI();openLog(id)},openSr:sid=>{ensureUI();openSeries(sid)},render,newLog:()=>st.kind==='log'&&U.lv==='series'?newSeries():newLog(),newSeries,filterSheet,filterBy,countFor,count:()=>L.length,pop,auth,open:openLog};
+  srColor:x=>srCol(x),srKindOf:x=>srKind(x),textShare:id=>{const m=byLog(id);if(m)textShare(m)},srInfo:id=>{const x=bySr(id);if(!x)return null;return {id:x.id,title:x.title||'제목 없는 시리즈',sub:[srKind(x),srLogs(x).length+'화'].filter(Boolean).join(' · '),col:srCol(x),img:x.img}},homeData,newLogText:t=>newLog(t),curId:()=>V&&!V.kind?V.id:(V&&V.kind==='s'?'s:'+V.sid:''),miniEx,rowMenu,srMenu,listFor,openLg:id=>{ensureUI();openLog(id)},openSr:sid=>{ensureUI();openSeries(sid)},render,newLog:()=>st.kind==='log'&&U.lv==='series'?newSeries():newLog(),newSeries,filterSheet,filterBy,countFor,count:()=>L.length,foldCount:f=>f?L.filter(m=>inFold(m.refs,f)).length:L.length,pop,auth,open:openLog};
 if(CUR)auth(CUR);
 if(pg&&!pg.edit)drawPage(true);renderDrawer();
 })();
