@@ -732,7 +732,8 @@ const itemFolds=i=>i.kind==='pair'?[...new Set([...(i.folders||[]),...pairAuto(i
 const refsFolds=refs=>{const its=refs.map(byId).filter(Boolean);return commonF(its.map(i=>i.kind==='pair'?itemFolds(i):(i.folders||[])))};window.refsFolds=refsFolds;
 const vInF=i=>{if(!st.folder||i.folders.includes(st.folder))return '';return i.vers.filter(v=>(v.folders||[]).includes(st.folder)).map(v=>v.label).join(', ')};
 const vC=(i,n)=>{const v=i&&i.vers&&n>0&&i.vers[n];if(!v)return i;let o=i;if(v.name||v.sub){o={...i};if(v.name)o.name=v.name;if(v.sub)o.sub=v.sub}return v.cov?{...o,...v.cov}:o};const vCF=i=>{if(!st.folder||!i.vers||i.folders.includes(st.folder))return i;const k=i.vers.findIndex(v=>(v.folders||[]).includes(st.folder));return k>=0?vC(i,k):i};const covT=()=>{const i=curI(),v=i.vers[pg.ver];return v&&v.cov?v.cov:i};
-const face=i=>!st.hideimg&&i&&i.tmode!=='color'&&i.tmode!=='half'&&(i.thumb||i.img)||'';
+const imgOk=v=>!!v&&!/^(lsimg|fbimg):/.test(v);
+const face=i=>!st.hideimg&&i&&i.tmode!=='color'&&i.tmode!=='half'&&[i.thumb,i.img].find(imgOk)||'';
 function okHp(h){if(!h||typeof h!=='object')return null;const x=+h.x,y=+h.y,z=+h.z;if(![x,y,z].every(isFinite))return null;return {x:Math.min(100,Math.max(0,x)),y:Math.min(100,Math.max(0,y)),z:Math.min(4,Math.max(1,z))}}
 const hpCss=h=>h?`object-position:${h.x}% ${h.y}%;transform:scale(${h.z});transform-origin:${h.x}% ${h.y}%`:'';
 function okFp(f){if(!f||typeof f!=='object')return null;const n=v=>+v,x=n(f.x),y=n(f.y),z=n(f.z),a=n(f.a);if(![x,y,z,a].every(isFinite)||a<=0)return null;return {x:Math.min(1,Math.max(0,x)),y:Math.min(1,Math.max(0,y)),z:Math.min(5,Math.max(1,z)),a}}
@@ -1760,11 +1761,16 @@ let SM={uid:'',synced:{},up:{},metaHash:'',metaAt:0};
 try{Object.assign(SM,JSON.parse(localStorage.getItem(SKEY)||'{}'))}catch(e){}
 const saveSM=()=>{try{localStorage.setItem(SKEY,JSON.stringify(SM))}catch(e){}};
 function hsh(t){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677)}h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (h2>>>0).toString(36)+(h1>>>0).toString(36)+t.length.toString(36)}
-function packJ(obj,imgs){return JSON.stringify(obj,(k,v)=>{if(typeof v==='string'&&v.startsWith('data:image')){const h=hsh(v);imgs[h]=v;return 'fbimg:'+h}return v})}
+function packJ(obj,imgs){return JSON.stringify(obj,(k,v)=>{if(typeof v==='string'){if(v.startsWith('data:image')){const h=hsh(v);imgs[h]=v;return 'fbimg:'+h}if(v.startsWith('lsimg:'))return 'fbimg:'+v.slice(6)}return v})}
 function imgCache(){const m={};JSON.stringify(store,(k,v)=>{if(typeof v==='string'&&v.startsWith('data:image'))m[hsh(v)]=v;return v});return m}
 async function unpackJ(j){const need=new Set();j.replace(/"fbimg:([a-z0-9]+)"/g,(_,h)=>need.add(h));const cache=imgCache();
   await Promise.all([...need].filter(h=>!cache[h]).map(async h=>{try{const d=await udoc('charimg',h).get();if(d.exists)cache[h]=d.data().d}catch(e){}}));
-  return JSON.parse(j,(k,v)=>typeof v==='string'&&v.startsWith('fbimg:')?(cache[v.slice(6)]||''):v)}
+  return JSON.parse(j,(k,v)=>typeof v==='string'&&v.startsWith('fbimg:')?(cache[v.slice(6)]||'lsimg:'+v.slice(6)):v)}
+/* 이 기기 저장소에서 못 꺼낸 사진(lsimg:해시)은 계정에 올라가 있던 원본(charimg/해시)으로 다시 채워요 */
+async function fixMissing(){if(!CUR||!fdb)return;const need=new Set();lsWalk(store,(o,k,x)=>need.add(x.slice(6)));if(!need.size)return;const got={};
+  await Promise.all([...need].map(async h=>{try{const d=await udoc('charimg',h).get();if(d.exists&&d.data().d)got[h]=d.data().d}catch(e){}}));
+  if(!Object.keys(got).length)return;lsWalk(store,(o,k,x)=>{const v=got[x.slice(6)];if(v){o[k]=v;IMH.set(v,x.slice(6))}});
+  try{lsPut()}catch(e){}if(!pg)render();else if(!pg.edit){drawPage(true);render()}}
 const udoc=(c,id)=>fdb.collection('users').doc(CUR.uid).collection(c).doc(id);
 const metaObj=()=>({folders:store.folders,templates:store.templates,favs:FAVS(),pub:store.pub||{}});
 function setSY(st){SY.state=st;if($('#drawer'))renderDrawer()}
@@ -1804,7 +1810,7 @@ function startSync(u){stopSync();setTimeout(()=>{if(CUR&&CUR.uid===u.uid)migAsk(
   unsubs.push(fdb.collection('users').doc(u.uid).collection('chars').onSnapshot(async snap=>{let ch=false;
     for(const c of snap.docChanges()){if(c.type==='removed')continue;try{if(await applyRemote(c.doc.id,c.doc.data()))ch=true}catch(e){console.warn(e)}}
     if(ch){try{lsPut()}catch(e){}saveSM();if(!pg)render();else if(!pg.edit)drawPage(true)}
-    if(first){first=false;syncNow()}},e=>{console.warn(e);setSY('err');if(e.code==='permission-denied')toast('계정 저장소 권한이 아직 없어요 (Firestore 규칙 확인)')}));
+    if(first){first=false;syncNow();fixMissing()}},e=>{console.warn(e);setSY('err');if(e.code==='permission-denied')toast('계정 저장소 권한이 아직 없어요 (Firestore 규칙 확인)')}));
   unsubs.push(udoc('charmeta','main').onSnapshot(async d=>{if(!d.exists)return;const v=d.data();if(v.updated<=SM.metaAt)return;
     try{const m=await unpackJ(v.j);const loc=metaObj();
       const fids=new Set(loc.folders.map(f=>f.id)),tids=new Set(loc.templates.map(t=>t.id));
@@ -1813,7 +1819,7 @@ function startSync(u){stopSync();setTimeout(()=>{if(CUR&&CUR.uid===u.uid)migAsk(
       store.favs=[...new Set([...arr(m.favs).map(str),...(SM.metaHash?[]:loc.favs)])];store.pub=m.pub&&typeof m.pub==='object'&&Object.keys(m.pub).length?m.pub:loc.pub;
       SM.metaAt=v.updated;SM.metaHash=hsh(packJ(metaObj(),{}));saveSM();try{lsPut()}catch(e){}render();if(SM.metaHash!==hsh(v.j))syncSoon()}catch(e){console.warn(e)}}))}
 function stopSync(){unsubs.forEach(f=>{try{f()}catch(e){}});unsubs=[];setSY('off')}
-window.addEventListener('online',()=>syncSoon());
+window.addEventListener('online',()=>{syncSoon();fixMissing()});
 
 /* ---------- 예전 저장소(oocshelf) → 새 저장소(monolog) ---------- */
 function oocApp(){let a=firebase.apps.find(x=>x.name==='ooc');if(!a){a=firebase.initializeApp(OOC_CFG,'ooc');try{const EP=firebase.appCheck.ReCaptchaEnterpriseProvider;a.appCheck().activate(EP?new EP(OOC_RECAPTCHA):OOC_RECAPTCHA,true)}catch(e){console.warn('App Check',e)}}return a}
