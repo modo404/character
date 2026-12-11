@@ -394,7 +394,7 @@ button.srcov{cursor:pointer}.srcp{position:absolute;inset:auto 0 6px;text-align:
 .ltoc .tr.cur{background:var(--soft);font-weight:600}.ltoc .tr small{font-size:11px;color:var(--mute);font-weight:400;flex:none}
 .ltoc .tq{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 18px;color:var(--ink)}.ltoc .tq p{margin:0;font-size:13.5px;line-height:1.6;white-space:pre-line}.ltoc .tq small{display:block;font-size:11px;color:var(--mute);margin-top:4px}
 #r2 .ib.svt{width:32px;height:32px;flex:none}
-.lfig{margin:20px 0}.seg.lpsz{margin:12px 0 0;display:flex}.seg.lpsz button{flex:1;height:34px;font-size:13px}.lfi img{display:block;width:100%;height:auto;border-radius:10px;cursor:zoom-in}.lfig.sm .lfi{width:62%;margin:0 auto}.lfph{display:grid;place-items:center;height:140px;border-radius:10px;background:var(--soft);color:var(--mute);font-size:12px}.lfig figcaption{margin-top:7px;font-size:12px;color:var(--mute);text-align:center;line-height:1.5}
+.lfig{margin:20px 0}.ltop{display:flex;gap:6px;align-items:center;margin:2px 0 18px}.lhrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:12px}.lhrow .lgm{margin:0;display:contents}.lchip{border:1px solid var(--line);background:none;border-radius:999px;height:26px;padding:0 10px;font-size:12px;color:var(--mute);white-space:nowrap}.lchip.on{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:600}.lchip.on2{color:var(--ink);font-weight:500}.lsug1{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:8px}.lsug1::-webkit-scrollbar{display:none}.lsug1 em{font-style:normal;flex:none}.seg.lpsz{margin:12px 0 0;display:flex}.seg.lpsz button{flex:1;height:34px;font-size:13px}.lfi img{display:block;width:100%;height:auto;border-radius:10px;cursor:zoom-in}.lfig.sm .lfi{width:62%;margin:0 auto}.lfph{display:grid;place-items:center;height:140px;border-radius:10px;background:var(--soft);color:var(--mute);font-size:12px}.lfig figcaption{margin-top:7px;font-size:12px;color:var(--mute);text-align:center;line-height:1.5}
 .ln.lh{padding-top:6px;padding-bottom:6px}.lhtml{overflow-x:auto;max-width:100%;font-size:.92em;line-height:1.5;white-space:normal}.lhtml img{max-width:100%;height:auto}.lhtml table{border-collapse:collapse;max-width:100%}.lhtml td,.lhtml th{padding:2px 6px}.lhtml p{margin:.3em 0}.lhtml a{color:inherit;text-decoration:underline}
 .ltoc .tsw{display:flex;gap:6px;padding:10px 18px 4px}.ltoc .tsw button{font-size:12px;padding:5px 11px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--mute)}.ltoc .tsw button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ltoc .tep{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute);padding:14px 18px 2px}.ltoc .tep em{font-style:normal}
@@ -583,6 +583,9 @@ button.who{border:0;background:none;padding:0;color:inherit;text-align:left;curs
 .srhd.nob::after,.srhd.srhe::after,.lkpv .lghd::after{display:none}
 .lgin:not(.lged):not(.srv) .lghd,.lgin:not(.lged):not(.srv) .lgbody{padding-left:30px;padding-right:30px}.lgin:not(.lged):not(.srv) .lghd::after{left:30px;right:30px}
 @media(min-width:800px){.lghd,.lgbody{padding-left:28px;padding-right:28px}.lghd::after{left:28px;right:28px}.lgin:not(.lged):not(.srv) .lghd,.lgin:not(.lged):not(.srv) .lgbody{padding-left:48px;padding-right:48px}.lgin:not(.lged):not(.srv) .lghd::after{left:48px;right:48px}}
+.lged .lchip,.lged .lref,.lged .lpick{display:inline-flex;align-items:center;gap:5px;flex:none;height:28px;padding:0 11px;border:1px solid var(--line);border-radius:999px;background:none;font:inherit;font-size:12.5px;font-weight:400;color:var(--ink);white-space:nowrap;box-sizing:border-box}.lged .lchip.on{background:var(--ink);border-color:var(--ink);color:var(--bg);font-weight:600}.lged .lchip.on2{font-weight:400}.lged .lref{padding:0 4px 0 4px}.lged .lref .x{width:20px;height:20px;font-size:13px;color:var(--mute)}.lged .lpick{color:var(--mute)}.lged .lsug1{margin-top:10px;align-items:center;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.lged .lsug1 em{font-size:12px;color:var(--mute);margin-right:2px}.lged .lhrow{gap:6px}
+.lged .lghd,.lged .lgbody{padding-left:26px;padding-right:26px}.lged .lghd::after{left:26px;right:26px}@media(min-width:800px){.lged .lghd,.lged .lgbody{padding-left:40px;padding-right:40px}.lged .lghd::after{left:40px;right:40px}}
+#lg .wbtn{display:none}@media(min-width:1100px){#lg .wbtn{display:inline-flex}}
 `;
 function ensureUI(){if(ready)return;ready=true;
   const s=document.createElement('style');s.textContent=CSS;document.head.appendChild(s);
@@ -1039,9 +1042,9 @@ function sugHtml(m){if(!V||V.kind==='s')return '';if(V.text==null)return srSugRo
   const prs=store.items.filter(p=>p.kind==='pair'&&!m.refs.includes(p.id)&&p.members.filter(x=>x.ref).length>=2&&p.members.every(x=>!x.ref||inLog.has(x.ref)));
   const ch=hit.filter(c=>!c.npc),np=hit.filter(c=>c.npc);
   const btn=(it,t)=>`<button class="ladd" data-la="sug" data-v="${esc(it.id)}">+ ${esc(t)}</button>`;
-  const rows=[];if(ch.length)rows.push(`<div class="lsug">대사에 나온 캐릭터${ch.map(c=>btn(c,c.name)).join('')}</div>`);if(np.length)rows.push(`<div class="lsug">대사에 나온 상대${np.map(c=>btn(c,c.name)).join('')}</div>`);
-  if(prs.length)rows.push(`<div class="lsug">이 페어 같아요${prs.map(p=>btn(p,titleOf(p)||'페어')).join('')}</div>`);
-  rows.push(srSugRow(m));return rows.join('')}
+  const bs=[...ch.map(c=>btn(c,c.name)),...np.map(c=>btn(c,c.name)),...prs.map(p=>btn(p,titleOf(p)||'페어'))];
+  if(!SR.some(x=>x.logs.includes(m.id)))srMatch(m).slice(0,2).forEach(x=>bs.push(`<button class="ladd" data-la="sugsr" data-v="${esc(x.id)}">+ ${esc(x.title||'제목 없는 시리즈')} 시리즈</button>`));
+  return bs.length?`<div class="lsug lsug1"><em>추천</em>${bs.join('')}</div>`:''}
 function refsHtml(m){const vp=viaPair(m.refs);return m.refs.filter(id=>!vp.has(id)).map(id=>{const it=byId(id);if(!it)return '';return `<span class="lref">${people([it]).slice(0,2).map(i=>av(i,20)).join('')}${esc(titleOf(it)||'이름 없음')}<button class="x" data-la="unref" data-v="${esc(id)}" aria-label="연결 풀기">×</button></span>`}).join('')+`<button class="lpick" data-la="pick">${m.refs.length?'+ 연결':'캐릭터 · 페어 연결 ▾'}</button>`}
 const curObj=()=>V&&(V.kind==='s'?bySr(V.sid):byLog(V.id));
 const touchCur=o=>V.kind==='s'?touchSr(o):touch(o);
@@ -1050,9 +1053,10 @@ function growT(t){if(!t)return;const box=$('#lg'),y=box.scrollTop;t.style.height
 async function drawEdit(){const m=byLog(V.id),box=$('#lg'),id=V.id;
   box.innerHTML=`<div class="lgin lged"><div class="lgbar"><button class="ib" data-la="done" aria-label="편집 끝내기">${IC.back}</button><span class="sp"></span><span class="lsv" id="lsv">자동 저장 켜짐</span><button class="ib wbtn" onclick="toggleWide()" aria-label="편집 화면 넓게 보기" title="편집 화면 넓게 보기"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button class="lgbtn" data-la="look">모양</button><button class="lgbtn pri" data-la="done">완료</button></div>
   <header class="lghd">
+    <div class="ltop"><div id="lgsr">${srEdLine(m)}</div><div id="lg19">${r19Line(m)}</div></div>
     <textarea class="lgt" data-lf="title" rows="1" maxlength="200" placeholder="제목">${esc(m.title)}</textarea>
     <textarea class="lgsub" data-lf="memo" rows="1" placeholder="부제목 (선택)">${esc(m.memo)}</textarea>
-    <div class="lgm" id="lrefs" style="margin-top:12px">${refsHtml(m)}</div><div id="lsugw" class="lsugw">${sugHtml(m)}</div><div id="lgsr">${srEdLine(m)}</div><div id="lg19">${r19Line(m)}</div>
+    <div class="lhrow"><div class="lgm" id="lrefs">${refsHtml(m)}</div></div><div id="lsugw" class="lsugw">${sugHtml(m)}</div>
   </header>
   <div class="lgbody">
     <div class="lgtool"><span id="lcnt">본문을 불러오는 중…</span><span class="sp"></span><button class="ladd" data-la="clearraw">비우기</button></div>
@@ -1236,12 +1240,12 @@ function srAddSheet(){const x=bySr(V.sid),rel=new Set(x.refs.flatMap(r=>[...rela
     e=>{if((e.target.closest('[data-c]')||{}).dataset?.c==='no'){closeSheet();drawSeries(true)}});
   const q=$('#lpq');if(q)q.oninput=()=>{const v=nz(q.value);document.querySelectorAll('#sheet .lpk .ck').forEach(l=>{l.style.display=!v||l.dataset.nm.includes(v)?'':'none'})};
   $('#sheet').onchange=e=>{const c=e.target.closest('[data-addlog]');if(!c)return;const id=c.dataset.addlog;x.logs=x.logs.filter(y=>y!==id);if(c.checked)x.logs.push(id);touchSr(x)}}
-function r19Line(m){return `<button class="lgsr" data-la="r19"><span>R18</span><b class="${m.r19?'':'no'}">${m.r19?'R18 로그':'표시하기'}</b></button>`}
+function r19Line(m){return `<button class="lchip${m.r19?' on':''}" data-la="r19">R18</button>`}
 /* 시리즈 ↔ 페어·인물 서로 이어 주기 */
 function srInherit(m,x){let ch=false;x.refs.forEach(r=>{if(byId(r)&&!m.refs.includes(r)){m.refs.push(r);ch=true}});if(ch){cleanRefs(m);touch(m)}return ch}
 function srMatch(m){const mine=new Set();m.refs.forEach(r=>{related(r).forEach(x=>mine.add(x));const it=byId(r);if(it&&it.kind==='pair')it.members.forEach(y=>y.ref&&mine.add(y.ref))});
   if(!mine.size)return [];return SR.filter(x=>!x.logs.includes(m.id)&&x.refs.some(r=>{if(mine.has(r))return true;const it=byId(r);return it&&it.kind==='pair'&&m.refs.includes(r)})).map(x=>{let sc=0;x.refs.forEach(r=>{const it=byId(r);if(m.refs.includes(r))sc+=it&&it.kind==='pair'?3:2;else if(mine.has(r))sc+=1});return [x,sc]}).sort((a,b)=>b[1]-a[1]||b[0].updated-a[0].updated).map(a=>a[0])}
-function srEdLine(m){const xs=SR.filter(x=>x.logs.includes(m.id));return `<button class="lgsr" data-la="srpick"><span>시리즈</span>${xs.length?xs.map(x=>`<b>${esc(x.title||'제목 없는 시리즈')} ${srLogs(x).indexOf(m.id)+1}화</b>`).join('<i>·</i>'):'<b class="no">시리즈에 넣기</b>'}</button>`}
+function srEdLine(m){const xs=SR.filter(x=>x.logs.includes(m.id));return `<button class="lchip${xs.length?' on2':''}" data-la="srpick">${xs.length?xs.map(x=>`${esc(x.title||'제목 없는 시리즈')} ${srLogs(x).indexOf(m.id)+1}화`).join(' · '):'시리즈 ▾'}</button>`}
 function srPickSheet(m){const MT=srMatch(m),ORD=[...SR.filter(x=>x.logs.includes(m.id)),...MT,...SR.filter(x=>!x.logs.includes(m.id)&&!MT.includes(x))];const draw=()=>sheet(`<h2>시리즈에 넣기</h2><div class="lpk">${SR.length?ORD.map(x=>`<label class="ck"><input type="checkbox" data-insr="${esc(x.id)}" ${x.logs.includes(m.id)?'checked':''}><i class="srsw" style="background:${srCol(x)}"></i><span>${esc(x.title||'제목 없는 시리즈')}${MT.includes(x)?' <em class="srrec">추천</em>':''}</span><small>${srLogs(x).length}화</small></label>`).join(''):'<p class="hint">아직 시리즈가 없어요.</p>'}</div><p class="hint">한 로그를 여러 시리즈에 넣을 수 있어요. 새로 넣으면 맨 뒤 화로 붙어요.</p><div class="btns"><button class="btn" data-c="new">새 시리즈</button><button class="btn pri" data-c="no">확인</button></div>`,
     e=>{const c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no'){closeSheet();if(V&&V.id===m.id){if(V.edit){const el=$('#lgsr');if(el)el.innerHTML=srEdLine(m)}else paintLog(m)}}
       if(c==='new'){if(V&&V.edit){prompt2('새 시리즈 이름','',v=>{const x=normSr({refs:m.refs.slice(),logs:[m.id],title:(v||'').trim().slice(0,80)});SR.unshift(x);touchSr(x);const el=$('#lgsr');if(el)el.innerHTML=srEdLine(m);srPickSheet(m)});return}const x=normSr({refs:m.refs.slice(),logs:[m.id],title:''});SR.unshift(x);touchSr(x);closeSheet();openSeries(x.id,true)}});
