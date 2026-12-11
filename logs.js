@@ -455,7 +455,7 @@ button.srcov{cursor:pointer}.srcp{position:absolute;inset:auto 0 6px;text-align:
 #lg{position:fixed;inset:0;z-index:9;background:var(--bg);overflow:auto;display:none;overscroll-behavior:contain}
 #lg.open{display:block}
 #lg,#sheet{scrollbar-gutter:stable both-edges}
-.lgbody .ln p{text-align:justify;text-justify:inter-character}
+.lgbody .ln p{text-align:justify;text-justify:inter-character}.lgbody .ln p.lat{text-align:left;text-justify:auto}
 .lgin{max-width:720px;margin:0 auto;padding-top:52px;padding-bottom:150px;min-height:100%;--nar:light-dark(#5e5e5e,#a6a6a6)}
 .lgbar{position:fixed;top:0;left:0;right:0;z-index:3;display:flex;align-items:center;gap:6px;padding:6px max(2px,calc((100vw - 720px) / 2));min-height:52px;box-sizing:border-box;background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .lgbar .sp{flex:1}
@@ -768,6 +768,9 @@ function exStart(ks,quiet){const m=byLog(V.id);if(!V.B||!V.B.length){toast('발�
 /* 글자를 끌어 고른 뒤 '발췌' */
 function exReady(){return V&&V.kind!=='s'&&!V.edit&&V.tab!=='quote'&&!V.raw&&V.B&&V.B.length}
 /* 한 줄의 글자 위치는 원문 뒤에 번역 줄을 이어 붙여 셉니다. 번역 일부만 골라도 그 부분에만 밑줄이 가요. */
+/* 영어(로마자)가 한글보다 많은 문단은 양쪽 정렬 대신 왼쪽 정렬 */
+const latP=t=>{t=String(t||'');const a=(t.match(/[A-Za-zÀ-ɏ]/g)||[]).length,h=(t.match(/[\uac00-\ud7a3\u3131-\u318e]/g)||[]).length;return a>h?' lat':''};
+const latC=t=>latP(t)?' class="lat"':'';
 const qRoot=ln=>ln&&(ln.querySelector('.dt>p:not(.tr)')||ln.querySelector(':scope>p:not(.tr)'));
 const qRoots=ln=>{const r=qRoot(ln);if(!r)return [];const t=r.parentNode.querySelector(':scope>p.tr');return t?[r,t]:[r]};
 const qIn=(ln,node)=>qRoots(ln).some(r=>r.contains(node));
@@ -904,10 +907,10 @@ function bodyHtml(m){
   return V.B.map((b,k)=>{const g=b.t==='d'?'d':'x',q=(qs.has(k)?' q':qps.has(k)?' qpl':'')+(prev&&prev!==g?' lsw':'');
     if(b.t==='hr'){prev='';return '<hr class="lhr">'}
     if(b.t==='h'){prev='';return `<div class="ln lh" data-k="${k}"><div class="lhtml">${b.html}</div></div>`}prev=g;
-    const tr=b.tr?`<p class="tr">${inl(trx(qx(b.tr)))}</p>`:'';
-    if(b.t==='d'){const nm=V.sample?b.who:dispName(m,b.who),c=sp(b.who)||(nm!==b.who?sp(nm):null),wc=c&&cardCol(c),rt=bubs&&b.who===rightW?' rt':'';return `<div class="ln d${q}${rt}" data-k="${k}"${wc?` style="--wc:${wc}"`:''}>${c?(!V.edit&&!V.sample&&window.hasPics&&hasPics(c.id)?av(c,26).replace('<i class="lav"',`<i class="lav lpic" data-pic="${esc(c.id)}" role="button" aria-label="${esc(nm)} 사진 보기"`):av(c,26)):V.edit&&V.ev==='view'?`<button class="lav lqm" data-la="who" data-v="${esc(b.who)}" aria-label="누구인지 고르기">?</button>`:`<i class="lav" style="width:26px;height:26px;${paint('')}"></i>`}<div class="dw">${V.edit&&V.ev==='view'?`<button class="who ren" data-la="who" data-v="${esc(b.who)}">${esc(nm)}</button>`:`<span class="who">${esc(nm)}</span>`}<div class="dt"><p>${inl(qx(b.txt))}</p>${tr}</div></div></div>`}
-    if(V.edit&&V.ev==='view'&&b.t==='p'&&/^["“「『]/.test(b.txt))return `<div class="ln d lnp${q}" data-k="${k}" data-la="lspk" data-v="${k}"><button class="lav lqm" data-la="lspk" data-v="${k}" aria-label="말한 사람 고르기">?</button><div class="dw"><div class="dt"><p>${inl(qx(b.txt))}</p>${tr}</div></div></div>`;
-    return `<div class="ln${b.t==='n'?' n':''}${q}" data-k="${k}"${V.edit&&V.ev==='view'&&b.t==='p'?` data-la="lspk" data-v="${k}"`:''}><p>${inl(qx(dq(b.txt))).replace(/\u0002/g,'<span class="qt">').replace(/\u0003/g,'</span>')}</p>${tr}</div>`}).join('')}
+    const tr=b.tr?`<p class="tr${latP(b.tr)}">${inl(trx(qx(b.tr)))}</p>`:'';
+    if(b.t==='d'){const nm=V.sample?b.who:dispName(m,b.who),c=sp(b.who)||(nm!==b.who?sp(nm):null),wc=c&&cardCol(c),rt=bubs&&b.who===rightW?' rt':'';return `<div class="ln d${q}${rt}" data-k="${k}"${wc?` style="--wc:${wc}"`:''}>${c?(!V.edit&&!V.sample&&window.hasPics&&hasPics(c.id)?av(c,26).replace('<i class="lav"',`<i class="lav lpic" data-pic="${esc(c.id)}" role="button" aria-label="${esc(nm)} 사진 보기"`):av(c,26)):V.edit&&V.ev==='view'?`<button class="lav lqm" data-la="who" data-v="${esc(b.who)}" aria-label="누구인지 고르기">?</button>`:`<i class="lav" style="width:26px;height:26px;${paint('')}"></i>`}<div class="dw">${V.edit&&V.ev==='view'?`<button class="who ren" data-la="who" data-v="${esc(b.who)}">${esc(nm)}</button>`:`<span class="who">${esc(nm)}</span>`}<div class="dt"><p${latC(b.txt)}>${inl(qx(b.txt))}</p>${tr}</div></div></div>`}
+    if(V.edit&&V.ev==='view'&&b.t==='p'&&/^["“「『]/.test(b.txt))return `<div class="ln d lnp${q}" data-k="${k}" data-la="lspk" data-v="${k}"><button class="lav lqm" data-la="lspk" data-v="${k}" aria-label="말한 사람 고르기">?</button><div class="dw"><div class="dt"><p${latC(b.txt)}>${inl(qx(b.txt))}</p>${tr}</div></div></div>`;
+    return `<div class="ln${b.t==='n'?' n':''}${q}" data-k="${k}"${V.edit&&V.ev==='view'&&b.t==='p'?` data-la="lspk" data-v="${k}"`:''}><p${latC(b.txt)}>${inl(qx(dq(b.txt))).replace(/\u0002/g,'<span class="qt">').replace(/\u0003/g,'</span>')}</p>${tr}</div>`}).join('')}
 function runMark(set,cls){const els=[...document.querySelectorAll('#lg .ln')];
   els.forEach(el=>{el.classList.toggle(cls,set.has(+el.dataset.k));el.style.removeProperty('--xt');el.style.removeProperty('--xb');el.classList.remove('xs-t','xs-b')});
   els.forEach(el=>{if(!el.classList.contains(cls))return;const pv=el.previousElementSibling,nx=el.nextElementSibling,pOn=pv&&pv.classList.contains(cls),nOn=nx&&nx.classList.contains(cls),r=el.getBoundingClientRect();
