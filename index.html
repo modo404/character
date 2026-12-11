@@ -587,6 +587,7 @@ html.ovs *::-webkit-scrollbar,html.ovs::-webkit-scrollbar{width:0!important;back
 <input type="file" id="plIn" accept="image/jpeg,image/png,image/webp,image/gif,image/heic,image/heif" hidden>
 <div class="mp small" id="mp" hidden><div class="mpv"><div id="mpv"></div></div><div class="mpb"><img class="mpt" alt=""><div class="mpx"><b></b><small></small></div><button data-a="mpSize" aria-label="영상 크게/작게" class="mps">⤢</button><button data-a="mpPrev" aria-label="이전 곡">⏮</button><button data-a="mpToggle" aria-label="재생/일시정지" class="mpp">⏸</button><button data-a="mpNext" aria-label="다음 곡">⏭</button><button data-a="mpClose" aria-label="닫기" class="mpc">×</button></div></div>
 <input type="file" id="jsonIn" accept=".json,application/json" hidden>
+<script src="mock-seed.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
@@ -1853,7 +1854,7 @@ load();applyHide();lsHydrate(()=>{render();fbInit()});
 {const s=document.createElement('script');s.src='pub.js?v=23';document.head.appendChild(s)}
 {const s=document.createElement('script');s.src='coach.js?v=3';document.head.appendChild(s)}
 if(!window.PUB)setTimeout(()=>{(window.requestIdleCallback||(f=>f()))(()=>loadLogs().catch(()=>{}))},1500);
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if(0)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 <script>
 /* PC: 스크롤바를 내용 위에 얹고, 움직일 때만 보이게 */
@@ -1877,5 +1878,6 @@ if(window.ResizeObserver){const ro=new ResizeObserver(()=>{clearTimeout(window._
 document.addEventListener('transitionend',()=>{clearTimeout(window._ovR);window._ovR=setTimeout(all,30)},true);
 setTimeout(all,500)})();
 </script>
+<script src="mock.js?v=1"></script>
 </body>
 </html>
