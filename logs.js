@@ -1036,7 +1036,7 @@ function sugHtml(m){if(!V||V.kind==='s')return '';if(V.text==null)return srSugRo
   const hit=[],seen=new Set(),spf=speakerFn(m);
   speakers(parse(V.text)).forEach(w=>{const c=spf(w);if(c){seen.add(c.id);if(!have.has(c.id)&&!hit.includes(c))hit.push(c)}});
   const inLog=new Set([...seen,...[...have].filter(x=>{const it=byId(x);return it&&it.kind==='char'})]);
-  const prs=store.items.filter(p=>p.kind==='pair'&&!have.has(p.id)&&p.members.filter(x=>x.ref).length>=2&&p.members.every(x=>!x.ref||inLog.has(x.ref)));
+  const prs=store.items.filter(p=>p.kind==='pair'&&!m.refs.includes(p.id)&&p.members.filter(x=>x.ref).length>=2&&p.members.every(x=>!x.ref||inLog.has(x.ref)));
   const ch=hit.filter(c=>!c.npc),np=hit.filter(c=>c.npc);
   const btn=(it,t)=>`<button class="ladd" data-la="sug" data-v="${esc(it.id)}">+ ${esc(t)}</button>`;
   const bs=[...ch.map(c=>btn(c,c.name)),...np.map(c=>btn(c,c.name)),...prs.map(p=>btn(p,titleOf(p)||'페어'))];
