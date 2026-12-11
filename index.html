@@ -194,7 +194,7 @@ body.selon .drow::after{left:auto!important;right:4px;top:50%!important;transfor
 .dtool{margin-top:auto}
 .pd{position:absolute;inset:0}
 html[data-mk*=s] #hideBtn{display:none}
-.dhide{display:flex;align-items:center;justify-content:space-between;color:var(--ink)!important;font-size:14px}.dhl{display:flex;align-items:center;gap:10px}.sw{width:30px;height:18px;border-radius:9px;background:var(--line);position:relative;flex:none;transition:background .15s}.sw::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left .15s}.sw.on{background:var(--ink)}.sw.on::after{left:14px}
+.dhide{display:flex;align-items:center;justify-content:space-between;color:var(--ink)!important;font-size:14px}.dhl{display:flex;align-items:center;gap:10px}.dhide .sw{display:block;padding:0;margin:0;width:30px;height:18px;border-radius:9px;background:var(--line);position:relative;flex:none;transition:background .15s}.dhide .sw::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left .15s}.dhide .sw.on{background:var(--ink)}.dhide .sw.on::after{left:14px}
 .dico button{white-space:nowrap;letter-spacing:-.3px}
 
 .delul{margin:8px 0 6px;padding-left:18px;font-size:13.5px;line-height:1.7}.btn.warnb{background:#b3261e;color:#fff;border-color:#b3261e}.btn.warnb:disabled{opacity:.35}
@@ -543,7 +543,7 @@ body.selon .nrow>small{margin-right:10px}
 .cfplus{display:grid;place-items:center;font-size:18px;color:var(--mute);background:var(--bg)}
 .pal{display:grid;grid-template-columns:repeat(auto-fill,34px);gap:10px;margin-top:8px}
 .sw{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);padding:0;position:relative}
-.sw.on::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--ink)}
+.dhide .sw.on::after{content:"";position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--ink)}
 .hex{display:flex;align-items:center;gap:6px;margin-top:12px;font-size:14px;color:var(--mute)}
 .hex input{width:7em;border:0;border-bottom:1px solid var(--line);background:none;padding:4px 0;text-transform:uppercase;outline:none;color:var(--ink)}
 .ck{display:flex;align-items:center;gap:10px;padding:10px 2px;border-bottom:1px solid var(--line);font-size:15px}
@@ -871,7 +871,7 @@ function renderDrawer(){const bk=st.kind==='npc'?'pair':st.kind,
   <div class="dlab dlf">폴더<span><button data-a="newfolder" aria-label="폴더 추가">+</button><button data-a="folders" aria-label="폴더 관리">⋯</button></span></div>
   <button class="dit ${!st.folder&&!st.fav?'on':''}" data-a="folder" data-v="">전체<em>${all||''}</em></button>
   ${store.folders.map(f=>`<button class="dit ${st.folder===f.id&&!st.fav?'on':''}" data-a="folder" data-v="${esc(f.id)}">${esc(f.name)}<em>${fc(f)||''}</em></button>`).join('')}
-  <div class="dtool">${MK.includes('s1')?`<button class="dit dhide" data-a="hideimg" aria-pressed="${!!st.hideimg}"><span class="dhl"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 15l5-5 4 4 3-3 5 5"/></svg>사진 가리기</span><i class="sw ${st.hideimg?'on':''}"></i></button>`:''}<div class="dsep"></div><div class="dico">${[['miniex','발췌기',DI.ex],['tpls','템플릿',DI.tpl],['backup','백업',DI.sh],...(MK.includes('s2')?[['hideimg',st.hideimg?'사진 보기':'사진 가리기','<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 15l5-5 4 4 3-3 5 5"/></svg>']]:[]),['help','사용법',DI.help],['fb','의견',DI.fb]].map(([a,l,ic])=>`<button data-a="${a}">${ic}${l}</button>`).join('')}</div></div>
+  <div class="dtool">${MK.includes('s1')?`<button class="dit dhide" data-a="hideimg" aria-pressed="${!!st.hideimg}"><span class="dhl"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 15l5-5 4 4 3-3 5 5"/></svg>사진 가리기</span><span class="sw ${st.hideimg?'on':''}"></span></button>`:''}<div class="dsep"></div><div class="dico">${[['miniex','발췌기',DI.ex],['tpls','템플릿',DI.tpl],['backup','백업',DI.sh],...(MK.includes('s2')?[['hideimg',st.hideimg?'사진 보기':'사진 가리기','<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 15l5-5 4 4 3-3 5 5"/></svg>']]:[]),['help','사용법',DI.help],['fb','의견',DI.fb]].map(([a,l,ic])=>`<button data-a="${a}">${ic}${l}</button>`).join('')}</div></div>
   ${(()=>{const p=store.pub||{},sy=({ok:'동기화됨',busy:'동기화 중',err:'동기화 오류',off:''})[SY.state]||'';
     return CUR?`<button class="dcard" data-a="mylib"><i>${esc((p.name||p.h||CUR.email||'?').slice(0,1))}</i><span><b>${esc(p.name||(p.h?'@'+p.h:'내 서재 만들기'))}</b><small><span class="adot ${SY.state}"></span>${esc([p.h?'@'+p.h:CUR.email,sy].filter(Boolean).join(' · '))}</small></span><em>›</em></button>`
     :`<button class="dcard" data-a="acct"><i>${DI.user}</i><span><b>구글로 로그인</b><small>동기화하고 내 서재를 만들어요</small></span><em>›</em></button>`})()}`}
