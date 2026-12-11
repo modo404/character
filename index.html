@@ -16,7 +16,7 @@ if(window.PUBQ){window.PUB=1;const g=Storage.prototype.getItem,s=Storage.prototy
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@sun-typeface/suit@2/fonts/static/woff2/SUIT.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/static/woff2/SUIT.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
-<script>try{if(localStorage.getItem('monolog.wide')==='1')document.documentElement.classList.add('wide')}catch(e){}</script>
+<script>document.documentElement.dataset.mk=new URLSearchParams(location.search).get('mk')||'';</script><script>try{if(localStorage.getItem('monolog.wide')==='1')document.documentElement.classList.add('wide')}catch(e){}</script>
 <style>
 .vfrom{display:block;border:0;background:none;padding:6px 0 0;margin:0;font:inherit;font-size:12px;color:var(--mute);text-align:left;cursor:pointer}p.vfrom{cursor:default}
 .qpick{display:flex;flex-direction:column;gap:3px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 2px;font:inherit;color:var(--ink);text-align:left;white-space:pre-line}.qpick span{font-size:14px;line-height:1.5}.qpick small{font-size:11.5px;color:var(--mute)}
@@ -565,7 +565,14 @@ html.ovs *::-webkit-scrollbar,html.ovs::-webkit-scrollbar{width:0!important;back
 .page .tl{font-size:13.5px}.page .mu .mr{font-size:13.5px}
 .ed .ptab dd input{font-size:14px}.ed .ptab dt input{font-size:10.5px}.ed .bub textarea{font-size:13.5px}
 .page .blk.sp{height:24px}
-*{-webkit-tap-highlight-color:transparent}#grid [data-open],#grid [data-log],#grid [data-sr],#rost button,.spine,.shl{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.nfs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px}.nfs::-webkit-scrollbar{display:none}.nfs button{flex:none;border:1px solid var(--line);background:none;border-radius:14px;padding:5px 11px;font-family:inherit;font-size:13px;color:var(--ink)}.nfs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.nfs .nfa{color:var(--mute);border-style:dashed}</style>
+*{-webkit-tap-highlight-color:transparent}#grid [data-open],#grid [data-log],#grid [data-sr],#rost button,.spine,.shl{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.nfs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px}.nfs::-webkit-scrollbar{display:none}.nfs button{flex:none;border:1px solid var(--line);background:none;border-radius:14px;padding:5px 11px;font-family:inherit;font-size:13px;color:var(--ink)}.nfs button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.nfs .nfa{color:var(--mute);border-style:dashed}
+html[data-mk~=l1] body .lgrid .lrow{border-bottom:1px solid var(--line)!important}
+html[data-mk~=l2] body .grid.lgrid:has(>.lrow){column-rule:1px solid var(--line)}
+html[data-mk~=c1] body .bkc{width:70px}
+html[data-mk~=c1] body .bkr{align-items:stretch}
+html[data-mk~=c1] body .bkx{justify-content:space-between;padding:2px 0}
+html[data-mk~=c1] body .bkk{margin-bottom:0}
+</style>
 </head>
 <body>
 <aside class="drawer" id="drawer"><button class="bk" data-a="closeDrawer" aria-label="닫기"></button><div class="dpan" id="dpan"></div></aside>
