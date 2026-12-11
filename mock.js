@@ -27,7 +27,7 @@ function deco(){const sh=$('#sheet');if(!sh)return;
   const d=sh.querySelector('.btns [data-c=del]');if(d&&sh.querySelector('.npe')){const n=document.createElement('button');n.className='mkdel';n.dataset.c='del';n.textContent='이 상대 지우기';sh.querySelector('.npe').appendChild(n);d.remove()}
   // 9: 새로 만들기에 상대 + 지금 탭
   const g=sh.querySelector('.bgrid');if(g&&/새로 만들기/.test((sh.querySelector('h2')||{}).textContent||'')&&!g.querySelector('[data-mk=npc]')){
-    const b=document.createElement('button');b.dataset.mk='npc';b.innerHTML='<b>상대</b><small>로그에 나오는 드림캐</small>';const p=g.querySelector('[data-k=pair]');p.after(b);
+    const b=document.createElement('button');b.dataset.mk='npc';b.innerHTML='<b>상대</b><small>로그에 나오는 드림캐</small>';b.onclick=e=>{e.stopPropagation();closeSheet();setTimeout(()=>prompt2('새 상대 이름','',nm=>{const it=mkNpc(nm);render();npcSheet(it.id,true)}),50)};const p=g.querySelector('[data-k=pair]');p.after(b);
     const k=st.kind==='npc'?'npc':st.kind;const on=k==='npc'?b:g.querySelector(`[data-k="${k}"]`);if(on)on.classList.add('mkon')}
   // 9: 로그 연결 창에서 상대는 '상대'
   sh.querySelectorAll('.lpk .ck').forEach(l=>{const r=l.querySelector('[data-ref]'),it=r&&byId(r.dataset.ref),s=l.querySelector('small');if(it&&isNpc(it)&&s&&s.textContent!=='상대')s.textContent='상대'});
