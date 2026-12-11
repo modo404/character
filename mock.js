@@ -18,7 +18,7 @@ const css=document.createElement('style');css.textContent=`
 const oSheet=window.npcSheet;window.npcSheet=function(id,edit){if(edit){const i=byId(id);oSheet(id,false);if(i)toast(`‘${i.name}’ 상대를 만들었어요`);return}return oSheet(id,edit)};
 
 // 12: 오른쪽 패널이 열려 있으면 알림을 패널 아래 가운데에
-const oToast=window.toast;window.toast=function(t){oToast(t);const e=$('#toast'),p=$('#pg.open')||$('#lg.open');if(p&&matchMedia('(min-width:1100px)').matches){const r=p.getBoundingClientRect();e.style.left=(r.left+r.width/2)+'px';e.style.bottom='28px'}else{e.style.left='';e.style.bottom=''}};
+const oToast=window.toast;window.toast=function(t){oToast(t);if(location.hash.includes('hold')){clearTimeout(oToast.t);clearTimeout(toast.t);setTimeout(()=>$('#toast').classList.add('on'),0)}const e=$('#toast'),p=$('#pg.open')||$('#lg.open');if(p&&matchMedia('(min-width:1100px)').matches){const r=p.getBoundingClientRect();e.style.left=(r.left+r.width/2)+'px';e.style.bottom='96px'}else{e.style.left='';e.style.bottom=''}};
 
 function deco(){const sh=$('#sheet');if(!sh)return;
   // 8: 미니 카드 ×
