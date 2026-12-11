@@ -366,7 +366,7 @@ button.srcov{cursor:pointer}.srcp{position:absolute;inset:auto 0 6px;text-align:
 .lpill{position:fixed;left:50%;bottom:calc(16px + var(--sb));transform:translateX(-50%);z-index:12;width:min(440px,calc(100% - 24px));box-sizing:border-box;display:flex;align-items:center;padding:4px 6px;border-radius:999px;background:#111;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.2)}
 .lpill[hidden],.lpill[hidden]~.lfab,#lg.exm .lfab{display:none}
 .lpill button{flex:1;height:42px;border:0;background:none;color:#fff;display:flex;align-items:center;justify-content:center;gap:3px;font-size:13px;padding:0;white-space:nowrap}
-.lpill button.ch{flex:1.4}.lpill button.dis{color:#5f5f5f}.lpill i{width:1px;height:22px;background:#333;flex:none}
+.lpill button.ch{flex:1.4}.lpill button.dis{color:#5f5f5f}.lpill i{width:1px;height:22px;background:#333;flex:none}.lepill .lsw{flex:1.7;display:flex;gap:2px;background:#262626;border-radius:999px;padding:3px;margin-right:4px}.lepill .lsw button{height:36px;border-radius:999px;color:#aaa;font-size:13px}.lepill .lsw button.on{background:#fff;color:#111;font-weight:600}.lepill>button{gap:5px}
 .lfab{position:fixed;right:14px;bottom:calc(80px + var(--sb));z-index:12;width:52px;height:52px;border-radius:50%;border:0;background:#111;color:#fff;display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.22)}
 #lg .lgin:has(+.lpill) .lgbody{padding-bottom:110px}
 .tdim{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.38)}
@@ -1038,10 +1038,10 @@ async function drawEdit(){const m=byLog(V.id),box=$('#lg'),id=V.id;
     <div class="lgm" id="lrefs" style="margin-top:12px">${refsHtml(m)}</div><div id="lsugw" class="lsugw">${sugHtml(m)}</div><div id="lgsr">${srEdLine(m)}</div><div id="lg19">${r19Line(m)}</div>
   </header>
   <div class="lgbody">
-    <div class="lgtool"><span class="seg lev"><button class="on" data-la="ev" data-v="raw">원문</button><button data-la="ev" data-v="view">보기</button></span><span id="lcnt">본문을 불러오는 중…</span><span class="sp"></span><button class="ladd">+ 사진</button><button class="ladd" data-la="paste">붙여넣기</button><button class="ladd" data-la="clearraw">비우기</button></div>
+    <div class="lgtool"><span id="lcnt">본문을 불러오는 중…</span><span class="sp"></span><button class="ladd" data-la="clearraw">비우기</button></div>
     <textarea class="lgraw" id="lraw" data-lf="body" placeholder="채팅 로그를 그대로 붙여 넣어 주세요.&#10;*나레이션*, 이름 | &quot;대사&quot;, &lt;sub&gt;번역&lt;/sub&gt;은 알아서 나눠 보여 줘요." disabled></textarea><div id="lprev" hidden></div>
     <div class="lgtail"><input class="lgtags" data-lf="tags" value="${esc(m.tags.map(t=>'#'+t).join(' '))}" placeholder="#태그  띄어 써서 여러 개" autocomplete="off"></div>
-  </div></div>`;
+  </div></div><nav class="lpill lepill"><span class="lev lsw"><button class="on" data-la="ev" data-v="raw">원문</button><button data-la="ev" data-v="view">보기</button></span><i></i><button>${LSV('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',19)}사진</button><i></i><button data-la="paste">${LSV('<rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/>',19)}붙여넣기</button></nav>`;
   box.querySelectorAll('header textarea').forEach(growT);
   if(!m.title)setTimeout(()=>{const t=box.querySelector('textarea.lgt');t&&t.focus()},60);
   const t=V.text!=null?V.text:await getBody(m);if(!V||V.id!==id||!V.edit)return;
