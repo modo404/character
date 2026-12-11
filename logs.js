@@ -914,7 +914,7 @@ function srNav(m){const x=V.sid&&bySr(V.sid);if(!x)return '';const ls=srLogs(x),
 function picSrc(m,n){const v=m&&m.pics&&m.pics[n];if(!v)return {miss:true};if(v.startsWith('data:'))return {src:v};const d=PICS.get(v);if(d)return {src:d};if(d==='')return {miss:true};return {h:v}}
 function picHtml(m,b,k){const r=picSrc(m,b.n);
   if(r.h)picGet(r.h).then(d=>document.querySelectorAll(`[data-ph="${r.h}"] .lfi`).forEach(x=>{x.innerHTML=d?`<img src="${d}" alt="">`:'<span class="lfph">사진을 불러오지 못했어요</span>';x.closest('figure').removeAttribute('data-ph')}));
-  return `<figure class="lfig${b.sm?' sm':''}" data-k="${k}" data-lpic="${b.n}"${r.h?` data-ph="${r.h}"`:''}><div class="lfi">${r.src?`<img src="${r.src}" alt="">`:`<span class="lfph">${r.miss?`사진 ${b.n}이 없어요`:'사진 불러오는 중…'}</span>`}</div>${b.cap?`<figcaption>${inl(b.cap)}</figcaption>`:''}</figure>`}
+  return `<figure class="lfig${b.sm?' sm':''}" data-k="${k}" data-lpic="${b.n}"${r.h?` data-ph="${r.h}"`:''}><div class="lfi">${r.src?`<img src="${r.src}" alt="">`:`<span class="lfph">${r.miss?`사진을 찾지 못했어요`:'사진 불러오는 중…'}</span>`}</div>${b.cap?`<figcaption>${inl(b.cap)}</figcaption>`:''}</figure>`}
 function bodyHtml(m){
   if(V.tab==='quote')return m.quotes.slice().sort((a,b)=>a.k-b.k).map(q=>`<button class="qcard" data-la="lq" data-v="${q.k}"><p>${esc(q.t)}</p>${q.k<0?'<small>본문을 고치면서 자리를 잃은 밑줄이에요</small>':''}</button>`).join('');
   if(!V.B)return `<div class="none">${V.missing?'이 기기에 본문이 없어요. 로그인하고 인터넷에 연결되면 불러와요.':'본문을 불러오는 중…'}</div>`;
@@ -1091,7 +1091,7 @@ function picAdd(){if(!V||!V.edit||V.text==null){toast('본문을 불러온 뒤�
   const at=V.ev!=='view'&&ta&&V.typed?ta.selectionStart:-1;
   if(!picIn){picIn=document.createElement('input');picIn.type='file';picIn.accept='image/*';picIn.multiple=true;picIn.hidden=true;document.body.appendChild(picIn)}
   picIn.value='';picIn.onchange=async()=>{const fs=[...picIn.files];if(!fs.length||!V||!V.edit)return;const m=byLog(V.id);if(!m)return;flushBody();toast('사진 넣는 중…');
-    const lines=[];m.pics=m.pics||{};for(const f of fs){try{const r=await galShrink(f),h=hsh(r.img);await picPut(h,r.img);const n=Math.max(0,...Object.keys(m.pics).map(Number))+1;m.pics[n]=h;lines.push('[사진 '+n+']')}catch(e){console.warn(e)}}
+    const lines=[];m.pics=m.pics||{};for(const f of fs){try{const r=await galShrink(f),h=hsh(r.img);await picPut(h,r.img);const n=Math.max(0,...Object.keys(m.pics).map(Number),...[...(V.text||'').matchAll(/\[사진\s*(\d{1,4})/g)].map(x=>+x[1]))+1;m.pics[n]=h;lines.push('[사진 '+n+']')}catch(e){console.warn(e)}}
     if(!lines.length){toast('사진을 읽지 못했어요');return}
     let t=V.text||'',ins=lines.join('\n\n');
     if(at<0||at>t.length){t=t.replace(/\s+$/,'');t=t?t+'\n\n'+ins+'\n':ins+'\n'}
