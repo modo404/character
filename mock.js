@@ -9,7 +9,7 @@ const css=document.createElement('style');css.textContent=`
 .cmk{background:rgba(255,255,255,.92);color:#141414;border-radius:99px;width:28px;height:28px;right:7px;top:7px;filter:none;box-shadow:0 1px 4px rgba(0,0,0,.18)}
 @media(min-width:1100px){#grid .cur{background:none;box-shadow:none}body:not(.mkdim) #grid .card.cur .cov{box-shadow:0 0 0 3px var(--bg),0 0 0 4.5px #9a9a9a}body.mkdim #grid:has(.card.cur) .card:not(.cur):not(.addt){opacity:.45}body.mkdim #grid .card:not(.cur){transition:opacity .15s}}
 .mkpf{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}.mkpf .av{width:64px;height:64px;border:3px solid var(--bg);box-shadow:0 1px 4px rgba(0,0,0,.12)}.mkpf .av+.av{margin-left:-14px}
-.mkx{position:absolute;right:14px;top:14px;width:32px;height:32px;border-radius:99px;border:0;background:var(--soft);color:var(--ink);font-size:18px;line-height:1;display:grid;place-items:center;z-index:3}
+#sheet:has(>.mkx){position:relative}.mkx{position:absolute;right:14px;top:14px;width:32px;height:32px;border-radius:99px;border:0;background:var(--soft);color:var(--ink);font-size:18px;line-height:1;display:grid;place-items:center;z-index:3}
 .mkdel{display:block;margin:22px 0 4px;border:0;background:none;padding:0;color:#c0392b;font-size:13px;text-decoration:underline;text-underline-offset:3px}
 #sheet .bgrid button.mkon{outline:2px solid var(--ink);outline-offset:-2px}#sheet .bgrid button.mkon small:after{content:' · 지금 탭';color:var(--ink);font-weight:600}
 `;document.head.appendChild(css);
