@@ -455,7 +455,7 @@ button.srcov{cursor:pointer}.srcp{position:absolute;inset:auto 0 6px;text-align:
 #lg{position:fixed;inset:0;z-index:9;background:var(--bg);overflow:auto;display:none;overscroll-behavior:contain}
 #lg.open{display:block}
 #lg,#sheet{scrollbar-gutter:stable both-edges}
-.lgbody .ln p{text-align:justify;text-justify:inter-character}
+.lgbody .ln p{text-align:left}
 .lgin{max-width:720px;margin:0 auto;padding-top:52px;padding-bottom:150px;min-height:100%;--nar:light-dark(#5e5e5e,#a6a6a6)}
 .lgbar{position:fixed;top:0;left:0;right:0;z-index:3;display:flex;align-items:center;gap:6px;padding:6px max(2px,calc((100vw - 720px) / 2));min-height:52px;box-sizing:border-box;background:color-mix(in srgb,var(--bg) 92%,transparent);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .lgbar .sp{flex:1}
