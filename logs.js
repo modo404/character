@@ -251,19 +251,28 @@ const nz=s=>str(s).replace(/\s+/g,'').toLowerCase();
 function related(id){const it=byId(id);const s=new Set([id]);if(it&&it.kind==='char')store.items.forEach(p=>{if(p.kind==='pair'&&p.members.some(m=>m.ref===id))s.add(p.id)});return s}
 const linked=(m,id)=>{const s=related(id);return m.refs.some(r=>s.has(r))};
 function countFor(id){return L.filter(m=>linked(m,id)).length}
+const MKK=KEY+'.mk.spk';let MK={g:{},l:{},k:{}};try{Object.assign(MK,JSON.parse(localStorage.getItem(MKK)||'{}'))}catch(e){}
+const mkSave=()=>{try{localStorage.setItem(MKK,JSON.stringify(MK))}catch(e){}};
 function speakerFn(m){const mine=[];m.refs.forEach(r=>{const it=byId(r);if(!it)return;if(it.kind==='char')mine.push(it);else it.members.forEach(x=>{const c=x.ref&&byId(x.ref);if(c)mine.push(c)})});
   const all=store.items.filter(i=>i.kind==='char'),cache=new Map();
   return who=>{const w=nz(who);if(!w)return null;if(cache.has(w))return cache.get(w);
-    let c=mine.find(x=>nz(x.name)===w)||all.find(x=>nz(x.name)===w)||(w.length>1&&mine.find(x=>{const n=nz(x.name);return n.length>1&&(n.includes(w)||w.includes(n))}))||null;
+    const fx=id=>id&&byId(id);let c=fx(((MK.l[m.id])||{})[w])||fx(MK.g[w])||mine.find(x=>nz(x.name)===w)||all.find(x=>nz(x.name)===w)||(w.length>1&&mine.find(x=>{const n=nz(x.name);return n.length>1&&(n.includes(w)||w.includes(n))}))||null;
+    if(!c&&w.length>1){const h=all.filter(x=>nameKeys(x.name).has(w));if(h.length===1)c=h[0]}
     cache.set(w,c);return c}}
 const people=its=>[...new Map(its.flatMap(i=>i.kind==='pair'&&!face(i)?i.members.map(m=>m.ref&&byId(m.ref)).filter(Boolean):[i]).map(i=>[i.id,i])).values()];
 function av(i,s){const f=face(i);return `<i class="lav" style="width:${s}px;height:${s}px;${f?'':paint(cardCol(i))}">${f?`<img src="${esc(f)}" alt="" loading="lazy"${window.fpAttr?fpAttr(i):''}>`:''}</i>`}
 
 /* ---------- 화면 준비 ---------- */
 let ready=false,V=null,VS=[],bT=0;
+const WIDEI='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
 const CSS=`
 .srq{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:4px 2px 12px;font-size:13px;color:var(--mute)}.srq .lnk{font-size:13px;color:var(--ink);font-weight:600}
 .lgrid{display:block!important;padding:0 16px 120px}
+.wrow{display:flex;align-items:center;gap:10px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:8px 2px;font:inherit;color:var(--ink);text-align:left}.wrow span{display:flex;flex-direction:column}.wrow b{font-weight:500;font-size:14.5px}.wrow small{font-size:11.5px;color:var(--mute)}.wls{max-height:46vh;overflow:auto}
+button.lav.lq\?{width:26px;height:26px;border:1.5px dashed var(--mute);background:none;color:var(--mute);font:600 13px/1 inherit;display:inline-flex;align-items:center;justify-content:center;padding:0;flex:none;border-radius:50%}
+.who.wq{border:0;background:none;padding:0;font:inherit;color:inherit;text-decoration:underline dotted;text-underline-offset:3px;cursor:pointer}
+.mk7a .lrow{padding:12px 0}.mk7b .lrow{padding:16px 0}
+.mk8a .bkp,.mk8b .bkp{width:160px}.mk8b .bkrd{display:none}.mk8c .bkp,.mk8c .bkrd{display:none}
 .lrow{display:flex;gap:12px;align-items:flex-start;width:100%;border:0;background:none;text-align:left;padding:8px 0;border-bottom:1px solid var(--line)}
 .lavs{display:flex;flex:none;min-width:34px;padding-top:2px}
 .lav{display:grid;place-items:center;flex:none;position:relative;border-radius:50%;overflow:hidden;font-style:normal;font-size:11px;font-weight:600;line-height:1}
@@ -641,7 +650,7 @@ const IC_LS='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke=
 function srLib(xs){const X=xs.slice().sort((a,b)=>b.updated-a.updated);if(!X.length)return nosRow();
   const cov=x=>`<span class="bkc" style="${x.img?'':`background:${srCol(x)}`}">${x.img?`<img src="${esc(x.img)}" alt="">`:`<span class="bkt" style="${lightC(srCol(x))?'color:#141414':''}">${esc(x.title||'')}</span>`}</span>`;
   const pl=x=>{const it=x.refs.map(byId).filter(Boolean),pr=it.find(i=>i.kind==='pair');return pr?(pr.name||people([pr]).map(c=>c.name).join(' × ')):people(it).map(c=>c.name).join(' × ')};
-  return `<div class="bkl">${X.map(x=>{const ls=srLogs(x),li=ls.indexOf(x.last),pc=ls.length?Math.round((li+1)/ls.length*100):0;return `<button class="bkr" data-sr="${esc(x.id)}">${cov(x)}<span class="bkx">${srKind(x)?`<small class="bkk">${esc(srKind(x))}</small>`:''}<b>${srR19(x)?R19:''}${esc(x.title||'제목 없는 시리즈')}</b>${(()=>{const fd=[...new Set([...x.folders,...(window.refsFolds?refsFolds(x.refs):[])])].map(id=>(store.folders.find(f=>f.id===id)||{}).name).filter(Boolean).join(', '),t=[fd,pl(x)].filter(Boolean).join(' · ');return t?`<small>${esc(t)}</small>`:''})()}<small class="bkm">총 ${ls.length}화${li>=0?` · ${li+1}화까지 읽음`:ls.length?' · 안 읽음':''}</small>${li>=0?`<i class="bkp"><i style="width:${pc}%"></i></i>`:''}</span><span class="bkgo">${li>=0&&li<ls.length-1?`${li+2}화 ›`:li<0&&ls.length?'1화 ›':li>=0?'다 읽음':''}</span></button>`}).join('')}</div>`+nosRow()}
+  return `<div class="bkl">${X.map(x=>{const ls=srLogs(x),li=ls.indexOf(x.last),pc=ls.length?Math.round((li+1)/ls.length*100):0;return `<button class="bkr" data-sr="${esc(x.id)}">${cov(x)}<span class="bkx">${srKind(x)?`<small class="bkk">${esc(srKind(x))}</small>`:''}<b>${srR19(x)?R19:''}${esc(x.title||'제목 없는 시리즈')}</b>${(()=>{const fd=[...new Set([...x.folders,...(window.refsFolds?refsFolds(x.refs):[])])].map(id=>(store.folders.find(f=>f.id===id)||{}).name).filter(Boolean).join(', '),t=[fd,pl(x)].filter(Boolean).join(' · ');return t?`<small>${esc(t)}</small>`:''})()}<small class="bkm">총 ${ls.length}화<span class="bkrd">${li>=0?` · ${li+1}화까지 읽음`:ls.length?' · 안 읽음':''}</span></small>${li>=0?`<i class="bkp"><i style="width:${pc}%"></i></i>`:''}</span><span class="bkgo">${li>=0&&li<ls.length-1?`${li+2}화 ›`:li<0&&ls.length?'1화 ›':li>=0?'다 읽음':''}</span></button>`}).join('')}</div>`+nosRow()}
 function nosRow(){const n=L.filter(m=>!inSeries(m.id)).length;return n?`<button class="nosr" data-la="nos"><span>시리즈에 넣지 않은 로그</span><small>${n}편 보기 ›</small></button>`:''}
 function filterSheet(){const used=[...new Set(L.flatMap(m=>m.refs))].map(byId).filter(Boolean);
   const cnt=i=>L.filter(m=>m.refs.includes(i.id)||(i.kind!=='pair'&&m.refs.some(r=>{const p=byId(r);return p&&p.kind==='pair'&&p.members.some(mm=>mm.ref===i.id)}))).length;
@@ -889,7 +898,8 @@ function bodyHtml(m){
     if(b.t==='hr'){prev='';return '<hr class="lhr">'}
     if(b.t==='h'){prev='';return `<div class="ln lh" data-k="${k}"><div class="lhtml">${b.html}</div></div>`}prev=g;
     const tr=b.tr?`<p class="tr">${inl(trx(qx(b.tr)))}</p>`:'';
-    if(b.t==='d'){const nm=V.sample?b.who:dispName(m,b.who),c=sp(b.who)||(nm!==b.who?sp(nm):null),wc=c&&cardCol(c),rt=bubs&&b.who===rightW?' rt':'';return `<div class="ln d${q}${rt}" data-k="${k}"${wc?` style="--wc:${wc}"`:''}>${c?(!V.edit&&!V.sample&&window.hasPics&&hasPics(c.id)?av(c,26).replace('<i class="lav"',`<i class="lav lpic" data-pic="${esc(c.id)}" role="button" aria-label="${esc(nm)} 사진 보기"`):av(c,26)):`<i class="lav" style="width:26px;height:26px;${paint('')}"></i>`}<div class="dw">${V.edit&&V.ev==='view'?`<button class="who ren" data-la="ren" data-v="${esc(b.who)}">${esc(nm)}</button>`:`<span class="who">${esc(nm)}</span>`}<div class="dt"><p>${inl(qx(b.txt))}</p>${tr}</div></div></div>`}
+    const lk=!V.sample&&b.t==='p'&&((MK.k[m.id]||{})[k]);if(lk&&byId(lk))b={t:'d',who:byId(lk).name,txt:b.txt,tr:b.tr,_k:1};
+    if(b.t==='d'){const nm=V.sample?b.who:dispName(m,b.who),c=sp(b.who)||(nm!==b.who?sp(nm):null),wc=c&&cardCol(c),rt=bubs&&b.who===rightW?' rt':'';return `<div class="ln d${q}${rt}" data-k="${k}"${wc?` style="--wc:${wc}"`:''}>${c?(!V.edit&&!V.sample&&window.hasPics&&hasPics(c.id)?av(c,26).replace('<i class="lav"',`<i class="lav lpic" data-pic="${esc(c.id)}" role="button" aria-label="${esc(nm)} 사진 보기"`):av(c,26)):(!V.edit&&!V.sample?`<button class="lav lq?" data-la="who" data-v="${esc(b.who)}" aria-label="누구인지 고르기">?</button>`:`<i class="lav" style="width:26px;height:26px;${paint('')}"></i>`)}<div class="dw">${V.edit&&V.ev==='view'?`<button class="who ren" data-la="ren" data-v="${esc(b.who)}">${esc(nm)}</button>`:!c&&!V.sample?`<button class="who wq" data-la="who" data-v="${esc(b.who)}">${esc(nm)}</button>`:`<span class="who">${esc(nm)}</span>`}<div class="dt"><p>${inl(qx(b.txt))}</p>${tr}</div></div></div>`}
     return `<div class="ln${b.t==='n'?' n':''}${q}" data-k="${k}"><p>${inl(qx(dq(b.txt))).replace(/\u0002/g,'<span class="qt">').replace(/\u0003/g,'</span>')}</p>${tr}</div>`}).join('')}
 function runMark(set,cls){const els=[...document.querySelectorAll('#lg .ln')];
   els.forEach(el=>{el.classList.toggle(cls,set.has(+el.dataset.k));el.style.removeProperty('--xt');el.style.removeProperty('--xb');el.classList.remove('xs-t','xs-b')});
@@ -908,7 +918,7 @@ function markSel(){if(!V)return;
   runMark(V.ns?new Set():V.ss,'sel');
   const qs=new Set(m.quotes.flatMap(q=>q.k<0||q.s!=null?[]:Array.from({length:q.n||1},(_,i)=>q.k+i))),on=[...V.ss].every(k=>qs.has(k));
   const onP=V.ns&&nsHit(m);const tg=qTarget(m),cur=tg.length?{y:tg[0].y||'',c:tg[0].c||''}:ulq();
-  bar.innerHTML=`<button data-la="qtog" class="on"><span class="qdot" style="background:${qSw(cur.c)}"></span>${(V.ns?onP:on)?'밑줄 지우기':'밑줄'}</button><button data-la="qcopy">복사</button><button data-la="qex">발췌</button><button data-la="qclose" aria-label="닫기">×</button>`;
+  bar.innerHTML=`<button data-la="qtog" class="on"><span class="qdot" style="background:${qSw(cur.c)}"></span>${(V.ns?onP:on)?'밑줄 지우기':'밑줄'}</button><button data-la="qcopy">복사</button>${!V.ns&&V.ss.size===1&&V.B[[...V.ss][0]].t==='p'?'<button data-la="lspk">말한 사람</button>':''}<button data-la="qex">발췌</button><button data-la="qclose" aria-label="닫기">×</button>`;
   bar.hidden=false;if(tabs)tabs.hidden=true;ulPop(m,cur,tg.length)}
 function nsHit(m){const n=V.ns;if(!n)return null;const a=n.ks[0],z=n.ks[n.ks.length-1];return m.quotes.find(q=>q.k>=0&&q.s!=null&&q.k<=a&&q.k+(q.n||1)-1>=z&&(q.k<a||q.s<=n.s)&&(q.k+(q.n||1)-1>z||q.e>=n.e))||null}
 function rangeTap(set,k,anc){const ks=[...set].sort((a,b)=>a-b);if(!ks.length)return new Set([k]);let lo=ks[0],hi=ks[ks.length-1];
@@ -1009,7 +1019,7 @@ const touchCur=o=>V.kind==='s'?touchSr(o):touch(o);
 function drawRefs(){const m=curObj(),r=$('#lrefs'),s=$('#lsugw');if(r)r.innerHTML=refsHtml(m);if(s)s.innerHTML=sugHtml(m)}
 function growT(t){if(!t)return;const box=$('#lg'),y=box.scrollTop;t.style.height='auto';t.style.height=t.scrollHeight+'px';box.scrollTop=y}
 async function drawEdit(){const m=byLog(V.id),box=$('#lg'),id=V.id;
-  box.innerHTML=`<div class="lgin lged"><div class="lgbar"><button class="ib" data-la="done" aria-label="편집 끝내기">${IC.back}</button><span class="sp"></span><span class="lsv" id="lsv">자동 저장 켜짐</span><button class="lgbtn" data-la="look">모양</button><button class="lgbtn pri" data-la="done">완료</button></div>
+  box.innerHTML=`<div class="lgin lged"><div class="lgbar"><button class="ib" data-la="done" aria-label="편집 끝내기">${IC.back}</button><span class="sp"></span><span class="lsv" id="lsv">자동 저장 켜짐</span><button class="ib wbtn" onclick="document.documentElement.classList.toggle('wide')" aria-label="넓게 보기">${WIDEI}</button><button class="lgbtn" data-la="look">모양</button><button class="lgbtn pri" data-la="done">완료</button></div>
   <header class="lghd">
     <textarea class="lgt" data-lf="title" rows="1" maxlength="200" placeholder="제목">${esc(m.title)}</textarea>
     <textarea class="lgsub" data-lf="memo" rows="1" placeholder="부제목 (선택)">${esc(m.memo)}</textarea>
@@ -1041,6 +1051,22 @@ function drawPrev(){const m=byLog(V.id),box=$('#lprev');if(!box)return;useLook(m
 function setEv(v){if(!V||!V.edit)return;flushBody();V.ev=v;const ta=$('#lraw'),pv=$('#lprev');if(!ta||!pv)return;ta.style.display=v==='view'?'none':'';pv.hidden=v!=='view';document.querySelectorAll('#lg .lgtool [data-la=paste],#lg .lgtool [data-la=clearraw]').forEach(x=>x.style.display=v==='view'?'none':'');
   document.querySelectorAll('#lg .lev button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));const c=$('#lcnt');
   if(v==='view'){drawPrev();if(c)c.textContent='이름을 눌러 표기 바꾸기'}else{cnt();growT(ta)}}
+function whoSheet(m,w,k){const its=store.items.filter(i=>i.kind==='char');let scope='all';
+  const mine=new Set();m.refs.forEach(r=>{const it=byId(r);if(!it)return;if(it.kind==='char')mine.add(it.id);else it.members.forEach(x=>x.ref&&mine.add(x.ref))});
+  const near=w?its.filter(c=>{const ks=nameKeys(c.name),q=nz(w);return [...ks].some(x=>x.length>1&&(x.includes(q)||q.includes(x)))}):[];
+  const lin=its.filter(c=>mine.has(c.id)&&!near.includes(c)),rest=its.filter(c=>!mine.has(c.id)&&!near.includes(c));
+  const row=c=>`<button class="wrow" data-wc="${esc(c.id)}">${av(c,30)}<span><b>${esc(c.name)}</b>${c.npc?'<small>NPC</small>':''}</span></button>`;
+  const grp=(t,a)=>a.length?`<div class="lkh">${t}</div>${a.map(row).join('')}`:'';
+  const txt=k!=null?plain(V.B[k]).slice(0,60):'';
+  sheet(`<h2>${w?`‘${esc(w)}’는 누구인가요?`:'누가 말했나요?'}</h2>${txt?`<p class="hint" style="margin-top:0">${esc(txt)}${plain(V.B[k]).length>60?'…':''}</p>`:''}
+    ${w?`<div class="seg" style="margin:4px 0 6px;width:max-content"><button class="${scope==='log'?'':'on'}" data-ws="all">모든 로그</button><button data-ws="log">이 로그만</button></div>`:''}
+    <div class="wls">${grp('이름이 비슷해요',near)}${grp('이 로그에 연결된 캐릭터',lin)}${grp('다른 캐릭터',rest)}</div>
+    <p class="hint">${w?'고르면 이 이름으로 나오는 대사가 모두 그 캐릭터 얼굴로 바뀌어요.':'이 줄 하나만 그 캐릭터의 대사로 보여요.'}</p><div class="btns"><button class="btn" data-c="no">닫기</button></div>`,
+    e=>{const r=e.target.closest('[data-ws]');if(r){scope=r.dataset.ws;document.querySelectorAll('#sheet [data-ws]').forEach(x=>x.classList.toggle('on',x===r));return}
+      if((e.target.closest('[data-c]')||{}).dataset?.c==='no'){closeSheet();return}
+      const c=e.target.closest('[data-wc]');if(!c)return;const id=c.dataset.wc;
+      if(k!=null){(MK.k[m.id]=MK.k[m.id]||{})[k]=id}else if(scope==='log'){(MK.l[m.id]=MK.l[m.id]||{})[w]=id}else MK.g[w]=id;
+      mkSave();closeSheet();V.sel=-1;const y=$('#lg').scrollTop;paintLog(m);$('#lg').scrollTop=y;toast(`${byId(id).name}와 연결했어요`)})}
 function renameSheet(w){const m=byLog(V.id);let scope=m.alias&&m.alias[w]?'log':GA.map[w]?'all':'log';
   const cur=()=>scope==='log'?(m.alias&&m.alias[w])||'':GA.map[w]||'';
   sheet(`<h2>이름 표기</h2><div style="display:flex;align-items:center;gap:10px"><span style="color:var(--mute);flex:none">${esc(w)} →</span><input class="in" id="lren" value="${esc(cur())}" placeholder="${esc(w)}" maxlength="60" autocomplete="off" style="flex:1"></div>
@@ -1202,6 +1228,8 @@ function onClick(e){
     case 'srpair':{const x=V&&V.sid&&bySr(V.sid);if(x)srPairSheet(x);break}
     case 'ev':setEv(b.dataset.v);break;
     case 'ren':renameSheet(b.dataset.v);break;
+    case 'who':whoSheet(m,b.dataset.v,null);break;
+    case 'lspk':whoSheet(m,null,[...V.ss][0]);break;
     case 'tab':V.tab=b.dataset.v;V.sel=-1;paintLog(m);$('#lg').scrollTop=0;break;
     case 'lq':{const k=+b.dataset.v;if(k<0){toast('본문에서 이 밑줄을 찾지 못했어요');break}V.tab='body';V.sel=-1;paintLog(m);scrollK(k);break}
     case 'ulqy':case 'ulqc':{const tg=qTarget(m),k=a==='ulqy'?'y':'c',v=b.dataset.v;
