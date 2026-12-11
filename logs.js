@@ -1014,8 +1014,8 @@ function nameKeys(n){const k=new Set(),f=nz(n);if(!f)return k;k.add(f);const t=S
 function srSugRow(m){if(SR.some(x=>x.logs.includes(m.id)))return '';const ms=srMatch(m).slice(0,3);return ms.length?`<div class="lsug">이 시리즈에 넣을까요${ms.map(x=>`<button class="ladd" data-la="sugsr" data-v="${esc(x.id)}">+ ${esc(x.title||'제목 없는 시리즈')}</button>`).join('')}</div>`:''}
 function sugHtml(m){if(!V||V.kind==='s')return '';if(V.text==null)return srSugRow(m);const all=store.items.filter(i=>i.kind==='char'),have=new Set();
   m.refs.forEach(r=>related(r).forEach(x=>have.add(x)));m.refs.forEach(r=>{const it=byId(r);if(it&&it.kind==='pair')it.members.forEach(x=>x.ref&&have.add(x.ref))});
-  const K=all.map(c=>[c,nameKeys(c.name)]),hit=[],seen=new Set();
-  speakers(parse(V.text)).forEach(w=>{const z=nz(w);if(!z)return;let c=(K.find(([x])=>nz(x.name)===z)||[])[0];if(!c){const m2=K.filter(([,ks])=>ks.has(z));if(m2.length===1)c=m2[0][0]}if(c){seen.add(c.id);if(!have.has(c.id)&&!hit.includes(c))hit.push(c)}});
+  const hit=[],seen=new Set(),spf=speakerFn(m);
+  speakers(parse(V.text)).forEach(w=>{const c=spf(w);if(c){seen.add(c.id);if(!have.has(c.id)&&!hit.includes(c))hit.push(c)}});
   const inLog=new Set([...seen,...[...have].filter(x=>{const it=byId(x);return it&&it.kind==='char'})]);
   const prs=store.items.filter(p=>p.kind==='pair'&&!have.has(p.id)&&p.members.filter(x=>x.ref).length>=2&&p.members.every(x=>!x.ref||inLog.has(x.ref)));
   const ch=hit.filter(c=>!c.npc),np=hit.filter(c=>c.npc);
@@ -1081,10 +1081,10 @@ function whoSheet(w){const m=byLog(V.id);if(!m)return;const key=nz(w);let scope=
       const c=(e.target.closest('[data-c]')||{}).dataset?.c;
       if(c==='no'){closeSheet();return}
       if(c==='ren'){closeSheet();setTimeout(()=>renameSheet(w),60);return}
-      if(c==='un'){if(m.spk&&m.spk[key]){delete m.spk[key];touch(m)}else{delete GA.link[key];touchGA()}closeSheet();drawPrev();toast('연결을 풀었어요');return}
+      if(c==='un'){if(m.spk&&m.spk[key]){delete m.spk[key];touch(m)}else{delete GA.link[key];touchGA()}closeSheet();drawPrev();drawRefs();toast('연결을 풀었어요');return}
       const p=e.target.closest('[data-wc]');if(!p)return;const id=p.dataset.wc,ch=byId(id);if(!ch)return;
       if(scope==='log'){m.spk=m.spk||{};m.spk[key]=id;touch(m)}else{GA.link[key]=id;touchGA();if(m.spk&&m.spk[key]){delete m.spk[key];touch(m)}}
-      closeSheet();drawPrev();toast(`${ch.name}${josa(ch.name,'과','와')} 연결했어요`)})}
+      closeSheet();drawPrev();drawRefs();toast(`${ch.name}${josa(ch.name,'과','와')} 연결했어요`)})}
 function lineSpeaker(k,name){const raw=V.text||'',B=parse(raw),b=B[k];if(!b||b.t!=='p')return false;
   let n=0;for(let i=0;i<k;i++)if(B[i].t==='p'&&B[i].txt===b.txt)n++;
   const ls=raw.split('\n');let hit=-1;for(let i=0;i<ls.length;i++){if(ls[i].trim()===b.txt){if(!n){hit=i;break}n--}}
