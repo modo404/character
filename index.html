@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<script>(function(){var m=new URLSearchParams(location.search).get('mk');if(m)document.documentElement.dataset.mk=m})()</script>
 <meta charset="utf-8">
 <script>/* 서재 보기(?u=주소)일 땐 이 기기의 내 데이터를 읽지도 쓰지도 않음 */
 window.PUBQ=(()=>{try{const q=new URLSearchParams(location.search),u=(q.get('u')||'').trim().toLowerCase();return u?{u,i:q.get('i')||''}:null}catch(e){return null}})();
@@ -191,6 +192,11 @@ body.selon .drow::after{left:auto!important;right:4px;top:50%!important;transfor
 .dlab.dlf{display:flex;align-items:center;margin:10px 10px 2px}.dlab.dlf span{margin-left:auto;display:flex;gap:2px}.dlab.dlf button{border:0;background:none;color:var(--mute);font-size:14px;width:24px;height:22px;border-radius:6px;padding:0;line-height:1}.dlab.dlf button:hover{background:var(--bg);color:var(--ink)}
 .dit.dsub{font-size:13px;color:var(--mute);padding-top:6px;padding-bottom:6px}.dit.dsub.on{color:var(--ink);font-weight:600}
 .dtool{margin-top:auto}
+.pd{position:absolute;inset:0}
+html[data-mk*=s] #hideBtn{display:none}
+.dhide{display:flex;align-items:center;justify-content:space-between;color:var(--ink)!important;font-size:14px}.dhl{display:flex;align-items:center;gap:10px}.sw{width:30px;height:18px;border-radius:9px;background:var(--line);position:relative;flex:none;transition:background .15s}.sw::after{content:'';position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.2);transition:left .15s}.sw.on{background:var(--ink)}.sw.on::after{left:14px}
+.dico button{white-space:nowrap;letter-spacing:-.3px}
+
 .delul{margin:8px 0 6px;padding-left:18px;font-size:13.5px;line-height:1.7}.btn.warnb{background:#b3261e;color:#fff;border-color:#b3261e}.btn.warnb:disabled{opacity:.35}
 .dico{display:flex;gap:2px;padding:2px 0 4px}.dico button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:5px;padding:9px 0;border-radius:10px;color:var(--ink);font-size:11px}.dico button:hover,.dico button:active{background:var(--soft)}
 .dcard{display:flex;align-items:center;gap:10px;padding:10px;border-radius:12px;background:var(--soft);margin:4px 0 0;border:0;width:100%;text-align:left;color:var(--ink)}.dcard>i{width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-style:normal;font-weight:600;font-size:13px;flex:none}.dcard>span{flex:1;min-width:0}.dcard b{display:block;font-size:13.5px}.dcard small{display:flex;align-items:center;gap:5px;font-size:11.5px;color:var(--mute);overflow:hidden;white-space:nowrap}.dcard small .adot{flex:none}.dcard>em{font-style:normal;font-size:13px;color:var(--mute)}.dtool .dit{color:var(--mute);font-size:13px}.dtool+.acct{margin-top:0}
@@ -738,7 +744,8 @@ function fpCss(s,a,fa){const [W,H]=fpBox(s,a,fa);return `width:${(W*100).toFixed
 window.fpAttr=i=>i&&i.fp&&face(i)?` class="fp" style="position:absolute;max-width:none;${fpCss(i.fp,i.fp.a,1)}"`:'';
 const cardCol=i=>i.tmode==='color'?(i.tcol||i.color):i.color;
 const cvar=c=>c?`--c:${c};`:'';
-function coverHtml(i){if(face(i))return `<img src="${esc(face(i))}" alt="" loading="lazy">`;if(i.kind!=='pair')return '';const ms=arr(i.members).map(m=>m.ref&&byId(m.ref)).filter(Boolean);return ms.length?`<span class="pf">${ms.map(itemAv).join('')}</span>`:''}
+const MK=new URLSearchParams(location.search).get('mk')||'';
+function coverHtml(i){if(face(i))return `<img src="${esc(face(i))}" alt="" loading="lazy">`;if(i.kind!=='pair')return '';const ms=arr(i.members).map(m=>m.ref&&byId(m.ref)).filter(Boolean);if(MK.includes('p2'))return '';if(MK.includes('p1')){const c=[0,1].map(n=>ms[n]&&cardCol(ms[n])||(n?'#d9d4cc':'#c9c4bc'));return `<span class="pd" style="background:linear-gradient(135deg,${c[0]} 50%,${c[1]} 50%)"></span>`}return ms.length?`<span class="pf">${ms.map(itemAv).join('')}</span>`:''}
 const CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',CHO2={'ㄲ':'ㄱ','ㄸ':'ㄷ','ㅃ':'ㅂ','ㅆ':'ㅅ','ㅉ':'ㅈ'};
 const JUMP=['ㄱ','ㄴ','ㄷ','ㄹ','ㅁ','ㅂ','ㅅ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ','A','#'];
 function initialOf(n){const c=str(n).trim().charAt(0);if(!c)return '#';const k=c.charCodeAt(0);if(k>=0xAC00&&k<=0xD7A3){const ch=CHO[Math.floor((k-0xAC00)/588)];return CHO2[ch]||ch}if(/[a-z]/i.test(c))return 'A';if(CHO.includes(c))return CHO2[c]||c;return '#'}
@@ -864,7 +871,7 @@ function renderDrawer(){const bk=st.kind==='npc'?'pair':st.kind,
   <div class="dlab dlf">폴더<span><button data-a="newfolder" aria-label="폴더 추가">+</button><button data-a="folders" aria-label="폴더 관리">⋯</button></span></div>
   <button class="dit ${!st.folder&&!st.fav?'on':''}" data-a="folder" data-v="">전체<em>${all||''}</em></button>
   ${store.folders.map(f=>`<button class="dit ${st.folder===f.id&&!st.fav?'on':''}" data-a="folder" data-v="${esc(f.id)}">${esc(f.name)}<em>${fc(f)||''}</em></button>`).join('')}
-  <div class="dtool"><div class="dsep"></div><div class="dico">${[['miniex','발췌기',DI.ex],['tpls','템플릿',DI.tpl],['backup','백업',DI.sh],['help','사용법',DI.help],['fb','의견',DI.fb]].map(([a,l,ic])=>`<button data-a="${a}">${ic}${l}</button>`).join('')}</div></div>
+  <div class="dtool">${MK.includes('s1')?`<button class="dit dhide" data-a="hideimg" aria-pressed="${!!st.hideimg}"><span class="dhl"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 15l5-5 4 4 3-3 5 5"/></svg>사진 가리기</span><i class="sw ${st.hideimg?'on':''}"></i></button>`:''}<div class="dsep"></div><div class="dico">${[['miniex','발췌기',DI.ex],['tpls','템플릿',DI.tpl],['backup','백업',DI.sh],...(MK.includes('s2')?[['hideimg',st.hideimg?'사진 보기':'사진 가리기','<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3.5" y="5" width="17" height="14" rx="2"/><path d="M3.5 15l5-5 4 4 3-3 5 5"/></svg>']]:[]),['help','사용법',DI.help],['fb','의견',DI.fb]].map(([a,l,ic])=>`<button data-a="${a}">${ic}${l}</button>`).join('')}</div></div>
   ${(()=>{const p=store.pub||{},sy=({ok:'동기화됨',busy:'동기화 중',err:'동기화 오류',off:''})[SY.state]||'';
     return CUR?`<button class="dcard" data-a="mylib"><i>${esc((p.name||p.h||CUR.email||'?').slice(0,1))}</i><span><b>${esc(p.name||(p.h?'@'+p.h:'내 서재 만들기'))}</b><small><span class="adot ${SY.state}"></span>${esc([p.h?'@'+p.h:CUR.email,sy].filter(Boolean).join(' · '))}</small></span><em>›</em></button>`
     :`<button class="dcard" data-a="acct"><i>${DI.user}</i><span><b>구글로 로그인</b><small>동기화하고 내 서재를 만들어요</small></span><em>›</em></button>`})()}`}
