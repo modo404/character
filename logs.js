@@ -226,8 +226,10 @@ function pullHtml(t,H){const re=new RegExp('(^|\\n)[ \\t]*<('+HB+')\\b','gi');le
     while((mm=tr.exec(t))){if(mm[1])d--;else if(!/\/>$/.test(mm[0]))d++;if(d<=0){end=mm.index+mm[0].length;break}}
     if(end<0)end=t.length;out+=t.slice(i,st)+'\n\u0004'+H.length+'\u0004\n';H.push(t.slice(st,end));i=end;re.lastIndex=end}
   out+=t.slice(i);return out.replace(/(^|\n)[ \t]*(<img\b[^>]*>)[ \t]*(?=\n|$)/gi,(_,a,im)=>{H.push(im);return a+'\u0004'+(H.length-1)+'\u0004'})}
+const MOCKP={1:'https://picsum.photos/id/1048/1600/1067',2:'https://picsum.photos/id/1067/1200/1600'};
+function mockPics(t){return t.replace(/(^|\n)[ \t]*\[사진 (\d+)( 작게)?(?: \| ([^\]\n]+))?\][ \t]*(?=\n|$)/g,(_,a,n,sm,cap)=>a+`<figure><img src="${MOCKP[n]||MOCKP[1]}"${sm?' width="62%"':''}>${cap?`<figcaption>${cap}</figcaption>`:''}</figure>`)}
 function parse(raw){
-  const H=[];let t=pullHtml(stripCmd(str(raw).replace(/\r\n?/g,'\n')),H).replace(/<br\s*\/?>/gi,'\n');
+  const H=[];let t=pullHtml(mockPics(stripCmd(str(raw).replace(/\r\n?/g,'\n'))),H).replace(/<br\s*\/?>/gi,'\n');
   t=t.replace(/<sub>([\s\S]*?)<\/?sub>/gi,(_,x)=>'\n\u0001'+x.replace(/\s*\n\s*/g,' ').trim()+'\n');
   t=decodeEnt(t.replace(/<\/?[a-z][^>]*>/gi,''));
   const B=[],LS=t.split('\n').map(x=>x.trim()),NR=new Map();
@@ -382,7 +384,7 @@ button.srcov{cursor:pointer}.srcp{position:absolute;inset:auto 0 6px;text-align:
 .ltoc .tr.cur{background:var(--soft);font-weight:600}.ltoc .tr small{font-size:11px;color:var(--mute);font-weight:400;flex:none}
 .ltoc .tq{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:12px 18px;color:var(--ink)}.ltoc .tq p{margin:0;font-size:13.5px;line-height:1.6;white-space:pre-line}.ltoc .tq small{display:block;font-size:11px;color:var(--mute);margin-top:4px}
 #r2 .ib.svt{width:32px;height:32px;flex:none}
-.ln.lh{padding-top:6px;padding-bottom:6px}.lhtml{overflow-x:auto;max-width:100%;font-size:.92em;line-height:1.5;white-space:normal}.lhtml img{max-width:100%;height:auto}.lhtml table{border-collapse:collapse;max-width:100%}.lhtml td,.lhtml th{padding:2px 6px}.lhtml p{margin:.3em 0}.lhtml a{color:inherit;text-decoration:underline}
+.ln.lh{padding-top:6px;padding-bottom:6px}.lhtml{overflow-x:auto;max-width:100%;font-size:.92em;line-height:1.5;white-space:normal}.lhtml img{max-width:100%;height:auto}.lhtml>figure{margin:20px 0}.lhtml>figure img{display:block;width:100%;border-radius:10px}.lhtml>figure img[width]{width:62%;margin:0 auto}.lhtml figcaption{margin-top:7px;font-size:12px;color:var(--mut,#8a8a8a);text-align:center}.lhtml table{border-collapse:collapse;max-width:100%}.lhtml td,.lhtml th{padding:2px 6px}.lhtml p{margin:.3em 0}.lhtml a{color:inherit;text-decoration:underline}
 .ltoc .tsw{display:flex;gap:6px;padding:10px 18px 4px}.ltoc .tsw button{font-size:12px;padding:5px 11px;border-radius:99px;border:1px solid var(--line);background:none;color:var(--mute)}.ltoc .tsw button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ltoc .tep{display:flex;justify-content:space-between;font-size:11.5px;color:var(--mute);padding:14px 18px 2px}.ltoc .tep em{font-style:normal}
 .ltoc .tnone{text-align:center;color:var(--mute);font-size:13px;line-height:1.6;padding:40px 0}
@@ -1036,7 +1038,7 @@ async function drawEdit(){const m=byLog(V.id),box=$('#lg'),id=V.id;
     <div class="lgm" id="lrefs" style="margin-top:12px">${refsHtml(m)}</div><div id="lsugw" class="lsugw">${sugHtml(m)}</div><div id="lgsr">${srEdLine(m)}</div><div id="lg19">${r19Line(m)}</div>
   </header>
   <div class="lgbody">
-    <div class="lgtool"><span class="seg lev"><button class="on" data-la="ev" data-v="raw">원문</button><button data-la="ev" data-v="view">보기</button></span><span id="lcnt">본문을 불러오는 중…</span><span class="sp"></span><button class="ladd" data-la="paste">붙여넣기</button><button class="ladd" data-la="clearraw">비우기</button></div>
+    <div class="lgtool"><span class="seg lev"><button class="on" data-la="ev" data-v="raw">원문</button><button data-la="ev" data-v="view">보기</button></span><span id="lcnt">본문을 불러오는 중…</span><span class="sp"></span><button class="ladd">+ 사진</button><button class="ladd" data-la="paste">붙여넣기</button><button class="ladd" data-la="clearraw">비우기</button></div>
     <textarea class="lgraw" id="lraw" data-lf="body" placeholder="채팅 로그를 그대로 붙여 넣어 주세요.&#10;*나레이션*, 이름 | &quot;대사&quot;, &lt;sub&gt;번역&lt;/sub&gt;은 알아서 나눠 보여 줘요." disabled></textarea><div id="lprev" hidden></div>
     <div class="lgtail"><input class="lgtags" data-lf="tags" value="${esc(m.tags.map(t=>'#'+t).join(' '))}" placeholder="#태그  띄어 써서 여러 개" autocomplete="off"></div>
   </div></div>`;
