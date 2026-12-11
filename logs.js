@@ -76,8 +76,12 @@ const preOf=id=>id?PRE.list.find(p=>p.id===id):null;
 let LK=U.look;
 function seriesPre(m){if(!m)return null;const xs=SR.filter(x=>x.logs.includes(m.id)&&preOf(x.preset)),x=(V&&V.sid&&xs.find(y=>y.id===V.sid))||xs[0];return x?preOf(x.preset):null}
 function effPre(m){return (m&&preOf(m.preset))||seriesPre(m)}
-function useLook(m){const p=effPre(m);LK=p?p.look:U.look}
-function saveLK(){if(LK===U.look)saveU();else touchPRE()}
+let PLOOK=null;
+/* 공유받은 로그(서재): 보는 사람이 이 기기에서 모양을 따로 고친 적이 없으면 작성자 모양(로그의 틀 → 작성자 기본)을 따라요 */
+const ownLook=()=>Object.keys(LOOK0).some(k=>k!=='fv'&&U.look[k]!==LOOK0[k]);
+function useLook(m){if(window.PUB){const a=!ownLook()&&((m&&m.lk)||PLOOK);LK=a?Object.assign({},LOOK0,a):U.look;return}const p=effPre(m);LK=p?p.look:U.look}
+const lookOf=id=>{if(id==null)return Object.assign({},U.look);const p=effPre(byLog(id));return p?Object.assign({},p.look):null};
+function saveLK(){if(window.PUB){if(LK!==U.look){Object.assign(U.look,LK);LK=U.look}saveU();return}if(LK===U.look)saveU();else touchPRE();window.PUBX&&PUBX.soon()}
 const FS={s:13,m:14,l:15.5},LH={s:1.6,m:1.8,l:2.05},GAP={s:0,m:6,l:14},SW={s:6,m:18,l:30};
 const QW={none:['',''],curly:['“','”'],kagi:['「','」'],dkagi:['『','』']};
 const qx=t=>{const w=QW[LK.q];return w?str(t).replace(/["“”]([^"“”\n]*)["“”]/g,(_,x)=>w[0]+x+w[1]):str(t)};
@@ -942,7 +946,7 @@ function lookSheet(){const m=V&&byLog(V.id);if(m)useLook(m);
     document.querySelectorAll('#sheet [data-when]').forEach(r=>{r.hidden=LK.dt!==r.dataset.when})};
   const rightRow=m&&V&&V.B&&LK.dt==='bub'&&LK.bpos==='lr'&&speakers(V.B).length>1?`<div class="lkh">말풍선</div><div class="lkgrp"><button class="lkrow lkright" data-c="right"><span>오른쪽 말풍선 인물</span><small>${esc(m.right||speakers(V.B)[1]||'')} ›</small></button></div>`:'';
   const ulx=(U.ulx||[]).filter(okHex),ulRow=`<div class="lkh">밑줄</div><div class="lkgrp"><div class="lkrow"><span>모양</span><div class="seg">${[['fill','칠'],['hl','형광펜']].map(([v,t])=>`<button class="${(LK.ul||'fill')===v?'on':''}" data-ls="ul" data-v="${v}">${t}</button>`).join('')}</div></div><div class="lkrow"><span>색</span><div class="ulcs">${ULP.concat(ulx.map(c=>[c,'내 색'])).map(([c,n])=>`<button class="ulc${(LK.ulc||'')===c?' on':''}" data-ls="ulc" data-v="${c}" aria-label="${n}" title="${n}" style="background:${c||'color-mix(in srgb,var(--ink) 16%,var(--bg))'}"></button>`).join('')}<button class="ulc add" data-c="uladd" aria-label="내 색 추가">+</button></div></div>${ulx.includes(LK.ulc)?'<button class="lnk ulrm" data-c="ulrm">이 색 팔레트에서 빼기</button>':''}</div>`;
-  sheet(`<div class="lktop"><h2>보기 설정</h2><div class="lkpv" id="lkpv">${pv()}</div></div>${ulRow}${rightRow}${preHtml()}${rows()}<p class="hint">${LK===U.look?'기본 틀을 고치고 있어요. 다른 틀을 안 고른 로그에 모두 적용돼요.':'지금 고르신 틀을 고치고 있어요. 이 틀을 쓰는 로그에 모두 적용돼요.'} 원문은 그대로 두고 보이는 모양만 바뀌어요.</p><div class="btns"><button class="btn" data-c="reset">처음대로</button><button class="btn pri" data-c="no">닫기</button></div>`,
+  sheet(`<div class="lktop"><h2>보기 설정</h2><div class="lkpv" id="lkpv">${pv()}</div></div>${ulRow}${rightRow}${window.PUB?'':preHtml()}${rows()}<p class="hint">${window.PUB?(LK===U.look?'이 기기에서 고친 내 설정으로 보여요. ‘처음대로’를 누르면 작성자가 정한 모양으로 돌아가요.':'작성자가 정한 모양으로 보여요. 여기서 바꾸면 이 기기의 내 설정이 되어 공유받은 로그에 모두 적용돼요.'):LK===U.look?'기본 틀을 고치고 있어요. 다른 틀을 안 고른 로그에 모두 적용돼요.':'지금 고르신 틀을 고치고 있어요. 이 틀을 쓰는 로그에 모두 적용돼요.'} 원문은 그대로 두고 보이는 모양만 바뀌어요.</p><div class="btns"><button class="btn" data-c="reset">처음대로</button><button class="btn pri" data-c="no">닫기</button></div>`,
     e=>{const b=e.target.closest('[data-ls]');if(b){LK[b.dataset.ls]=b.dataset.v;saveLK();apply();upd();return}
       const pm=e.target.closest('[data-pmo]');if(pm){preMenu(pm.dataset.pmo);return}
       const pr=e.target.closest('[data-pre]');if(pr&&m){m.preset=pr.dataset.pre==='-'?'':pr.dataset.pre;touch(m);apply();lookSheet();return}
@@ -950,7 +954,7 @@ function lookSheet(){const m=V&&byLog(V.id);if(m)useLook(m);
       if(c==='uladd'){const inp=document.createElement('input');inp.type='color';inp.value=okHex(LK.ulc)?LK.ulc:'#c6a9b4';inp.style.cssText='position:fixed;left:50%;bottom:40px;opacity:0;width:1px;height:1px';document.body.appendChild(inp);inp.onchange=()=>{const v=inp.value;inp.remove();if(!okHex(v))return;U.ulx=[...new Set([...(U.ulx||[]),v])].slice(-8);saveU();LK.ulc=v;saveLK();apply();const y=$('#sheet').scrollTop;lookSheet();$('#sheet').scrollTop=y};inp.click();return}
       if(c==='ulrm'){U.ulx=(U.ulx||[]).filter(x=>x!==LK.ulc);saveU();LK.ulc='';saveLK();apply();const y=$('#sheet').scrollTop;lookSheet();$('#sheet').scrollTop=y;return}if(c==='right'&&m){rightSheet(m);return}if(c==='no')closeSheet();
       if(c==='newpre'){prompt2('새 서식 틀 이름','',v=>{const p={id:'p_'+uid(),name:(v||'').trim().slice(0,40)||'새 틀',look:Object.assign({},LK)};PRE.list.push(p);touchPRE();if(m&&V.edit){m.preset=p.id;touch(m)}apply();lookSheet();$('#sheet').scrollTop=0;toast('새 틀을 만들었어요')});return}
-      if(c==='reset'){for(const k of Object.keys(LK))delete LK[k];Object.assign(LK,LOOK0);saveLK();apply();upd()}});
+      if(c==='reset'){for(const k of Object.keys(LK))delete LK[k];Object.assign(LK,LOOK0);saveLK();if(window.PUB){useLook(m);const y=$('#sheet').scrollTop;apply();lookSheet();$('#sheet').scrollTop=y;return}apply();upd()}});
   document.querySelectorAll('#sheet .lkfr').forEach(r=>{const b=r.querySelector('.on');if(b)r.scrollLeft=b.offsetLeft-r.offsetLeft-12});
   const apply=applyLook;
 }
@@ -1269,7 +1273,7 @@ function bulkSr(ids,done){const ms=ids.map(byLog).filter(Boolean).sort((a,b)=>a.
     if(c==='new'){const refs=[...new Set(ms.flatMap(m=>m.refs))],x=normSr({refs:refs.filter(r=>{const it=byId(r);return it&&it.kind==='pair'}).slice(0,1).concat(refs.filter(r=>{const it=byId(r);return it&&it.kind!=='pair'})).slice(0,6),folders:st.folder?[st.folder]:[]});x.logs=ms.map(m=>m.id);SR.unshift(x);saveSR();touchSr(x);closeSheet();done&&done();openSeries(x.id,true);return}
     if(!b)return;const x=bySr(b.dataset.s);ms.forEach(m=>{if(!x.logs.includes(m.id))x.logs.push(m.id);srInherit(m,x)});touchSr(x);closeSheet();done&&done();render();toast(`‘${x.title||'시리즈'}’에 넣었어요`)})}
 window.LOGS={isSrView:()=>U.lv==='series',srBulkPair:(ids,done)=>{const xs=ids.map(bySr).filter(Boolean);if(xs.length)srPairSheet(xs,false,()=>{done&&done();render()})},delSrs:ids=>{ids.forEach(id=>delSr(id));render()},bulkSr,bulkPair:(ids,done)=>{const ms=ids.map(byLog).filter(Boolean);if(ms.length)srPairSheet(ms,true,()=>{done&&done();render()})},delLogs:ids=>{ids.forEach(id=>delLog(id));render()},allLogs:()=>L,allSr:()=>SR,pubSr:id=>{const x=bySr(id);return x?JSON.parse(JSON.stringify(x)):null},pubLog:async id=>{const m=byLog(id);if(!m)return null;return {m:JSON.parse(JSON.stringify(m)),t:await getBody(m)}},
-  pubLoad:(ls,ss)=>{L.length=0;ls.forEach(m=>L.push(Object.assign(normM(m),{parts:+m.parts||1,len:+m.len||0,pubm:m.pubm})));SR.length=0;ss.forEach(x=>SR.push(Object.assign(normSr(x),{pubm:x.pubm})))},
+  lookOf,pubLook:o=>{PLOOK=o&&typeof o==='object'?o:null},pubLoad:(ls,ss)=>{L.length=0;ls.forEach(m=>L.push(Object.assign(normM(m),{parts:+m.parts||1,len:+m.len||0,pubm:m.pubm,lk:m.lk&&typeof m.lk==='object'?m.lk:null})));SR.length=0;ss.forEach(x=>SR.push(Object.assign(normSr(x),{pubm:x.pubm})))},
   srColor:x=>srCol(x),srKindOf:x=>srKind(x),textShare:id=>{const m=byLog(id);if(m)textShare(m)},srInfo:id=>{const x=bySr(id);if(!x)return null;return {id:x.id,title:x.title||'제목 없는 시리즈',sub:[srKind(x),srLogs(x).length+'화'].filter(Boolean).join(' · '),col:srCol(x),img:x.img}},homeData,newLogText:t=>newLog(t),curId:()=>V&&!V.kind?V.id:(V&&V.kind==='s'?'s:'+V.sid:''),miniEx,rowMenu,srMenu,listFor,openLg:id=>{ensureUI();openLog(id)},openSr:sid=>{ensureUI();openSeries(sid)},render,newLog:()=>st.kind==='log'&&U.lv==='series'?newSeries():newLog(),newSeries,filterSheet,filterBy,countFor,count:()=>L.length,foldCount:f=>f?L.filter(m=>inFold(m.refs,f)).length:L.length,pop,auth,open:openLog};
 if(CUR)auth(CUR);
 if(pg&&!pg.edit)drawPage(true);renderDrawer();

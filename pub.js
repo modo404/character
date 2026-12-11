@@ -37,14 +37,14 @@ async function run(){if(window.PUB||!CUR||!fdb)return;const p=P();if(!p.h)return
       if(k==='char'||k==='pair'){obj=itemSnap(id);t=obj&&titleOf(byId(id))}
       else if(k==='sr'){const x=L.pubSr(id);if(!x)continue;x.logs=x.logs.filter(l=>eff(l));x.folders=[];obj=x;t=x.title}
       else if(k==='log'){const d=await L.pubLog(id);if(!d||d.t==null)continue;const o=io(id),mm=d.m;
-        obj={id:mm.id,title:mm.title,date:mm.date,tags:mm.tags,refs:mm.refs,r19:mm.r19,right:mm.right,alias:mm.alias,pre:mm.pre,memo:o.memo===0?'':mm.memo,quotes:o.ul?mm.quotes:[],len:d.t.length,created:mm.created,updated:mm.updated,bupd:1};body=d.t;t=mm.title}
+        obj={id:mm.id,title:mm.title,date:mm.date,tags:mm.tags,refs:mm.refs,r19:mm.r19,right:mm.right,alias:mm.alias,pre:mm.pre,memo:o.memo===0?'':mm.memo,quotes:o.ul?mm.quotes:[],len:d.t.length,created:mm.created,updated:mm.updated,bupd:1};{const lk=L.lookOf&&L.lookOf(id);if(lk)obj.lk=lk}body=d.t;t=mm.title}
       if(!obj)continue;const imgs={},j=packJ(obj,imgs),hh=hsh(j+'|'+m+'|'+(body!=null?hsh(body):''));if(SP.h[id]===hh)continue;
       if(j.length>900000){toast(`‘${t||'제목 없음'}’이 너무 커서 공개하지 못했어요`);continue}
       await upImgs(imgs);let n=0;if(body!=null){n=Math.max(1,Math.ceil(body.length/PART));for(let i=0;i<n;i++)await fdb.collection('monob').doc(CUR.uid+'_'+id+'_'+i).set({uid:CUR.uid,t:body.slice(i*PART,(i+1)*PART)})}
       await fdb.collection('monoi').doc(CUR.uid+'_'+id).set({uid:CUR.uid,id,k,m,j,t:String(t||'').slice(0,200),r19:!!obj.r19,n,upd:Date.now()});SP.h[id]=hh;if(n){SP.n=SP.n||{};SP.n[id]=n}saveSP()}
     try{const own=await fdb.collection('monoi').where('uid','==',CUR.uid).get();own.forEach(d=>{const v=d.data();if(v.id&&!want.has(v.id)&&!SP.h[v.id]){SP.h[v.id]='x';SP.n=SP.n||{};SP.n[v.id]=+v.n||0}})}catch(e){console.warn(e)}
     for(const id of Object.keys(SP.h)){if(id==='~prof'||want.has(id))continue;await fdb.collection('monoi').doc(CUR.uid+'_'+id).delete().catch(()=>{});for(let i=0;i<(SP.n&&SP.n[id]||0);i++)await fdb.collection('monob').doc(CUR.uid+'_'+id+'_'+i).delete().catch(()=>{});delete SP.h[id];if(SP.n)delete SP.n[id];saveSP()}
-    const prof={h:p.h,name:p.name||'',intro:p.intro||'',on:!!p.on,banner:p.banner||'',deco:p.deco,favs:FAVS().filter(id=>want.has(id))},imgs={},pj=packJ(prof,imgs),ph=hsh(pj);
+    const prof={h:p.h,name:p.name||'',intro:p.intro||'',on:!!p.on,banner:p.banner||'',deco:p.deco,favs:FAVS().filter(id=>want.has(id)),...(L&&L.lookOf?{look:L.lookOf()}:{})},imgs={},pj=packJ(prof,imgs),ph=hsh(pj);
     if(SP.h['~prof']!==ph){await upImgs(imgs);await fdb.collection('monou').doc(CUR.uid).set({uid:CUR.uid,h:p.h,j:pj,upd:Date.now()});SP.h['~prof']=ph;saveSP()}}
   catch(e){console.warn(e);if(e&&e.code==='permission-denied')toast('공개 저장소 권한이 아직 없어요 (Firestore 규칙 확인)')}
   busy=false;if(again){again=false;soon()}}
@@ -173,7 +173,7 @@ async function boot(){document.body.classList.add('pub');const b=document.create
     const docs=[];qs.forEach(d=>docs.push(d.data()));if(one&&one.exists&&!docs.some(d=>d.id===PUBQ.i))docs.push(one.data());
     const objs=await Promise.all(docs.map(async d=>({k:d.k,m:d.m,n:d.n,o:await unpack(d.j)})));
     store.items=objs.filter(x=>x.k==='char'||x.k==='pair').map(x=>Object.assign(normItem(x.o),{pubm:x.m}));store.folders=[];store.favs=[];
-    const L=await loadLogs();L.pubLoad(objs.filter(x=>x.k==='log').map(x=>Object.assign(x.o,{parts:x.n,pubm:x.m})),objs.filter(x=>x.k==='sr').map(x=>Object.assign(x.o,{pubm:x.m})));
+    const L=await loadLogs();L.pubLook&&L.pubLook(PR.look);L.pubLoad(objs.filter(x=>x.k==='log').map(x=>Object.assign(x.o,{parts:x.n,pubm:x.m})),objs.filter(x=>x.k==='sr').map(x=>Object.assign(x.o,{pubm:x.m})));
     document.title=(PR.name||'@'+h)+' · 모노로그';draw();
     if(PUBQ.i){const id=PUBQ.i;if(byId(id))openPage(id);else if(id.startsWith('s_')&&L.allSr().some(x=>x.id===id))L.openSr(id);else if(L.allLogs().some(m=>m.id===id))openLg(id);else if(!PR.on)msg('비공개이거나 지워진 항목이에요.')}
     else if(!PR.on)msg('지금은 닫혀 있는 서재예요.')}
