@@ -767,20 +767,24 @@ function barMark(){const g=$('#lg'),bar=g&&g.querySelector('.lgbar.vb');if(!bar)
 function exStart(ks,quiet){const m=byLog(V.id);if(!V.B||!V.B.length){toast('발췌할 본문이 없어요');return}const y=$('#lg').scrollTop;V.sel=-1;V.ss=null;V.sr=false;V.tab='body';V.raw=false;V.ex={set:new Set(ks||[]),range:false,a:-1};paintLog(m);$('#lg').scrollTop=y;if(!quiet)toast('발췌할 줄을 눌러 고르세요')}
 /* 글자를 끌어 고른 뒤 '발췌' */
 function exReady(){return V&&V.kind!=='s'&&!V.edit&&V.tab!=='quote'&&!V.raw&&V.B&&V.B.length}
-const qRoot=ln=>ln&&(ln.querySelector('.dt>p')||ln.querySelector(':scope>p'));
-function qOff(root,node,off){const r=document.createRange();r.selectNodeContents(root);try{r.setEnd(node,off)}catch(e){return null}return r.toString().length}
-function paintQP(m){const box=$('#lgbody');if(!box||!m)return;m.quotes.forEach(q=>{if(q.k<0)return;const full=q.s==null;for(let k=q.k;k<q.k+(q.n||1);k++){const ln=box.querySelector(`.ln[data-k="${k}"]`),root=qRoot(ln);if(!root)continue;
-  const L=root.textContent.length,a=!full&&k===q.k?Math.min(q.s,L):0,z=!full&&k===q.k+(q.n||1)-1?Math.min(q.e,L):L;if(z<=a)continue;
-  const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),parts=[];let pos=0,t;while((t=w.nextNode())){const n=t.nodeValue.length,s0=Math.max(a,pos),e0=Math.min(z,pos+n);if(e0>s0)parts.push([t,s0-pos,e0-pos]);pos+=n}
+/* 한 줄의 글자 위치는 원문 뒤에 번역 줄을 이어 붙여 셉니다. 번역 일부만 골라도 그 부분에만 밑줄이 가요. */
+const qRoot=ln=>ln&&(ln.querySelector('.dt>p:not(.tr)')||ln.querySelector(':scope>p:not(.tr)'));
+const qRoots=ln=>{const r=qRoot(ln);if(!r)return [];const t=r.parentNode.querySelector(':scope>p.tr');return t?[r,t]:[r]};
+const qIn=(ln,node)=>qRoots(ln).some(r=>r.contains(node));
+const qLen=ln=>qRoots(ln).reduce((a,r)=>a+r.textContent.length,0);
+function qOff(ln,node,off){let base=0;for(const root of qRoots(ln)){if(root.contains(node)){const r=document.createRange();r.selectNodeContents(root);try{r.setEnd(node,off)}catch(e){return null}return base+r.toString().length}base+=root.textContent.length}return null}
+function paintQP(m){const box=$('#lgbody');if(!box||!m)return;m.quotes.forEach(q=>{if(q.k<0)return;const full=q.s==null;for(let k=q.k;k<q.k+(q.n||1);k++){const ln=box.querySelector(`.ln[data-k="${k}"]`),roots=qRoots(ln);if(!roots.length)continue;
+  const L=full?roots[0].textContent.length:qLen(ln),a=!full&&k===q.k?Math.min(q.s,L):0,z=!full&&k===q.k+(q.n||1)-1?Math.min(q.e,L):L;if(z<=a)continue;
+  const parts=[];let pos=0;roots.forEach(root=>{const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let t;while((t=w.nextNode())){const n=t.nodeValue.length,s0=Math.max(a,pos),e0=Math.min(z,pos+n);if(e0>s0)parts.push([t,s0-pos,e0-pos]);pos+=n}});
   parts.forEach(([t,x,y])=>{const r=document.createRange();r.setStart(t,x);r.setEnd(t,y);const sp=document.createElement('span');sp.className='qp'+(q.y?' qy-'+q.y:'');sp.dataset.q=q.id;if(q.c)sp.style.setProperty('--ulc',ulBg(q.c));try{r.surroundContents(sp)}catch(e){}})}})}
 let nsT=0;
 document.addEventListener('selectionchange',()=>{const sel=getSelection();clearTimeout(nsT);
   const ok=exReady()&&!V.ex&&sel&&!sel.isCollapsed&&sel.rangeCount&&$('#lgbody')&&$('#lgbody').contains(sel.getRangeAt(0).commonAncestorContainer);
   if(!ok){if(V&&V.ns&&!V.ns.tap)nsT=setTimeout(()=>{const s2=getSelection();if(V&&V.ns&&!V.ns.tap&&(!s2||s2.isCollapsed)){V.ns=null;markSel()}},450);return}
   const rg=sel.getRangeAt(0),lns=[...document.querySelectorAll('#lgbody .ln')].filter(el=>rg.intersectsNode(el));if(!lns.length)return;
-  const ks=lns.map(el=>+el.dataset.k),r0=qRoot(lns[0]),r1=qRoot(lns[lns.length-1]);
-  let s0=r0&&r0.contains(rg.startContainer)?qOff(r0,rg.startContainer,rg.startOffset):0,e0=r1&&r1.contains(rg.endContainer)?qOff(r1,rg.endContainer,rg.endOffset):(r1?r1.textContent.length:0);
-  if(s0==null)s0=0;if(e0==null)e0=r1?r1.textContent.length:0;
+  const ks=lns.map(el=>+el.dataset.k),l0=lns[0],l1=lns[lns.length-1];
+  let s0=qIn(l0,rg.startContainer)?qOff(l0,rg.startContainer,rg.startOffset):0,e0=qIn(l1,rg.endContainer)?qOff(l1,rg.endContainer,rg.endOffset):qLen(l1);
+  if(s0==null)s0=0;if(e0==null)e0=qLen(l1);
   V.ns={ks,s:s0,e:e0,t:rg.toString().trim()};V.ss=new Set(ks);V.sel=ks[ks.length-1];V.sa=ks[0];markSel()});
 document.addEventListener('pointerdown',e=>{if(e.target.closest&&e.target.closest('#lsel,#lulp')&&V&&V.ns)e.preventDefault()},true);
 function exEnd(){const y=$('#lg').scrollTop;V.ex=null;paintLog(byLog(V.id));$('#lg').scrollTop=y}
