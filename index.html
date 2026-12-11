@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <script>/* 서재 보기(?u=주소)일 땐 이 기기의 내 데이터를 읽지도 쓰지도 않음 */
 window.PUBQ=(()=>{try{const q=new URLSearchParams(location.search),u=(q.get('u')||'').trim().toLowerCase();return u?{u,i:q.get('i')||''}:null}catch(e){return null}})();
-if(window.PUBQ){window.PUB=1;const g=Storage.prototype.getItem,s=Storage.prototype.setItem;Storage.prototype.getItem=function(k){k=String(k);if(k.startsWith('characterDrawer'))return k.endsWith('.tour')?'1':null;return g.call(this,k)};Storage.prototype.setItem=function(k,v){if(String(k).startsWith('characterDrawer'))return;return s.call(this,k,v)}}</script>
+if(window.PUBQ){window.PUB=1;const g=Storage.prototype.getItem,s=Storage.prototype.setItem;window._lsRaw=k=>{try{return g.call(localStorage,k)}catch(e){return null}};Storage.prototype.getItem=function(k){k=String(k);if(k.startsWith('characterDrawer'))return k.endsWith('.tour')?'1':null;return g.call(this,k)};Storage.prototype.setItem=function(k,v){if(String(k).startsWith('characterDrawer'))return;return s.call(this,k,v)}}</script>
+<script src="mock.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <title>모노로그</title>
 <link rel="manifest" href="manifest.webmanifest?v=3">
@@ -1583,7 +1584,7 @@ document.addEventListener('click',e=>{
     case 'openDrawer':$('#drawer').classList.add('open');break;
     case 'closeDrawer':$('#drawer').classList.remove('open');break;
     case 'kind':if(st.fav){st.fav=false;if(window._fret){window._fret=null;window._shSkip=true;history.back()}}if(selOn)selMode(false);SEL.clear();if(b.dataset.v!=='pair')st.rival='';st.kind=b.dataset.v;saveUI();render();$('#drawer').classList.remove('open');break;
-    case 'folder':if(st.fav){st.fav=false;if(!b.dataset.v&&window._fret){$('#drawer').classList.remove('open');history.back();break}}if(!b.dataset.v&&window._fret&&st.folder){$('#drawer').classList.remove('open');history.back();break}if(b.dataset.v&&!st.folder&&!window._fret){window._fret=1;history.pushState({fret:1},'')}st.folder=b.dataset.v;if(st.kind==='npc')st.kind='pair';saveUI();render();$('#drawer').classList.remove('open');break;
+    case 'folder':if(!b.dataset.v&&(st.fav||st.folder)&&(pg||$('#lg.open'))&&matchMedia('(min-width:1100px)').matches){st.fav=false;st.folder='';window._fret=null;if(st.kind==='npc')st.kind='pair';saveUI();render();break}if(st.fav){st.fav=false;if(!b.dataset.v&&window._fret){$('#drawer').classList.remove('open');history.back();break}}if(!b.dataset.v&&window._fret&&st.folder){$('#drawer').classList.remove('open');history.back();break}if(b.dataset.v&&!st.folder&&!window._fret){window._fret=1;history.pushState({fret:1},'')}st.folder=b.dataset.v;if(st.kind==='npc')st.kind='pair';saveUI();render();$('#drawer').classList.remove('open');break;
     case 'folders':foldersManage();break;
     case 'backup':backupSheet();break;
     case 'miniex':$('#drawer').classList.remove('open');loadLogs().then(L=>L.miniEx()).catch(()=>toast('불러오지 못했어요'));break;

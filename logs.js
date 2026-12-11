@@ -23,6 +23,8 @@ function normM(m){m=m||{};return {id:str(m.id)||uid(),title:str(m.title).slice(0
 
 let L=[];try{L=arr(JSON.parse(localStorage.getItem(LKEY)||'[]')).map(normM)}catch(e){}
 let U={sort:'date',ls:'pre',lv:'list',ref:'',tag:'',notr:false};try{Object.assign(U,JSON.parse(localStorage.getItem(LUI)||'{}'))}catch(e){}
+/* 남의 서재에서 볼 때: 이 기기에 내 보기 설정이 따로 있으면 그걸, 없으면 쓴 사람의 설정을 따라요 */
+if(window.PUB&&window._lsRaw){try{const o=JSON.parse(window._lsRaw(LUI)||'{}');if(o&&o.look)U.look=o.look;if(o&&o.notr)U.notr=o.notr}catch(e){}}
 /* 보기 설정 (이 기기에 저장) */
 const LOOK0={fv:2,ff:'pret',df:'same',wf:'same',fs:'m',lh:'m',gap:'m',sw:'m',nar:'mute',dt:'sep',dface:'l',dline:'n',oface:'y',bshape:'fill',bpos:'left',wc:'off',trs:'s',q:'keep',trp:'none',sep:'colon',ul:'fill',ulc:''};
 /* 서체: [키, 이름, font-family, 불러올 곳(구글 글꼴 이름·굵기 또는 'pret'), 크기 배율] */
@@ -66,6 +68,7 @@ const LOOKS=[['#','서체'],['ff','나레이션',FONTS.map(f=>[f[0],f[1]])],['df
   if(v[0]==='sep'){o.dface=v[1];o.dline=v[2]}if(v[0]==='one'){o.oface=v[1];if(o.dlg==='lead')o.sep='space'}if(v[0]==='bub'){o.bshape=v[1];o.bpos=v[2]}delete o.dlg}}
 {const o=U.look||{};if(!o.fv&&o.ff){if(o.nf&&o.nf!=='same'){o.df=o.ff;o.ff=o.nf}else o.df='same';delete o.nf;o.fv=2}}
 U.look=Object.assign({},LOOK0,U.look||{});if(U.notr){U.look.trs='hide';delete U.notr}
+let PUBOWN=!!window.PUB&&Object.keys(LOOK0).some(k=>k!=='fv'&&U.look[k]!==LOOK0[k]);
 /* 서식 틀: 보기 설정을 통째로 저장해 두고 로그·시리즈마다 골라 써요. '기본'은 U.look(이 기기).
    틀 목록은 계정에도 저장 (logs 모음의 cfg_look 문서). */
 const PKEY=KEY+'.logs.presets';let PRE={id:'cfg_look',list:[],updated:0};try{Object.assign(PRE,JSON.parse(localStorage.getItem(PKEY)||'{}'))}catch(e){}
@@ -76,8 +79,8 @@ const preOf=id=>id?PRE.list.find(p=>p.id===id):null;
 let LK=U.look;
 function seriesPre(m){if(!m)return null;const xs=SR.filter(x=>x.logs.includes(m.id)&&preOf(x.preset)),x=(V&&V.sid&&xs.find(y=>y.id===V.sid))||xs[0];return x?preOf(x.preset):null}
 function effPre(m){return (m&&preOf(m.preset))||seriesPre(m)}
-function useLook(m){const p=effPre(m);LK=p?p.look:U.look}
-function saveLK(){if(LK===U.look)saveU();else touchPRE()}
+function useLook(m){if(window.PUB){if(!PUBOWN)Object.assign(U.look,LOOK0,m&&m.lk&&typeof m.lk==='object'?m.lk:{});LK=U.look;return}const p=effPre(m);LK=p?p.look:U.look}
+function saveLK(){if(window.PUB){PUBOWN=true;return}if(LK===U.look)saveU();else touchPRE()}
 const FS={s:13,m:14,l:15.5},LH={s:1.6,m:1.8,l:2.05},GAP={s:0,m:6,l:14},SW={s:6,m:18,l:30};
 const QW={none:['',''],curly:['“','”'],kagi:['「','」'],dkagi:['『','』']};
 const qx=t=>{const w=QW[LK.q];return w?str(t).replace(/["“”]([^"“”\n]*)["“”]/g,(_,x)=>w[0]+x+w[1]):str(t)};
@@ -1268,8 +1271,8 @@ function bulkSr(ids,done){const ms=ids.map(byLog).filter(Boolean).sort((a,b)=>a.
     const b=e.target.closest('[data-s]'),c=(e.target.closest('[data-c]')||{}).dataset?.c;if(c==='no'){closeSheet();return}
     if(c==='new'){const refs=[...new Set(ms.flatMap(m=>m.refs))],x=normSr({refs:refs.filter(r=>{const it=byId(r);return it&&it.kind==='pair'}).slice(0,1).concat(refs.filter(r=>{const it=byId(r);return it&&it.kind!=='pair'})).slice(0,6),folders:st.folder?[st.folder]:[]});x.logs=ms.map(m=>m.id);SR.unshift(x);saveSR();touchSr(x);closeSheet();done&&done();openSeries(x.id,true);return}
     if(!b)return;const x=bySr(b.dataset.s);ms.forEach(m=>{if(!x.logs.includes(m.id))x.logs.push(m.id);srInherit(m,x)});touchSr(x);closeSheet();done&&done();render();toast(`‘${x.title||'시리즈'}’에 넣었어요`)})}
-window.LOGS={isSrView:()=>U.lv==='series',srBulkPair:(ids,done)=>{const xs=ids.map(bySr).filter(Boolean);if(xs.length)srPairSheet(xs,false,()=>{done&&done();render()})},delSrs:ids=>{ids.forEach(id=>delSr(id));render()},bulkSr,bulkPair:(ids,done)=>{const ms=ids.map(byLog).filter(Boolean);if(ms.length)srPairSheet(ms,true,()=>{done&&done();render()})},delLogs:ids=>{ids.forEach(id=>delLog(id));render()},allLogs:()=>L,allSr:()=>SR,pubSr:id=>{const x=bySr(id);return x?JSON.parse(JSON.stringify(x)):null},pubLog:async id=>{const m=byLog(id);if(!m)return null;return {m:JSON.parse(JSON.stringify(m)),t:await getBody(m)}},
-  pubLoad:(ls,ss)=>{L.length=0;ls.forEach(m=>L.push(Object.assign(normM(m),{parts:+m.parts||1,len:+m.len||0,pubm:m.pubm})));SR.length=0;ss.forEach(x=>SR.push(Object.assign(normSr(x),{pubm:x.pubm})))},
+window.LOGS={isSrView:()=>U.lv==='series',srBulkPair:(ids,done)=>{const xs=ids.map(bySr).filter(Boolean);if(xs.length)srPairSheet(xs,false,()=>{done&&done();render()})},delSrs:ids=>{ids.forEach(id=>delSr(id));render()},bulkSr,bulkPair:(ids,done)=>{const ms=ids.map(byLog).filter(Boolean);if(ms.length)srPairSheet(ms,true,()=>{done&&done();render()})},delLogs:ids=>{ids.forEach(id=>delLog(id));render()},allLogs:()=>L,allSr:()=>SR,pubSr:id=>{const x=bySr(id);return x?JSON.parse(JSON.stringify(x)):null},pubLog:async id=>{const m=byLog(id);if(!m)return null;const p=effPre(m);return {m:JSON.parse(JSON.stringify(m)),lk:JSON.parse(JSON.stringify(p?p.look:U.look)),t:await getBody(m)}},
+  pubLoad:(ls,ss)=>{L.length=0;ls.forEach(m=>L.push(Object.assign(normM(m),{parts:+m.parts||1,len:+m.len||0,pubm:m.pubm,lk:m.lk&&typeof m.lk==='object'?m.lk:null})));SR.length=0;ss.forEach(x=>SR.push(Object.assign(normSr(x),{pubm:x.pubm})))},
   srColor:x=>srCol(x),srKindOf:x=>srKind(x),textShare:id=>{const m=byLog(id);if(m)textShare(m)},srInfo:id=>{const x=bySr(id);if(!x)return null;return {id:x.id,title:x.title||'제목 없는 시리즈',sub:[srKind(x),srLogs(x).length+'화'].filter(Boolean).join(' · '),col:srCol(x),img:x.img}},homeData,newLogText:t=>newLog(t),curId:()=>V&&!V.kind?V.id:(V&&V.kind==='s'?'s:'+V.sid:''),miniEx,rowMenu,srMenu,listFor,openLg:id=>{ensureUI();openLog(id)},openSr:sid=>{ensureUI();openSeries(sid)},render,newLog:()=>st.kind==='log'&&U.lv==='series'?newSeries():newLog(),newSeries,filterSheet,filterBy,countFor,count:()=>L.length,foldCount:f=>f?L.filter(m=>inFold(m.refs,f)).length:L.length,pop,auth,open:openLog};
 if(CUR)auth(CUR);
 if(pg&&!pg.edit)drawPage(true);renderDrawer();
