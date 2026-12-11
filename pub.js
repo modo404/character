@@ -37,7 +37,7 @@ async function run(){if(window.PUB||!CUR||!fdb)return;const p=P();if(!p.h)return
       if(k==='char'||k==='pair'){obj=itemSnap(id);t=obj&&titleOf(byId(id))}
       else if(k==='sr'){const x=L.pubSr(id);if(!x)continue;x.logs=x.logs.filter(l=>eff(l));x.folders=[];obj=x;t=x.title}
       else if(k==='log'){const d=await L.pubLog(id);if(!d||d.t==null)continue;const o=io(id),mm=d.m;
-        obj={id:mm.id,title:mm.title,date:mm.date,tags:mm.tags,refs:mm.refs,r19:mm.r19,right:mm.right,alias:mm.alias,pre:mm.pre,memo:o.memo===0?'':mm.memo,quotes:o.ul?mm.quotes:[],len:d.t.length,created:mm.created,updated:mm.updated,bupd:1};{const lk=L.lookOf&&L.lookOf(id);if(lk)obj.lk=lk}body=d.t;t=mm.title}
+        obj={id:mm.id,title:mm.title,date:mm.date,tags:mm.tags,refs:mm.refs,r19:mm.r19,right:mm.right,alias:mm.alias,spk:L.spkOf?L.spkOf(id):mm.spk,pre:mm.pre,memo:o.memo===0?'':mm.memo,quotes:o.ul?mm.quotes:[],len:d.t.length,created:mm.created,updated:mm.updated,bupd:1};{const lk=L.lookOf&&L.lookOf(id);if(lk)obj.lk=lk}body=d.t;t=mm.title}
       if(!obj)continue;const imgs={},j=packJ(obj,imgs),hh=hsh(j+'|'+m+'|'+(body!=null?hsh(body):''));if(SP.h[id]===hh)continue;
       if(j.length>900000){toast(`‘${t||'제목 없음'}’이 너무 커서 공개하지 못했어요`);continue}
       await upImgs(imgs);let n=0;if(body!=null){n=Math.max(1,Math.ceil(body.length/PART));for(let i=0;i<n;i++)await fdb.collection('monob').doc(CUR.uid+'_'+id+'_'+i).set({uid:CUR.uid,t:body.slice(i*PART,(i+1)*PART)})}

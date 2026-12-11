@@ -16,7 +16,11 @@ if(window.PUBQ){window.PUB=1;const g=Storage.prototype.getItem,s=Storage.prototy
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@sun-typeface/suit@2/fonts/static/woff2/SUIT.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sun-typeface/SUIT@2/fonts/static/woff2/SUIT.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<script>try{if(localStorage.getItem('monolog.wide')==='1')document.documentElement.classList.add('wide')}catch(e){}</script>
 <style>
+.vfrom{display:block;border:0;background:none;padding:6px 0 0;margin:0;font:inherit;font-size:12px;color:var(--mute);text-align:left;cursor:pointer}p.vfrom{cursor:default}
+.qpick{display:flex;flex-direction:column;gap:3px;width:100%;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 2px;font:inherit;color:var(--ink);text-align:left;white-space:pre-line}.qpick span{font-size:14px;line-height:1.5}.qpick small{font-size:11.5px;color:var(--mute)}
+.wbtn{display:none}@media(min-width:1100px){.wbtn{display:inline-flex}html.wide:has(#pg .pin.ed),html.wide:has(#lg .lged){--pw:calc(100vw - 241px)}html.wide .wbtn{color:var(--ink);background:var(--line)}}
 /* 캐릭터 서랍 · 블록판
    한 사람 = 한 페이지. 보기와 편집이 같은 모양이고, 편집에서는 그 자리에서 고친다.
    흑백 바탕, 색은 사용자가 고른 표지색만. SUIT 12·13·15·17·24px */
@@ -627,7 +631,7 @@ const inkOn=hex=>{const n=parseInt(hex.slice(1),16);return (0.299*(n>>16)+0.587*
 const paint=c=>c?`background:${c};color:${inkOn(c)}`:'background:var(--soft);color:var(--mute)';
 const ini=n=>esc(str(n).trim().charAt(0)||'?');
 const PAL=['#1f1f1f','#5c5c5c','#a8a8a8','#e6e1d8','#f1d4d1','#f4e0c2','#dce6cf','#cfe0e8','#d8d1e8','#8e3e3e','#38598a','#3d6a4a'];
-const IC={pen:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 4.5l4 4L8 20H4v-4z"/><path d="M13.5 6.5l4 4"/></svg>',
+const IC={wide:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',pen:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15.5 4.5l4 4L8 20H4v-4z"/><path d="M13.5 6.5l4 4"/></svg>',
   back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 5l-7 7 7 7"/></svg>',
   more:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg>',
   grip:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="6" r="1.6"/><circle cx="15" cy="6" r="1.6"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="9" cy="18" r="1.6"/><circle cx="15" cy="18" r="1.6"/></svg>',
@@ -659,6 +663,7 @@ const BT={
 };
 const ALIAS={pl:'플레이리스트 음악 노래 유튜브 테마곡 곡',text:'글 텍스트 문단',h:'소제목 제목 헤딩',tog:'접는 제목 토글 접기',vo:'인용 대사 말 따옴',prof:'프로필 표 정보',rel:'관계 인물 관계도',tl:'연표 연대 시기',gal:'사진 이미지 갤러리',mu:'서로 쌍방',hr:'구분선 선 줄'};
 const mkBlock=t=>({id:uid(),t,...BT[t].mk()});
+window.addQuoteBlock=function(id,blk){const it=byId(id);if(!it)return null;it.vers[0].tabs[0].blocks.push({...mkBlock('vo'),...blk});it.updated=Date.now();save(true);if(pg&&pg.id===id)drawPage(true);try{render()}catch(e){}return true};
 let store={folders:[],items:[],templates:[],favs:[],pub:{}};
 const FAVS=()=>Array.isArray(store.favs)?store.favs:(store.favs=[]),isFav=id=>FAVS().includes(id);
 function togFav(id){const f=FAVS(),k=f.indexOf(id);if(k<0)f.unshift(id);else f.splice(k,1);save(true);renderDrawer();return k<0}
@@ -672,7 +677,7 @@ function normItem(i){
     created:+i.created||Date.now(),updated:+i.updated||Date.now()}}
 function normTpl(t){if(!t||!t.name)return null;const it=normItem({kind:t.kind,vers:[{tabs:t.tabs}]});return {id:str(t.id)||uid(),name:str(t.name),kind:it.kind,tabs:it.vers[0].tabs}}
 function stripBlock(b){const x=JSON.parse(JSON.stringify(b));x.id=uid();
-  if(x.t==='text')x.txt='';if(x.t==='vo')Object.assign(x,{txt:'',who:'',to:'',ctx:''});
+  if(x.t==='text')x.txt='';if(x.t==='vo'){Object.assign(x,{txt:'',who:'',to:'',ctx:''});delete x.lg;delete x.lk;delete x.lt}
   if(x.t==='prof'||x.t==='mu')x.rows=x.rows.map(r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[k,k==='k'?v:''])));
   if(x.t==='rel')x.rows=[{ref:'',name:'',d:'',b:'',c:''}];if(x.t==='tl')x.rows=[{w:'',t:'',b:''}];if(x.t==='gal')x.imgs=[];return x}
 function tplFrom(V,name,keep){return {id:uid(),name,kind:curI().kind,tabs:V.tabs.map(t=>({id:uid(),name:t.name,blocks:t.blocks.map(b=>keep?{...JSON.parse(JSON.stringify(b)),id:uid()}:stripBlock(b))}))}}
@@ -888,7 +893,7 @@ function drawPage(keep){
   const showV=i.vers.length>1||E,C=vC(i,pg.ver);
   box.innerHTML=`<div class="pin ${E?'ed':''}">
     <div class="hbar"><button class="cb" data-a="${E?'done':'close'}" aria-label="${E?'편집 끝내기':'뒤로'}">${IC.back}</button><span class="sp"></span>
-      ${E?`<button class="svst" id="svst" data-a="snap">자동 저장 켜짐</button><button class="pb" data-a="cover">표지</button><button class="pb dk" data-a="done">완료</button>`:`<button class="cb fav ${isFav(i.id)?'on':''}" data-a="fav" aria-label="${isFav(i.id)?'즐겨찾기 빼기':'즐겨찾기'}" aria-pressed="${isFav(i.id)}">${FAVI(isFav(i.id))}</button><button class="cb" data-a="edit" aria-label="편집">${IC.pen}</button><button class="cb" data-a="more" aria-label="더 보기">${IC.more}</button>`}</div>
+      ${E?`<button class="svst" id="svst" data-a="snap">자동 저장 켜짐</button><button class="cb wbtn" onclick="toggleWide()" aria-label="편집 화면 넓게 보기" title="편집 화면 넓게 보기">${IC.wide}</button><button class="pb" data-a="cover">표지</button><button class="pb dk" data-a="done">완료</button>`:`<button class="cb fav ${isFav(i.id)?'on':''}" data-a="fav" aria-label="${isFav(i.id)?'즐겨찾기 빼기':'즐겨찾기'}" aria-pressed="${isFav(i.id)}">${FAVI(isFav(i.id))}</button><button class="cb" data-a="edit" aria-label="편집">${IC.pen}</button><button class="cb" data-a="more" aria-label="더 보기">${IC.more}</button>`}</div>
   <div class="hero ${C.img?'img':''}" style="${cvar(C.color)}${C.img?'':paint(C.color)}">${C.img?`<img class="hbg" src="${esc(C.img)}" alt="" aria-hidden="true"><img class="hfg" src="${esc(C.img)}" alt="" style="${hpCss(C.hp)}">`:''}
     <div class="hcap">
       ${E?(pg.ver>0&&V?`<textarea class="pttl" data-p="i.vers.${pg.ver}.name" rows="1" placeholder="${esc(titleOf(i)||'이름')}">${esc(V.name||'')}</textarea><textarea class="psub" data-p="i.vers.${pg.ver}.sub" rows="1" placeholder="${esc(i.sub||'한 줄 소개')}">${esc(V.sub||'')}</textarea><p class="vnote">‘${esc(V.label)}’ 버전 이름·소개 · 비우면 ‘${esc(i.vers[0].label)}’ 것을 써요</p>`:`<textarea class="pttl" data-p="i.name" rows="1" placeholder="${isP?'페어 이름 (비우면 두 사람 이름)':'이름'}">${esc(i.name)}</textarea><textarea class="psub" data-p="i.sub" rows="1" placeholder="한 줄 소개">${esc(i.sub)}</textarea>`)
@@ -917,7 +922,7 @@ function blocksHtml(T,E){
   return out}
 function filled(b){switch(b.t){case 'pl':return b.rows.some(r=>r.id);case 'text':case 'h':case 'tog':case 'vo':return !!b.txt.trim();case 'prof':return b.rows.some(r=>r.v.trim());case 'rel':return b.rows.some(r=>r.ref||r.name.trim()||r.d.trim());case 'tl':return b.rows.some(r=>r.w.trim()||r.t.trim()||r.b.trim());case 'mu':return b.rows.some(r=>r.a.trim()||r.b.trim());case 'gal':return b.imgs.length>0;default:return true}}
 function tools(b){const t=b.t,x=[];
-  if(t==='vo'){const cs=['script','bar','box'].includes(b.s)?b.s:'bubble';x.push(...[['bubble','말풍선'],['script','대본'],['bar','세로줄'],['box','상자']].map(([v,l])=>['vs',v,l,cs===v]))}
+  if(t==='vo'){const cs=['script','bar','box'].includes(b.s)?b.s:'bubble';x.push(...[['bubble','말풍선'],['script','대본'],['bar','세로줄'],['box','상자']].map(([v,l])=>['vs',v,l,cs===v]));if(window.LOGS&&LOGS.quotesFor&&!window.PUB)x.push(['vq','1','밑줄에서 가져오기',false])}
   if(t==='hr')x.push(...[['','선'],['dash','점선'],['short','짧게'],['dots','· · ·']].map(([v,l])=>['hs',v,l,(b.s||'')===v]));
   if(t==='tog')x.push(['tn','auto','범위: '+(b.n>0?b.n+'블록':'다음 제목까지'),false],['tn','-','−',false],['tn','+','+',false]);
   if(t==='mu'){const cs=['arrow','bubble'].includes(b.s)?b.s:'mirror';x.push(...[['arrow','화살표'],['bubble','말풍선'],['mirror','거울']].map(([v,l])=>['ms',v,l,cs===v]))}
@@ -936,9 +941,10 @@ function blockHtml(b,E,under){
       :`<button class="tgl ${opened.has(b.id)?'open':''}" data-a="tog" data-id="${b.id}" aria-expanded="${opened.has(b.id)}">${IC.arr}<span>${md(b.txt)}</span></button>`;break;
     case 'hr':c=b.s==='dots'?'<div class="hr dots" role="separator">· · ·</div>':`<hr class="hr ${esc(b.s||'')}">`;break;
     case 'vo':{const sty=['script','bar','box'].includes(b.s)?b.s:'bubble',who=i.kind==='pair'?b.who:(b.who||i.name),cap=[b.to?esc(b.to)+'에게':'',esc(b.ctx)].filter(Boolean).join(' · ');
-      const cite=[i.kind==='pair'&&b.who?`<b>${esc(b.who)}</b>`:'',cap].filter(Boolean).join(' · ');
+      const cite=[b.who&&(i.kind==='pair'||b.who!==i.name)?`<b>${esc(b.who)}</b>`:'',cap].filter(Boolean).join(' · ');
+      const lgT=b.lg&&window.LOGS&&LOGS.logTitle?LOGS.logTitle(b.lg):null,fT=lgT!=null?lgT:(b.lt||''),from=!b.lg?'':E?`<p class="vfrom">로그 ‘${esc(fT||'제목 없음')}’에서 가져왔어요</p>`:lgT!=null?`<button class="vfrom" data-log="${esc(b.lg)}" data-k="${+b.lk||0}">‘${esc(fT||'제목 없음')}’에서 ›</button>`:fT?`<p class="vfrom">‘${esc(fT)}’에서</p>`:'';
       const ta=ph=>`<textarea ${P('txt')} rows="1" placeholder="${ph}">${esc(b.txt)}</textarea>`;
-      if(E){const fine=`<div class="fine">${i.kind==='pair'?`<input ${P('who')} value="${esc(b.who)}" placeholder="누가">`:''}<input ${P('to')} value="${esc(b.to)}" placeholder="누구에게"><input ${P('ctx')} value="${esc(b.ctx)}" placeholder="상황"></div>`;
+      if(E){const fine=`<div class="fine">${i.kind==='pair'||b.who?`<input ${P('who')} value="${esc(b.who)}" placeholder="누가">`:''}<input ${P('to')} value="${esc(b.to)}" placeholder="누구에게"><input ${P('ctx')} value="${esc(b.ctx)}" placeholder="상황"></div>`;
         c=sty==='script'?`<div class="vsc"><span class="vn">${esc(who||'누가')}</span><textarea class="vl" ${P('txt')} rows="1" placeholder="대사">${esc(b.txt)}</textarea></div>${fine}`
           :sty==='bar'?`<div class="qbar">${ta('인용할 글')}</div>${fine}`
           :sty==='box'?`<div class="qbox">${ta('인용할 글')}${fine}</div>`
@@ -946,7 +952,7 @@ function blockHtml(b,E,under){
       else c=sty==='script'?`<div class="vsc"><span class="vn">${esc(who)}</span><span class="vl">${md(b.txt)}</span>${cap?`<span class="vp">(${cap})</span>`:''}</div>`
           :sty==='bar'?`<blockquote class="qbar"><div class="ql">${md(b.txt)}</div>${cite?`<div class="qc">— ${cite}</div>`:''}</blockquote>`
           :sty==='box'?`<blockquote class="qbox"><div class="ql">${md(b.txt)}</div>${cite?`<div class="qc">— ${cite}</div>`:''}</blockquote>`
-          :`<div class="vbub">${cite?`<div class="vcap">${cite}</div>`:''}<div class="bub">${md(b.txt)}</div></div>`;break}
+          :`<div class="vbub">${cite?`<div class="vcap">${cite}</div>`:''}<div class="bub">${md(b.txt)}</div></div>`;c+=from;break}
     case 'prof':{const unit=r=>{const v=r.v.trim();if(/^\d+$/.test(v)){if(r.k==='나이')return v+'세';if(r.k==='키')return v+'cm'}return v};
       c=E?`<dl class="ptab">${b.rows.map((r,n)=>`<div><dt><input ${P('rows.'+n+'.k')} value="${esc(r.k)}" placeholder="항목"></dt><dd><input ${P('rows.'+n+'.v')} value="${esc(r.v)}" placeholder="—"></dd><span class="pc"><button class="x" data-a="rowup" data-id="${b.id}" data-n="${n}" aria-label="앞으로" ${n?'':'disabled'}>‹</button><button class="x" data-a="rowdel" data-id="${b.id}" data-n="${n}" aria-label="항목 삭제">×</button></span></div>`).join('')}</dl><button class="addin" data-a="row" data-id="${b.id}">+ 항목</button>`
         :`<dl class="ptab">${b.rows.filter(r=>r.v.trim()||r.k.trim()).map(r=>`<div><dt>${esc(r.k)}</dt><dd>${r.v.trim()?esc(unit(r)):'<span class="nil">—</span>'}</dd></div>`).join('')}</dl>`;break}
@@ -1025,6 +1031,9 @@ function placeGrips(){document.querySelectorAll('#pg .ed .blk[data-id]').forEach
   let y;if(el.tagName==='IMG'||el.tagName==='HR')y=r.top-br.top+r.height/2;else{const lh=parseFloat(cs.lineHeight)||parseFloat(cs.fontSize)*1.5;y=r.top-br.top+(parseFloat(cs.paddingTop)||0)+Math.min(lh,r.height)/2}
   bl.style.setProperty('--gy',y.toFixed(1)+'px')})}
 /* 입력 위치 지키기: 칸 높이를 다시 잴 때 스크롤이 튀지 않게, 커서가 키보드·서식 막대 뒤로 숨지 않게 */
+window.toggleWide=function(){const on=document.documentElement.classList.toggle('wide');try{localStorage.setItem('monolog.wide',on?'1':'')}catch(e){}
+  document.querySelectorAll('.wbtn').forEach(b=>b.setAttribute('aria-pressed',on));
+  requestAnimationFrame(()=>{document.querySelectorAll('#pg textarea').forEach(t=>{if(t.offsetParent)grow(t)});document.querySelectorAll('#lg textarea').forEach(t=>{if(t.offsetParent){const y=$('#lg').scrollTop;t.style.height='auto';t.style.height=t.scrollHeight+'px';$('#lg').scrollTop=y}});dispatchEvent(new Event('resize'))})};
 function grow(t){const box=$('#pg'),y=box.scrollTop,h=t.offsetHeight;t.style.height=h+'px';t.style.height='auto';const nh=t.scrollHeight;t.style.height=nh+'px';box.scrollTop=y}
 function caretY(t){if(t.tagName!=='TEXTAREA'){const r=t.getBoundingClientRect();return [r.top,r.bottom]}
   const cs=getComputedStyle(t),m=document.createElement('div');
@@ -1664,6 +1673,11 @@ document.addEventListener('click',e=>{
     case 'ms':{const [bb]=findB(pg.sel);if(bb){bb.s=b.dataset.v;save();drawPage(true)}break}
     case 'ps':{const [bb]=findB(pg.sel);if(bb){bb.s=b.dataset.v;save();drawPage(true)}break}
     case 'pcov':{imgTarget={pl:pg.sel};$('#plIn').click();break}
+    case 'vq':{const [bb]=findB(pg.sel);if(!bb||!window.LOGS||!LOGS.quotesFor)break;const i=curI(),qs=LOGS.quotesFor(i.id);
+      if(!qs.length){toast('이 페이지에 연결된 로그에 밑줄 친 대사가 아직 없어요');break}
+      sheet(`<h2>밑줄에서 가져오기</h2><p class="hint" style="margin-top:0">이 페이지에 연결된 로그에서 밑줄 친 곳만 보여요.</p><div class="wls">${qs.map((q,n)=>`<button class="qpick" data-qn="${n}"><span>${esc(q.txt.length>140?q.txt.slice(0,140)+'…':q.txt)}</span><small>${esc([q.who,'‘'+(q.lt||'제목 없음')+'’'].filter(Boolean).join(' · '))}</small></button>`).join('')}</div><div class="btns"><button class="btn" data-c="no">닫기</button></div>`,
+        e=>{if((e.target.closest('[data-c]')||{}).dataset?.c==='no'){closeSheet();return}const r=e.target.closest('[data-qn]');if(!r)return;const q=qs[+r.dataset.qn];
+          Object.assign(bb,{txt:q.txt,who:i.kind==='pair'||(q.who&&q.who!==i.name)?q.who:'',lg:q.lg,lk:q.lk,lt:q.lt});closeSheet();save();drawPage(true)});break}
     case 'pplay':{const [bb]=findB(b.dataset.id);if(bb)mpPlay(bb,+b.dataset.n);break}
     case 'mpSize':$('#mp').classList.toggle('small');break;
     case 'mpPrev':mpStep(-1);break;case 'mpNext':mpStep(1);break;case 'mpClose':mpClose();break;
@@ -1849,14 +1863,14 @@ function migAsk(){if(SM.mig||SM.migAsked)return;SM.migAsked=1;saveSM();
 /* ---------- 로그 저장소 (logs.js) ----------
    로그 화면과 동기화는 logs.js에 따로 두고, 처음 그린 뒤 한가할 때나 로그 탭을 열 때 불러와요. */
 let logsP=null;
-function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=175';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
+function loadLogs(){return logsP||(logsP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='logs.js?v=176';s.onload=()=>window.LOGS?res(window.LOGS):rej();s.onerror=()=>{logsP=null;s.remove();rej()};document.head.appendChild(s)}))}
 function logsRender(){if(window.LOGS){LOGS.render();return}
   document.querySelectorAll('#tabbar [data-a=kind]').forEach(x=>x.classList.toggle('on',x.dataset.v==='log'));$('#ltitle').textContent='로그';$('#fbar').hidden=true;$('#jump').hidden=true;$('#r2').innerHTML='<span>로그</span>';
   const g=$('#grid');g.className='grid';g.innerHTML='<div class="empty">불러오는 중…</div>';renderDrawer();
   loadLogs().then(()=>{if(st.kind==='log')LOGS.render()}).catch(()=>{if(st.kind==='log')g.innerHTML='<div class="empty">로그를 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.</div>'})}
 
 load();applyHide();lsHydrate(()=>{render();fbInit()});
-{const s=document.createElement('script');s.src='pub.js?v=24';document.head.appendChild(s)}
+{const s=document.createElement('script');s.src='pub.js?v=25';document.head.appendChild(s)}
 {const s=document.createElement('script');s.src='coach.js?v=3';document.head.appendChild(s)}
 if(!window.PUB)setTimeout(()=>{(window.requestIdleCallback||(f=>f()))(()=>loadLogs().catch(()=>{}))},1500);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
