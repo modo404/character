@@ -1085,7 +1085,7 @@ document.addEventListener('touchstart',e=>{mode='';if(innerWidth>=1000||e.touche
 document.addEventListener('touchmove',e=>{if(!mode)return;const t=e.touches[0],dx=t.clientX-sx,dy=Math.abs(t.clientY-sy);if(dy>40&&dy>Math.abs(dx)){mode='';return}
   if(mode==='open'&&dx>50){dr().classList.add('open');mode=''}else if(mode==='close'&&dx<-50){dr().classList.remove('open');mode=''}},{passive:true});}
 $('#tourNext').onclick=()=>{if(tourI<TOUR.length-1)tourShow(tourI+1);else $('#tourOv').hidden=true};$('#tourPrev').onclick=()=>tourShow(tourI-1);$('#tourSkip').onclick=()=>{$('#tourOv').hidden=true};maybeTour();
-window.addEventListener('popstate',()=>{if(window._shSkip){window._shSkip=false;return}if(window._shH){window._shH=false;closeSheet();return}if($('#veil').classList.contains('open')){closeSheet();history.pushState({pg:1},'');return}if(pg)closePage(true);else if(window._fret&&(st.folder||st.fav)&&!document.querySelector('#lg.open')){window._fret=null;st.folder='';st.fav=false;saveUI();render();scrollTo(0,0)}else if(window._ret&&st.kind==='log'&&!document.querySelector('#lg.open')&&byId(window._ret.id)){const r=window._ret;window._ret=null;st.kind=r.kind;saveUI();render();window._noPush=true;openPage(r.id)}else if(window.LOGS)LOGS.pop()});
+window.addEventListener('popstate',()=>{if(window._shSkip){window._shSkip=false;return}if(window._shH){window._shH=false;closeSheet();return}if($('#veil').classList.contains('open')){closeSheet();window._shSkip=true;history.go(1);return}if(pg)closePage(true);else if(window._fret&&(st.folder||st.fav)&&!document.querySelector('#lg.open')){window._fret=null;st.folder='';st.fav=false;saveUI();render();scrollTo(0,0)}else if(window._ret&&st.kind==='log'&&!document.querySelector('#lg.open')&&byId(window._ret.id)){const r=window._ret;window._ret=null;st.kind=r.kind;saveUI();render();window._noPush=true;openPage(r.id)}else if(window.LOGS)LOGS.pop()});
 function startEdit(){pg.edit=true;pg.sel=null;pg.snap=JSON.stringify(curI());drawPage(true)}
 function cleanBlock(b){if(b.t==='mu')b.rows.forEach(r=>{if(Array.isArray(r.msgs)){r.msgs=r.msgs.filter(m=>str(m.t).trim());muSync(r)}});
   if(b.rows)b.rows=b.rows.filter(r=>Object.entries(r).some(([k,v])=>(b.t==='prof'||k!=='k')&&k!=='s'&&k!=='c'&&str(v).trim()));return b}
@@ -1881,7 +1881,7 @@ function logsRender(){if(window.LOGS){LOGS.render();return}
   loadLogs().then(()=>{if(st.kind==='log')LOGS.render()}).catch(()=>{if(st.kind==='log')g.innerHTML='<div class="empty">로그를 불러오지 못했어요.<br>인터넷 연결을 확인해 주세요.</div>'})}
 
 load();applyHide();lsHydrate(()=>{render();fbInit()});
-{const s=document.createElement('script');s.src='pub.js?v=25';document.head.appendChild(s)}
+{const s=document.createElement('script');s.src='pub.js?v=26';document.head.appendChild(s)}
 {const s=document.createElement('script');s.src='coach.js?v=3';document.head.appendChild(s)}
 if(!window.PUB)setTimeout(()=>{(window.requestIdleCallback||(f=>f()))(()=>loadLogs().catch(()=>{}))},1500);
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});

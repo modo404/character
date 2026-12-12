@@ -377,7 +377,7 @@ async function preview(){if(!CUR){needAcct();return}const p=P();if(!p.h){profShe
   if(!p.on)toast('서재가 꺼져 있어요. 켜면 이렇게 보여요')}
 function pvClose(){const w=document.getElementById('pubv');if(w)w.remove();document.body.classList.remove('pvon')}
 function pvRedraw(){if(!document.getElementById('pubv'))return;const sc=document.querySelector('#pubv .pvin'),y=sc.scrollTop;draw(prevCtx());sc.scrollTop=y}
-window.addEventListener('popstate',()=>{if(document.getElementById('pubv')&&!(history.state&&history.state.pv))pvClose()});
+window.addEventListener('popstate',()=>{if(window._shSkip)return;if(document.getElementById('pubv')&&!(history.state&&history.state.pv))pvClose()});
 document.addEventListener('click',e=>{if(!document.getElementById('pubv'))return;const b=e.target.closest('#drawer [data-a],#tabbar [data-a],#dpan [data-a],[data-a=kind],[data-a=folder],[data-a=favv]');if(!b||b.dataset.a==='libv'||b.closest('#pubv'))return;
   pvClose();if(history.state&&history.state.pv)history.replaceState(null,'')},true);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-bnav]');if(!b)return;e.preventDefault();e.stopPropagation();const c=b.parentNode.querySelector('.bnc');if(!c)return;const n=c.children.length,w=c.clientWidth,k=Math.round(c.scrollLeft/Math.max(1,w));c.scrollTo({left:((k+ +b.dataset.bnav+n)%n)*w,behavior:'smooth'})},true);
